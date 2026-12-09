@@ -1190,6 +1190,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
+  var APP_BUILD = "10/12 · 3";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4246,7 +4247,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<button type="button" class="set-btn" data-action="invite-friends">🎁 Inviter des amis <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="media-diag">🩺 Diagnostic photos et vidéos <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="reset-app" style="color:#e11d48">↺ Réinitialiser l’application <span>›</span></button>' +
-      '<button type="button" class="set-btn" data-action="acc-open" data-m="del" style="color:#fff;background:#e11d48">🗑️ Supprimer mon compte <span>›</span></button>';
+      '<button type="button" class="set-btn" data-action="acc-open" data-m="del" style="color:#fff;background:#e11d48">🗑️ Supprimer mon compte <span>›</span></button>' +
+      '<p style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px">Version ' + APP_BUILD + (window.OPLUS_WEB ? " · test web" : window.OPLUS_NATIVE ? " · appli" : "") + "</p>";
   }
   function renderAdminScreen() {
     var R = state.reports || [], A = state.appeals || [], I = state.ideas || [], m = modState();
@@ -5464,7 +5466,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function captureFrame(src, kind, t, size) {
     return new Promise(function (res) {
       var done = false, fin = function (v) { if (!done) { done = true; res(v || ""); } };
-      setTimeout(function () { fin(""); }, 3000);
+      setTimeout(function () { fin(""); }, /^https?:/.test(String(src)) ? 9000 : 3000);
       var draw = function (el, w, hh) {
         try { var sc = size / Math.max(w, hh), cv = document.createElement("canvas"); cv.width = Math.round(w * sc); cv.height = Math.round(hh * sc); cv.getContext("2d").drawImage(el, 0, 0, cv.width, cv.height); fin(cv.toDataURL("image/jpeg", 0.72)); } catch (e) { fin(""); }
       };
@@ -5599,8 +5601,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (mm.violent || mm.hateful) throw new Error("violent");
       var auto = Boolean(mm.explicit || mm.shocking);
       pubSet(92, "Presque fini…");
-      var thumb = "";
-      return Promise.resolve().then(function () {
+      var thumb = "", c0 = kind === "video" && ed.clips && ed.clips[0];
+      // miniature tirée de la vidéo encore dans le téléphone (rapide, sans réseau) : elle part au serveur avec la publication
+      var thumbP = c0 && c0.blob ? (function () { var lu = URL.createObjectURL(c0.blob); return captureFrame(lu, "video", (c0.start || 0) + 0.1, 480).then(function (t) { try { URL.revokeObjectURL(lu); } catch (e) {} return t; }); })() : Promise.resolve("");
+      return thumbP.then(function (t) { thumb = t || ""; }).then(function () {
         if (dest === "eclair") {
           state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: res.media, mediaType: kind, music: mus, musicTitle: musTitle, musicSrc: musSrc, baked: baked || undefined, caption: cap, sensitive: auto, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null, ai: aiV || undefined, aiSrc: aiSrc || undefined });
         } else {
@@ -7484,7 +7488,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     // une photo : une image suffit. Une vidéo (plusieurs images) : il en faut au moins 2 nettes,
     // car une main, un bras ou un visage en gros plan trompent souvent l'IA sur UNE image isolée.
     if (ok.length <= 1) { if (hi) v.block = true; else if (mid) v.blur = true; }
-    else { if (hi >= 2 || top > 0.95) v.block = true; else if (hi + mid >= 2) v.blur = true; }
+    else {
+      // vidéo : seulement si c'est très net sur plusieurs images (une main, un bras, un visage proche donnent souvent 0,7-0,85)
+      var vhi = ok.filter(function (r) { return (r.porn || 0) + (r.hentai || 0) > 0.92; }).length;
+      if (vhi >= 2) v.block = true; else if (hi >= 2) v.blur = true;
+    }
     return v;
   }
   function nsfwCheckEl(el) {
