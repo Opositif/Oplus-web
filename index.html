@@ -4768,17 +4768,19 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           : '<button type="button" class="blur-chip-btn" data-action="post-act" data-paction="hide" data-pid="' + esc(post.id) + '">Flouter</button>')
         : "";
       var gal = post.gallery && post.gallery.length ? post.gallery : null;
+      var amu = post.mediaType !== "video" && !isBlurred && !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music]
+        ? ' data-amusic="' + esc(post.music) + '" data-mvol="' + (post.musicVol == null ? 1 : post.musicVol) + '"' : "";
       if (gal) {
         var slides = ['<div class="car-slide">' + mediaEl + overlay + ovHtml(post.overlays) + "</div>"].concat(gal.map(function (g) {
           return '<div class="car-slide">' + (g.mediaType === "video"
             ? '<video src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '" muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd" data-action="av-sound" aria-label="Activer le son">🔇</button>')
             : '<img src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "") + '" alt="" loading="lazy">') + "</div>";
         })), nS = slides.length;
-        mediaBlock = '<div class="post-media-wrap car"' + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '><div class="car-track" data-pid="' + esc(post.id) + '">' + slides.join("") + "</div>" + gate + aiChip(post) +
+        mediaBlock = '<div class="post-media-wrap car"' + amu + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '><div class="car-track" data-pid="' + esc(post.id) + '">' + slides.join("") + "</div>" + gate + aiChip(post) +
           '<span class="car-count">1/' + nS + '</span><div class="car-dots">' + slides.map(function (x, k) { return "<i" + (k ? "" : ' class="on"') + "></i>"; }).join("") + "</div>" +
           '<button type="button" class="car-nav prev" data-action="car-nav" data-d="-1" aria-label="Précédente">‹</button><button type="button" class="car-nav next" data-action="car-nav" data-d="1" aria-label="Suivante">›</button></div>' + (setTimeout(carRestore, 0), "");
       } else
-      mediaBlock = '<div class="post-media-wrap"' + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '>' + mediaEl + overlay + ovHtml(post.overlays) + gate + aiChip(post) + "</div>";
+      mediaBlock = '<div class="post-media-wrap"' + amu + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '>' + mediaEl + overlay + ovHtml(post.overlays) + gate + aiChip(post) + "</div>";
     }
     var audioBtn = !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music]
       ? '<button type="button" class="audio-play-btn" data-action="post-act" data-paction="play-music" data-track="' + esc(post.music) + '">🎵 ' + esc(MUSIC_CATALOG[post.music].title) + " · Lire</button>" : "";
@@ -5466,8 +5468,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var draw = function (el, w, hh) {
         try { var sc = size / Math.max(w, hh), cv = document.createElement("canvas"); cv.width = Math.round(w * sc); cv.height = Math.round(hh * sc); cv.getContext("2d").drawImage(el, 0, 0, cv.width, cv.height); fin(cv.toDataURL("image/jpeg", 0.72)); } catch (e) { fin(""); }
       };
-      if (kind === "image") { var im = new Image(); im.onload = function () { draw(im, im.naturalWidth, im.naturalHeight); }; im.onerror = function () { fin(""); }; im.src = src; return; }
-      var v = hostMedia(document.createElement("video")); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+      // fichier sur le serveur (autre adresse) : on le demande « en CORS », sinon l'iPhone interdit d'en tirer une image (miniature noire)
+      var remote = /^https?:/.test(String(src)) && String(src).indexOf(location.origin + "/") !== 0;
+      if (kind === "image") { var im = new Image(); if (remote) im.crossOrigin = "anonymous"; im.onload = function () { draw(im, im.naturalWidth, im.naturalHeight); }; im.onerror = function () { fin(""); }; im.src = src; return; }
+      var v = hostMedia(document.createElement("video")); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; if (remote) v.crossOrigin = "anonymous";
       var fin0 = fin; fin = function (x) { unhostMedia(v); fin0(x); };
       v.onloadeddata = function () { try { v.currentTime = t || 0.1; } catch (e) { fin(""); } };
       v.onseeked = function () { var L = lumaOf(v); if (L && L.mean < 3 && L.max < 20 && !v._again) { v._again = 1; try { v.currentTime = Math.min((isFinite(v.duration) ? v.duration : 2) * 0.5, (t || 0.1) + 1); return; } catch (e) {} } draw(v, v.videoWidth || 160, v.videoHeight || 160); };
@@ -5505,6 +5509,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("pub-fill").style.width = "100%"; $("pub-pct").textContent = "100 %"; $("pub-lbl").textContent = "Publié ✓";
     setTimeout(function () { $("pub-ov").classList.remove("on"); }, 650);
   }
+  /* Refus de la modération : bandeau + notification qui garde la raison */
+  function modNotice(txt) {
+    showBanner(txt);
+    state.notifs = state.notifs || [];
+    state.notifs.unshift({ id: "n_ref" + Date.now(), text: txt + " Si tu penses que c’est une erreur, réessaie avec un autre cadrage ou écris-nous depuis Réglages.", unread: true, at: Date.now() });
+    persistState(); try { refreshHeader(); } catch (e) {}
+  }
   /* Après la publication (en arrière-plan, sans faire attendre) : miniature, fin de la vérification, son fusionné dans la vidéo */
   function afterPublish(o, res, x) {
     if (!o) return;
@@ -5515,7 +5526,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (mm.violent || mm.hateful) {
         state.posts = state.posts.filter(function (p) { return p !== o; }); state.stories = state.stories.filter(function (p) { return p !== o; });
         save(); try { rerender(); } catch (e) {}
-        showBanner(sbAiReason ? "🛡️ Publication retirée : " + sbAiReason : "🛡️ Publication retirée : contenu violent ou négatif détecté.");
+        modNotice(sbAiReason ? "🛡️ Publication retirée : " + sbAiReason : "🛡️ Publication retirée : contenu violent ou négatif détecté.");
       } else {
         if ((mm.explicit || mm.shocking) && !o.sensitive) { o.sensitive = true; save(); try { rerender(); } catch (e) {} }
         if (mm.ai && !o.ai) { o.ai = mm.ai; o.aiSrc = "auto"; save(); try { rerender(); } catch (e) {} }
@@ -5609,7 +5620,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       });
     }).catch(function (err) {
       var m = err && err.message; pubHide(false);
-      showBanner(m === "violent" ? (sbAiReason ? "🛡️ Refusé : " + sbAiReason : "Média refusé : violence ou contenu négatif détecté.") :
+      if (m === "violent") { modNotice(sbAiReason ? "🛡️ Publication refusée : " + sbAiReason : "🛡️ Publication refusée : violence ou contenu négatif détecté."); return; }
+      showBanner(
         (m === "big" || m === "unreadable" || m === "bigv") ? "Média trop lourd ou illisible ici : choisis-en un plus léger." :
         "Publication impossible, réessaie.");
     }).then(function () { publishing = false; btn.textContent = "Publier ➤"; });
@@ -6512,7 +6524,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }
       if (act === "post-act") {
         var pa = tr.dataset.paction, pid = tr.dataset.pid;
-        if (pa === "play-music") { toggleMusicTrack(tr.dataset.track, tr); return; }
+        if (pa === "play-music") {
+          var amw = tr.closest(".post-card") && tr.closest(".post-card").querySelector("[data-amusic]");
+          if (amw) { var on = playingTrack === tr.dataset.track; amw._off = on; if (on) { stopMusicPreview(); return; } }
+          toggleMusicTrack(tr.dataset.track, tr); return;
+        }
         if (pa === "reveal") { state.revealedMap[pid] = true; persistState(); rerender(); return; }
         if (pa === "hide") { state.revealedMap[pid] = false; persistState(); rerender(); return; }
         var post = state.posts.filter(function (p) { return p.id === pid; })[0];
@@ -6663,9 +6679,28 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     setTimeout(function () { if (!idbState) { idbState = 2; flushPendingResolve(); } idbFinish(null); }, 1500);
     idbOpen(function (db) { idbHandle = db; idbState = db ? 1 : 2; flushPendingResolve(); idbGet("state", idbFinish); });
   }
+  /* ---------- Musique des posts photo : démarre seule quand le post est à l’écran ---------- */
+  var amObs = null, amCur = null;
+  function amPlay(el) { amCur = el; if (el._off) return; if (playingTrack !== el.dataset.amusic) musicFromStart(el.dataset.amusic, parseFloat(el.dataset.mvol)); }
+  function amSetup() {
+    if (!("IntersectionObserver" in window)) return;
+    if (!amObs) {
+      amObs = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          var el = en.target;
+          if (en.isIntersecting && en.intersectionRatio >= 0.6 && !document.hidden) amPlay(el);
+          else if (amCur === el) { amCur = null; if (playingTrack === el.dataset.amusic) stopMusicPreview(); }
+        });
+      }, { threshold: [0, 0.6, 1] });
+      // l’iPhone bloque le son tant qu’on n’a pas touché l’écran : au premier toucher, on relance la musique du post visible
+      document.addEventListener("touchend", function () { if (amCur && amCur.isConnected && !amCur._off && (!myAudio || myAudio.paused)) { playingTrack = null; amPlay(amCur); } }, { passive: true });
+    }
+    document.querySelectorAll("[data-amusic]:not([data-amo])").forEach(function (el) { el.setAttribute("data-amo", "1"); amObs.observe(el); });
+  }
   /* ---------- Lecture automatique des vidéos dans les fils ---------- */
   var avObs = null;
   function avSetup() {
+    amSetup();
     if (!("IntersectionObserver" in window)) { document.querySelectorAll("video.av").forEach(function (v) { v.autoplay = true; }); return; }
     if (!avObs) avObs = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
@@ -7439,13 +7474,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* IA gratuite qui tourne dans le téléphone (appli installée) : repère les images à caractère sexuel.
      Rien n'est envoyé sur internet. Fichier www/nsfw.js ajouté par la construction de l'appli. */
   function nsfwVerdict(list) {
-    var v = { block: false, blur: false };
-    list.forEach(function (r) {
-      if (!r) return;
+    var v = { block: false, blur: false }, ok = list.filter(Boolean), hi = 0, mid = 0, top = 0;
+    ok.forEach(function (r) {
       var sex = (r.porn || 0) + (r.hentai || 0);
       // « sexy » (maillot de bain, torse nu…) n'est PAS sanctionné : seul le contenu clairement sexuel compte
-      if (sex > 0.75) v.block = true; else if (sex > 0.45) v.blur = true;
+      if (sex > 0.75) hi++; else if (sex > 0.45) mid++;
+      if (sex > top) top = sex;
     });
+    // une photo : une image suffit. Une vidéo (plusieurs images) : il en faut au moins 2 nettes,
+    // car une main, un bras ou un visage en gros plan trompent souvent l'IA sur UNE image isolée.
+    if (ok.length <= 1) { if (hi) v.block = true; else if (mid) v.blur = true; }
+    else { if (hi >= 2 || top > 0.95) v.block = true; else if (hi + mid >= 2) v.blur = true; }
     return v;
   }
   function nsfwCheckEl(el) {
