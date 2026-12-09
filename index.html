@@ -1190,7 +1190,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 3";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 4";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2398,6 +2398,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var p = a.split(":"); return p[0] / p[1];
   }
   function frameCss(f) { return "translate(" + (f.x * 100) + "%," + (f.y * 100) + "%) scale(" + f.z + ")"; }
+  // affichage d'une publication : la vidéo remplit toujours son cadre (jamais rétrécie avec des bandes autour)
+  function showFrameCss(f) { var z = Math.max(1, +f.z || 1); if (z === 1) return "none"; var m = (z - 1) / 2; return "translate(" + (Math.max(-m, Math.min(m, f.x)) * 100) + "%," + (Math.max(-m, Math.min(m, f.y)) * 100) + "%) scale(" + z + ")"; }
   
   function layoutFrame() {
     var fr = $("studio-frame"), sheet = $("studio-sheet"); if (!fr) return;
@@ -4762,7 +4764,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var overlay = post.overlayText
         ? '<div class="snap-overlay-text style-' + (post.textStyle || "classique") + '" style="left:' + (post.textX || 50) + "%;top:" + (post.textY || 50) + "%;font-size:" + (post.textSize || 24) + "px;color:" + esc(post.textColor || "#ffffff") + '">' + esc(post.overlayText) + "</div>" : "";
       var mediaEl = post.mediaType === "video"
-        ? '<video src="' + esc(post.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '"' + (post.thumb ? ' poster="' + esc(post.thumb) + '"' : "") + (post.frame ? ' style="transform:' + frameCss(post.frame) + '"' : "") + (!post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music] ? ' data-music="' + esc(post.music) + '" data-mvol="' + (post.musicVol == null ? 1 : post.musicVol) + '"' : "") + ' muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd" data-action="av-sound" aria-label="Activer le son">🔇</button>')
+        ? '<video src="' + esc(post.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '"' + (post.thumb ? ' poster="' + esc(post.thumb) + '"' : "") + (post.frame ? ' style="transform:' + showFrameCss(post.frame) + '"' : "") + (!post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music] ? ' data-music="' + esc(post.music) + '" data-mvol="' + (post.musicVol == null ? 1 : post.musicVol) + '"' : "") + ' muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd" data-action="av-sound" aria-label="Activer le son">🔇</button>')
         : '<img src="' + esc(post.media) + '" class="' + (isBlurred ? "media-blurred" : "") + '" alt="">';
       var gate = post.sensitive
         ? (isBlurred
@@ -4858,7 +4860,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (v && post) {
       v.muted = !flashSound || Boolean(hasMusic) || Boolean(post.muteOrig && !post.baked);
       v.style.objectFit = post.fit === "contain" ? "contain" : "cover";
-      v.style.transform = post.frame ? frameCss(post.frame) : "";
+      v.style.transform = post.frame ? showFrameCss(post.frame) : "";
       v._cp = v._cp || clipPlayer(v);
       // son ajouté lu à part (vidéo non fusionnée) : il repart du début à chaque fois que la vidéo recommence
       v._cp.onstart = hasMusic ? function () { if (flashSound && !el.classList.contains("paused") && flashCurrentEl() === el) musicFromStart(post.music, post.musicVol == null ? 1 : post.musicVol); } : null;
@@ -5719,7 +5721,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var hasMusic = !found.baked && found.music && found.music !== "none" && MUSIC_CATALOG[found.music];
     var cls = dir > 0 ? "st-in-next" : dir < 0 ? "st-in-prev" : "";
     $("story-player-media").innerHTML = found.mediaType === "video"
-      ? '<video class="' + cls + '" src="' + esc(found.media) + '" autoplay playsinline' + (hasMusic ? " muted" : "") + ' style="width:100%;height:100%;object-fit:cover' + (found.frame ? ';transform:' + frameCss(found.frame) : '') + '"></video>'
+      ? '<video class="' + cls + '" src="' + esc(found.media) + '" autoplay playsinline' + (hasMusic ? " muted" : "") + ' style="width:100%;height:100%;object-fit:cover' + (found.frame ? ';transform:' + showFrameCss(found.frame) : '') + '"></video>'
       : '<img class="' + cls + '" src="' + esc(found.media || AI_SCENES.montagne) + '" style="width:100%;height:100%;object-fit:cover" alt="">';
     if (found.sensitive && !state.revealedMap[found.id]) {
       var stg = $("story-player-media"); stg.classList.add("sblur");
