@@ -1190,7 +1190,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 4";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 5";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4859,7 +4859,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     bumpViewOnce(post);
     if (v && post) {
       v.muted = !flashSound || Boolean(hasMusic) || Boolean(post.muteOrig && !post.baked);
-      v.style.objectFit = post.fit === "contain" ? "contain" : "cover";
+      v.style.objectFit = "cover";  // Flash : toujours plein écran
       v.style.transform = post.frame ? showFrameCss(post.frame) : "";
       v._cp = v._cp || clipPlayer(v);
       // son ajouté lu à part (vidéo non fusionnée) : il repart du début à chaque fois que la vidéo recommence
@@ -5513,6 +5513,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("pub-fill").style.width = "100%"; $("pub-pct").textContent = "100 %"; $("pub-lbl").textContent = "Publié ✓";
     setTimeout(function () { $("pub-ov").classList.remove("on"); }, 650);
   }
+  /* contenu retiré après coup : on l'efface aussi du serveur (même s'il était en cours d'envoi) */
+  function sbKill(o) {
+    if (typeof SB === "undefined" || !SB || !o || !o.id) return;
+    var tb = String(o.id).indexOf("st_") === 0 ? "stories" : "posts";
+    [0, 8000, 25000, 60000].forEach(function (t) { setTimeout(function () { try { SB.from(tb).delete().eq("id", o.id).then(function () {}, function () {}); } catch (e) {} }, t); });
+  }
   /* Refus de la modération : bandeau + notification qui garde la raison */
   function modNotice(txt) {
     showBanner(txt);
@@ -5529,6 +5535,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       mm = mm || {};
       if (mm.violent || mm.hateful) {
         state.posts = state.posts.filter(function (p) { return p !== o; }); state.stories = state.stories.filter(function (p) { return p !== o; });
+        o._removed = true; sbKill(o);
         save(); try { rerender(); } catch (e) {}
         modNotice(sbAiReason ? "🛡️ Publication retirée : " + sbAiReason : "🛡️ Publication retirée : contenu violent ou négatif détecté.");
       } else {
@@ -6685,6 +6692,19 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     setTimeout(function () { if (!idbState) { idbState = 2; flushPendingResolve(); } idbFinish(null); }, 1500);
     idbOpen(function (db) { idbHandle = db; idbState = db ? 1 : 2; flushPendingResolve(); idbGet("state", idbFinish); });
   }
+  /* ---------- Version test web : se met à jour toute seule quand une nouvelle version est en ligne ---------- */
+  function webUpdateCheck() {
+    if (!window.OPLUS_WEB || !window.fetch || publishing) return;
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.v || j.v === APP_BUILD) return;
+      var k = "oplus_upd_" + j.v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
+      location.replace(location.pathname + "?v=" + encodeURIComponent(j.v.replace(/\W+/g, "")) );
+    }).catch(function () {});
+  }
+  if (window.OPLUS_WEB) {
+    setTimeout(webUpdateCheck, 1500);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") webUpdateCheck(); });
+  }
   /* ---------- Musique des posts photo : démarre seule quand le post est à l’écran ---------- */
   var amObs = null, amCur = null;
   function amPlay(el) { amCur = el; if (el._off) return; if (playingTrack !== el.dataset.amusic) musicFromStart(el.dataset.amusic, parseFloat(el.dataset.mvol)); }
@@ -7184,7 +7204,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     try { acctRemember({ rt: session.refresh_token, email: SBMAIL }); } catch (e) {}
     var loadPersonal = SB.from("user_state").select("data").eq("id", SBU).maybeSingle().then(function (r) {
       var d = r && r.data && r.data.data;
-      if (d && Object.keys(d).length && (switched || !fresh)) SB_PERSONAL.forEach(function (k) { if (d[k] !== undefined) state[k] = d[k]; });
+      if (d && Object.keys(d).length && (switched || !fresh)) {
+        // bonus du jour : si ce téléphone l'a déjà donné aujourd'hui, on garde sa version (sinon il revient à chaque ouverture)
+        var keepLocal = !switched && state.login && d.login && String(state.login.last || "") > String(d.login.last || "");
+        SB_PERSONAL.forEach(function (k) { if (d[k] === undefined) return; if (keepLocal && (k === "login" || k === "positrons")) return; state[k] = d[k]; });
+      }
     }).catch(function () {});
     return loadPersonal.then(function () { return sbPull(); }).then(function () {
       if (fresh) setTimeout(startOnboarding, 300);
