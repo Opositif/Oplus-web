@@ -102,7 +102,15 @@ body[data-theme="light"] #positrons-counter-btn{color:#a16207;background:rgba(25
 .eclair-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .eclair-new-btn{width:100%;background:#0f172a;color:#fff;border-radius:20px;padding:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:12px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
 .snap-section-title{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:900;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.45);margin:10px 2px 8px}
-.snap-horizontal-list{display:flex;flex-direction:row;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fil-times{flex:none;min-height:104px;display:flex;gap:10px;overflow-x:auto;padding:4px 14px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--border);margin-bottom:10px}
+.fil-times::-webkit-scrollbar{display:none}
+.fil-times .st-bubble{color:var(--text)}
+.fil-add .sb-av{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;background:var(--surface-2);color:var(--text)}
+.fil-cat{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;margin-bottom:8px;color:#fff}
+.fil-cat.c-prisme{background:var(--prisme)}.fil-cat.c-flash{background:var(--flash,#e11d48)}.fil-cat.c-verbe{background:var(--verbe)}
+#fil-feed .post-media-wrap{max-height:78vh}
+.fil-more{display:block;margin:6px auto 30px;padding:12px 22px;border-radius:999px;background:var(--surface-2);color:var(--text);font-weight:900}
+.snap-horizontal-list{flex:none;display:flex;flex-direction:row;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .snap-horizontal-list::-webkit-scrollbar{display:none}
 .snap-card{position:relative;flex:none;width:114px;aspect-ratio:9/14;border-radius:20px;overflow:hidden;background:#1e293b;border:2.5px solid #fff;scroll-snap-align:start;text-align:left;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.24)}
 .snap-card img,.snap-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -853,9 +861,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       </div>
       <div class="home-swipe-row">
         <button type="button" class="home-swipe-btn" data-action="open-studio-free">→ Studio</button>
+        <button type="button" class="home-swipe-btn fil-btn" data-action="open-fil">↑ Fil</button>
         <button type="button" class="home-swipe-btn" data-action="open-dm-list">Messages ←</button>
       </div>
       <button type="button" class="home-create" data-action="open-create" aria-label="Créer une publication">+</button>
+    </section>
+
+    <section id="screen-fil" class="screen">
+      <div class="section-top"><div class="section-heading">🌈 Fil</div><div class="vb-modes" id="fil-modes"></div></div>
+      <div id="fil-times" class="fil-times"></div>
+      <div id="fil-feed"></div>
     </section>
 
     <section id="screen-prisme" class="screen">
@@ -1238,7 +1253,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 12";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 13";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4755,6 +4770,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (name === "flash") renderFlashScreen();
       if (name === "eclair") renderEclairScreen();
       if (name === "verbe") renderVerbeScreen();
+      if (name === "fil") renderFilScreen();
       if (name === "profile") { if (options && options.uid) viewedProfileId = options.uid; renderProfileScreen(); }
       if (name === "dm") { if (options && options.peer !== undefined) activeDmContact = options.peer; renderDmScreen(); }
       if (name === "settings") renderSettingsScreen();
@@ -5004,6 +5020,46 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (ids.length >= 3 || w === win.length - 1) return ids.slice(0, 5).map(function (id) { return { id: id, label: label[id], n: c[id], topic: id.indexOf("t:") === 0 ? TOPICS[id.slice(2)] : null }; });
     }
     return [];
+  }
+  /* ---------- Fil : les 4 sections mélangées (comme Facebook), les Times en haut (comme Instagram) ---------- */
+  var filMode = "foryou", filLimit = 30;
+  var FIL_CAT = { prisme: ["🖼️", "Prisme"], flash: ["🎬", "Flash"], verbe: ["✍️", "Verbe"] };
+  function filMix(list) {
+    // pas plus de 2 publications de la même section à la suite
+    var out = [], rest = list.slice();
+    while (rest.length) {
+      var n = out.length, k = 0;
+      if (n >= 2 && out[n - 1].cat === out[n - 2].cat) { for (var i = 0; i < rest.length; i++) if (rest[i].cat !== out[n - 1].cat) { k = i; break; } }
+      out.push(rest.splice(k, 1)[0]);
+    }
+    return out;
+  }
+  function renderFilScreen() {
+    $("fil-modes").innerHTML = [["foryou", "Pour toi"], ["following", "Abonnements"]].map(function (m) {
+      return '<button type="button" class="' + (filMode === m[0] ? "on" : "") + '" data-action="fil-mode" data-m="' + m[0] + '">' + m[1] + "</button>";
+    }).join("");
+    // Times en haut : les mêmes que dans la section Times (toi d’abord)
+    try { renderEclairScreen(); } catch (e) {}
+    var seenU = {}, uids = [];
+    eclairOrder.forEach(function (id) { var st = state.stories.filter(function (x) { return x.id === id; })[0]; if (st && !seenU[st.uid]) { seenU[st.uid] = st.id; uids.push(st.uid); } });
+    var bub = uids.map(function (u) {
+      var arr = state.stories.filter(function (x) { return x.uid === u && eclairOrder.indexOf(x.id) > -1; });
+      var unseen = arr.some(function (x) { return !(state.seenStories || {})[x.id]; }), user = state.users[u] || { name: "Membre" };
+      var ring = (u === ME_ID && state.isPlus) ? "gold" : (unseen ? "has" : "seen");
+      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(seenU[u]) + '"><span class="pf-ring sb-ring ' + ring + '"><span class="sb-av">' + avatarInner(u) + '</span></span><span class="sb-name">' + esc(u === ME_ID ? "Ton Times" : String(user.name).split(" ")[0]) + "</span></button>";
+    }).join("");
+    var add = seenU[ME_ID] ? "" : '<button type="button" class="st-bubble fil-add" data-action="open-studio-locked" data-cat="eclair"><span class="pf-ring sb-ring seen"><span class="sb-av">＋</span></span><span class="sb-name">Ton Times</span></button>';
+    $("fil-times").innerHTML = add + bub;
+    var list = state.posts.filter(function (p) { return FIL_CAT[p.cat] && !isBlocked(p.uid) && !(p.cat === "flash" && p.repostedBy); });
+    if (filMode === "following") list = list.filter(function (p) { return p.uid === ME_ID || state.following.indexOf(p.uid) > -1; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+    else list = filMix(list.sort(feedCmp));
+    var shown = list.slice(0, filLimit);
+    var card = function (p) {
+      var c = FIL_CAT[p.cat];
+      return buildFeedCard(p).replace('<article class="post-card">', '<article class="post-card"><button type="button" class="fil-cat c-' + p.cat + '" data-action="open-section" data-s="' + p.cat + '">' + c[0] + " " + c[1] + "</button><br>");
+    };
+    $("fil-feed").innerHTML = shown.length ? withAds(shown, card) + (list.length > shown.length ? '<button type="button" class="fil-more" data-action="fil-more">Voir plus</button>' : "")
+      : '<div style="padding:32px;text-align:center;color:var(--muted)">' + (filMode === "following" ? "Les publications des personnes que tu suis apparaîtront ici." : "Aucune publication pour le moment.") + "</div>";
   }
   function renderVerbeScreen() {
     var all = state.posts.filter(function (p) { return p.cat === "verbe" && !isBlocked(p.uid); });
@@ -6200,7 +6256,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (!e.changedTouches || !e.changedTouches[0]) return;
       var dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.35) { if (dx > 0) openStudioSheet("prisme", false); else goToScreen("dm", { peer: null }); }
+      else if (dy < -70 && Math.abs(dy) > Math.abs(dx) * 1.35 && homeEl.scrollHeight - homeEl.clientHeight - homeEl.scrollTop < 6 && !(e.target.closest && e.target.closest("#home-search-results"))) goToScreen("fil");
     }, { passive: true });
+    var filEl = $("screen-fil"), fy0 = 0, fTop = false;
+    filEl.addEventListener("touchstart", function (e) { if (e.touches && e.touches[0]) { fy0 = e.touches[0].clientY; fTop = filEl.scrollTop <= 0; } }, { passive: true });
+    filEl.addEventListener("touchend", function (e) { if (!fTop || !e.changedTouches || !e.changedTouches[0]) return; if (e.changedTouches[0].clientY - fy0 > 110 && filEl.scrollTop <= 0) goToScreen("home"); }, { passive: true });
 
     homeInput.addEventListener("input", function () {
       var q = homeInput.value.trim().toLowerCase();
@@ -6294,6 +6354,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         tr.classList.add("active"); onDestChange(); return;
       }
       if (act === "cam-add-open") { openCamAdd(); return; }
+      if (act === "open-fil") { filLimit = 30; goToScreen("fil"); return; }
+      if (act === "fil-mode") { filMode = tr.dataset.m; filLimit = 30; renderFilScreen(); return; }
+      if (act === "fil-more") { var fe = $("screen-fil"), tp = fe.scrollTop; filLimit += 30; renderFilScreen(); fe.scrollTop = tp; return; }
+      if (act === "open-section") { goToScreen(tr.dataset.s); return; }
       if (act === "cam-add-close") { closeCamAdd(); return; }
       if (act === "cam-mode") { if (!(recorder && recorder.state === "recording")) { camShot = tr.dataset.m; syncCamModes(); } return; }
       if (act === "studio-flip") { studio.facing = studio.facing === "user" ? "environment" : "user"; studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; startCamera(); return; }
