@@ -281,6 +281,8 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 .st-modes button.on{color:#000;background:#facc15}
 #cam-tip{margin-top:4px;font-size:11.5px;opacity:.85}
 .st-shutter.vid{background:rgba(239,68,68,.55)}
+#studio-sheet,#studio-sheet *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#studio-sheet input,#studio-sheet textarea,#studio-sheet [contenteditable]{-webkit-user-select:text;user-select:text}
 .st-pill{padding:12px 18px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:14px}
 .st-publish{padding:13px 26px;border-radius:999px;background:#22c55e;color:#000;font-weight:900;font-size:15px;box-shadow:0 8px 20px rgba(34,197,94,.4)}
 #studio-rule-msg{background:rgba(0,0,0,.75);color:#fecdd3}
@@ -1204,7 +1206,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 7";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 8";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4373,11 +4375,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   /* ---------- Cadrage précis : rotation, miroir, rapports ---------- */
   function frameDefault() {
-    var a = studio.cat === "prisme" ? "1:1" : (studio.cat === "flash" || studio.cat === "eclair") ? "9:16" : "orig";
+    var a = "9:16"; // format de base partout : vertical 9:16 (réglable ensuite dans Cadrage)
     return { a: a, z: 1, x: 0, y: 0, mode: "fill", r90: 0, fine: 0, rot: 0, flip: 1 };
   }
   function frameList() {
-    return (studio.cat === "flash" || studio.cat === "eclair") ? [["9:16", "Vertical 9:16"]] : [["1:1", "Carré 1:1"], ["4:5", "Portrait 4:5"], ["3:4", "3:4"], ["4:3", "4:3"], ["16:9", "Paysage 16:9"], ["9:16", "Vertical 9:16"], ["orig", "Original"]];
+    return (studio.cat === "flash" || studio.cat === "eclair") ? [["9:16", "Vertical 9:16"]] : [["9:16", "Vertical 9:16"], ["4:5", "Portrait 4:5"], ["3:4", "3:4"], ["1:1", "Carré 1:1"], ["4:3", "4:3"], ["16:9", "Paysage 16:9"], ["orig", "Original"]];
   }
   function syncRot(f) { f.rot = (f.r90 || 0) + (f.fine || 0); }
   function imgScale(f, bx, iw, ih) {
@@ -5716,7 +5718,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (holding) { holding = false; stopRecording(); }
       else if (commit) {
         // mode VIDÉO : une touche démarre, une autre touche arrête. Mode PHOTO : une touche = une photo
-        if (camShot === "video" || studio.cat === "flash") { if (recorder && recorder.state === "recording") stopRecording(); else startRecording(); }
+        if (recorder && recorder.state === "recording") stopRecording();
+        else if (camShot === "video" || studio.cat === "flash") startRecording();
         else takePhoto();
       }
     }
@@ -5728,6 +5731,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     sh.addEventListener("pointerup", function () { release(true); });
     sh.addEventListener("pointercancel", function () { release(false); });
     sh.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    // iPhone : un appui long ne doit jamais ouvrir la sélection / loupe (le cadre bleu « copier »)
+    sh.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
+    sheet.addEventListener("selectstart", function (e) { var t = e.target; if (!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"))) e.preventDefault(); });
+    sheet.addEventListener("contextmenu", function (e) { var t = e.target; if (!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"))) e.preventDefault(); });
   }
 
   /* ---------- Lecteur Times & recadrage ---------- */
