@@ -234,6 +234,13 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 #studio-live,#studio-preview-img,#studio-preview-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
 #studio-live.on,#studio-preview-img.on,#studio-preview-video.on{display:block}
 #studio-live.mirror{transform:scaleX(-1)}
+#studio-vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none;z-index:1}
+#studio-vposter.on{display:block}
+.cam-zoom{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(200px + env(safe-area-inset-bottom,0px));z-index:11;display:none;gap:8px;background:rgba(0,0,0,.35);padding:4px;border-radius:999px}
+.cam-zoom.show{display:flex}
+#studio-sheet.has-media .cam-zoom{display:none}
+.cam-zoom button{min-width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:900}
+.cam-zoom button.on{background:#fff;color:#000;font-size:13px}
 #studio-sheet.textonly{background:linear-gradient(160deg,#14532d,#22c55e)}
 .dm-more{display:none;position:absolute;right:12px;top:58px;z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:6px;flex-direction:column;min-width:210px}.dm-more.open{display:flex}.dm-more button{text-align:left;padding:10px 12px;font-weight:800;font-size:13.5px;border-radius:10px;color:var(--text)}
 .dm-msg-act{display:none;margin:-2px 0 6px}.dm-msg-act.open{display:flex}.dm-msg-act.mine{justify-content:flex-end}.dm-msg-act button{font-size:12px;font-weight:800;color:#e11d48;padding:5px 10px;border-radius:999px;background:var(--surface-2)}
@@ -285,6 +292,7 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 #cam-add>*{pointer-events:auto}
 #studio-sheet.adding #cam-add{display:block}
 html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
+#studio-sheet.adding .cam-zoom.show{display:flex;z-index:42;bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 #studio-sheet.adding .st-top,#studio-sheet.adding .st-tools,#studio-sheet.adding .st-bottom{visibility:hidden}
 .ca-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px;font-weight:900}
 .ca-title{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
@@ -903,8 +911,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
 <div id="studio-sheet">
   <video id="studio-live" autoplay muted playsinline></video>
-  <div id="studio-frame"><img id="studio-frame-bg" alt="" /><img id="studio-preview-img" alt="" /><video id="studio-preview-video" playsinline loop muted></video><div id="studio-drag-text" class="style-classique" style="display:none;font-size:24px;color:#fff"></div><div id="studio-ovlayer" class="st-ovl"></div></div>
+  <div id="studio-frame"><img id="studio-frame-bg" alt="" /><img id="studio-preview-img" alt="" /><video id="studio-preview-video" playsinline loop muted></video><img id="studio-vposter" alt="" /><div id="studio-drag-text" class="style-classique" style="display:none;font-size:24px;color:#fff"></div><div id="studio-ovlayer" class="st-ovl"></div></div>
   <div id="cam-add"><button type="button" class="ca-x" data-action="cam-add-close" aria-label="Fermer">✕</button><div class="ca-title">Ajouter au post</div><div class="ca-bot"><label class="ca-side" for="file-extra" aria-label="Galerie">🖼️</label><button type="button" id="ca-shutter" class="st-shutter" aria-label="Photo ou vidéo"></button><button type="button" class="ca-side" data-action="studio-flip" aria-label="Changer de caméra">🔄</button></div><div class="ca-tip" id="ca-tip">Touche : photo · Maintiens : vidéo</div></div>
+  <div class="cam-zoom" id="cam-zoom"></div>
   <div id="studio-cam-msg">📷 Caméra directe indisponible ici.<br>Touche le bouton rond pour ouvrir l’appareil photo de ton téléphone.</div>
   
   <div class="st-top">
@@ -1218,7 +1227,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 10";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 11";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4426,6 +4435,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var maxX = Math.max(0, bx.w * (f.z - 1) / 2), maxY = Math.max(0, bx.h * (f.z - 1) / 2);
       f.x = Math.max(-maxX, Math.min(maxX, f.x)); f.y = Math.max(-maxY, Math.min(maxY, f.y));
       vd.style.transform = "translate(" + f.x + "px," + f.y + "px) scale(" + f.z + ")";
+      var vpo = $("studio-vposter"); if (vpo) vpo.style.transform = vd.style.transform;
     }
     applyAdjPreview();
   }
@@ -5126,6 +5136,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function stopCamera() {
     if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
     var l = $("studio-live"); l.classList.remove("on"); l.srcObject = null;
+    var zb = $("cam-zoom"); if (zb) zb.classList.remove("show");
   }
   var camErr = "", camErrMsg = "";
   function camFail(err) { if (camAdd) { closeCamAdd(); showBanner("Caméra indisponible : ajoute depuis ta galerie 🖼️"); } camMode = "file"; camErr = err && err.name ? err.name : ""; camErrMsg = err && err.message ? String(err.message).slice(0, 80) : ""; syncStudioUI(); }
@@ -5140,9 +5151,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     stopCamera();
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camFail({ name: "mediaDevices indisponible", message: "navigator.mediaDevices absent" }); return; }
     var seq = ++camSeq;
+    // format large 16:9 (le moins « zoomé » sur un écran de téléphone) ; objectif choisi (0,5× / 1× / 2×) si besoin
+    var vc = studio.camDevice ? { deviceId: { exact: studio.camDevice }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: { ideal: studio.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } };
     var tries = [
-      { video: { facingMode: { ideal: studio.facing }, width: { ideal: 1280 }, height: { ideal: 1920 } }, audio: true },
-      { video: { facingMode: { ideal: studio.facing }, width: { ideal: 1280 }, height: { ideal: 1920 } }, audio: false },
+      { video: vc, audio: true },
+      { video: vc, audio: false },
+      { video: { facingMode: { ideal: studio.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
       { video: { facingMode: studio.facing }, audio: false },
       { video: true, audio: false }
     ];
@@ -5157,6 +5171,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         st.getVideoTracks().forEach(function (tk) { tk.onended = function () { if (camStream === st && (!studio.url || camAdd) && $("studio-sheet").classList.contains("open")) { camStream = null; startCamera(); } }; });
         l.muted = true; l.srcObject = st; l.classList.add("on"); l.classList.toggle("mirror", studio.facing === "user");
         l.play().catch(function () {});
+        setupZoom(st);
         syncStudioUI();
       }).catch(function (e) {
         lastErr = e;
@@ -5186,6 +5201,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function clearMedia(keepUi) {
     mediaTok++;
+    var vp0 = $("studio-vposter"); if (vp0) { vp0.classList.remove("on"); vp0.removeAttribute("src"); }
     ed.clips.forEach(function (c) { if (c.url && c.url.indexOf("blob:") === 0) { try { URL.revokeObjectURL(c.url); } catch (e) {} } });
     studio.blob = null; studio.url = ""; studio.dim = null; studio.frame = frameDefault(); studio.adj = { f: "none", b: 1, c: 1, s: 1 }; ed.clips = []; ed.sel = 0; ed.mute = false; ed.overlays = []; ed.fit = "cover"; ed.musicVol = 1; ed.ovSel = -1;
     var ol = $("studio-ovlayer"); if (ol) ol.innerHTML = "";
@@ -5200,7 +5216,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     studio.url = src;
     if (!camAdd) stopCamera();
     var i = $("studio-preview-img"), v = $("studio-preview-video");
-    if (kind === "video" && recPoster) { v.poster = recPoster; } else v.removeAttribute("poster");
+    var vp = $("studio-vposter"); vp.classList.remove("on"); vp.removeAttribute("src");
+    if (kind === "video") {
+      var showP = function (d) { if (d && studio.url === src && !v._live) { vp.src = d; vp.classList.add("on"); } };
+      v._live = false;
+      if (recPoster) showP(recPoster); else captureFrame(src, "video", 0.1, 720).then(showP).catch(function () {});
+      // lecture tout de suite (sans attendre la mesure de la durée), sans le son au départ
+      v.muted = true; v._cur = src; v.src = src; try { v.load(); } catch (e) {}
+      var pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
+    }
     recPoster = "";
     if (kind === "video") {
       i.classList.remove("on"); v.classList.add("on");
@@ -5364,6 +5388,59 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }, 250);
     });
   }
+  /* ---------- Zoom de la caméra : 0,5× (grand angle) · 1× (normal) · 2×, et pincer pour zoomer ---------- */
+  var camZoom = { caps: null, lens: 1, z: 1, ultra: null, tele: null, pending: 0 };
+  function setupZoom(st) {
+    var tk = st.getVideoTracks()[0], caps = {}, l = $("studio-live");
+    try { caps = tk && tk.getCapabilities ? tk.getCapabilities() : {}; } catch (e) {}
+    camZoom.caps = caps && caps.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null;
+    camZoom.z = 1;
+    try { var cs = tk.getSettings ? tk.getSettings() : {}; if (cs.zoom) camZoom.z = cs.zoom; } catch (e) {}
+    // écran en hauteur mais image en largeur : on redemande dans l’autre sens (sinon l’image est très zoomée)
+    var fix = function () { if (tk && innerHeight > innerWidth && l.videoWidth > l.videoHeight && !tk._swap) { tk._swap = true; tk.applyConstraints({ width: { ideal: 1080 }, height: { ideal: 1920 } }).catch(function () {}); } };
+    if (l.videoWidth) fix(); else l.addEventListener("loadedmetadata", fix, { once: true });
+    if (camZoom.pending && !studio.camDevice && camZoom.caps) { var pz = camZoom.pending; camZoom.pending = 0; applyZoom(pz); }
+    camZoom.pending = 0;
+    var done = function () { renderZoom(); };
+    if (navigator.mediaDevices.enumerateDevices) navigator.mediaDevices.enumerateDevices().then(function (ds) {
+      var v = ds.filter(function (d) { return d.kind === "videoinput" && d.label; });
+      camZoom.ultra = v.filter(function (d) { return /ultra/i.test(d.label); })[0] || null;
+      camZoom.tele = v.filter(function (d) { return /t[ée]l[ée]/i.test(d.label); })[0] || null;
+    }).catch(function () {}).then(done); else done();
+  }
+  function zoomOpts() {
+    var c = camZoom.caps, base = !studio.camDevice, o = [];
+    if (studio.facing === "user") return c ? [1, 2] : [];
+    if ((c && base && c.min <= 0.5) || camZoom.ultra) o.push(0.5);
+    o.push(1);
+    if ((c && base && c.max >= 2) || camZoom.tele || (c && !base)) o.push(2);
+    return o.length > 1 ? o : [];
+  }
+  function renderZoom() {
+    var box = $("cam-zoom"); if (!box) return;
+    var o = zoomOpts(), cur = camZoom.lens;
+    box.innerHTML = o.map(function (z) {
+      var on = Math.abs(cur - z) < 0.01 || (z === 1 && cur > 1 && cur < 2) || (z === 2 && cur >= 2);
+      var lbl = on && Math.abs(cur - z) > 0.01 ? (Math.round(cur * 10) / 10) + "×" : (z === 0.5 ? ",5" : z + "×");
+      return '<button type="button" data-action="cam-zoom" data-z="' + z + '" class="' + (on ? "on" : "") + '">' + lbl + "</button>";
+    }).join("");
+    box.classList.toggle("show", o.length > 1 && !!camStream && camMode === "live");
+  }
+  function applyZoom(z) {
+    var tk = camStream && camStream.getVideoTracks()[0], c = camZoom.caps; if (!tk || !c) return;
+    z = Math.max(c.min, Math.min(Math.min(c.max, 10), z));
+    camZoom.z = z; camZoom.lens = z;
+    tk.applyConstraints({ advanced: [{ zoom: z }] }).catch(function () {});
+    renderZoom();
+  }
+  function setZoom(z) {
+    var base = !studio.camDevice, c = camZoom.caps;
+    if (base && c && z >= c.min - 0.001 && z <= c.max) { applyZoom(z); return; }
+    if (z === 0.5 && camZoom.ultra) { if (studio.camDevice !== camZoom.ultra.deviceId) { studio.camDevice = camZoom.ultra.deviceId; camZoom.lens = 0.5; startCamera(); } return; }
+    if (!base) { studio.camDevice = null; camZoom.lens = z; camZoom.pending = z === 1 ? 0 : z; startCamera(); return; }
+    if (z === 2 && camZoom.tele) { studio.camDevice = camZoom.tele.deviceId; camZoom.lens = 2; startCamera(); return; }
+    camZoom.lens = 1; renderZoom();
+  }
   var recPoster = "";
   function livePoster() {
     try {
@@ -5401,7 +5478,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   function openStudioSheet(cat, lock) {
     stopMusicPreview(); closeMusicSheet();
-    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.aiMade = false; studio.aiMeta = "";
+    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; studio.aiMade = false; studio.aiMeta = "";
     studio.music = "none"; studio.sensitive = false; studio.overlayText = "";
     studio.textStyle = "classique"; studio.textColor = "#ffffff"; studio.textSize = 24; studio.textX = 50; studio.textY = 50;
     clearMedia(true);
@@ -5728,6 +5805,21 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   function setupStudio() {
     setupFrame();
+    (function () {
+      var v = $("studio-preview-video"), vp = $("studio-vposter");
+      v.addEventListener("timeupdate", function () { if (v.currentTime > 0.05 && !v.paused) { v._live = true; vp.classList.remove("on"); } });
+      // toucher l’aperçu : lance la vidéo (avec le son) si le téléphone l’avait bloquée
+      $("studio-frame").addEventListener("click", function () {
+        if (studio.mediaType !== "video" || !studio.url) return;
+        if (v.paused || (v.muted && !ed.mute)) { v.muted = Boolean(ed.mute); v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }); }
+      });
+      // pincer l’écran pour zoomer la caméra
+      var sh = $("studio-sheet"), p0 = 0, z0 = 1;
+      var dd = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+      sh.addEventListener("touchstart", function (e) { if (e.touches.length === 2 && camStream && (!studio.url || camAdd) && camZoom.caps && !studio.camDevice) { p0 = dd(e.touches); z0 = camZoom.z || 1; } }, { passive: true });
+      sh.addEventListener("touchmove", function (e) { if (p0 && e.touches.length === 2) { var z = z0 * dd(e.touches) / p0; if (Math.abs(z - camZoom.z) > 0.04) applyZoom(z); } }, { passive: true });
+      sh.addEventListener("touchend", function (e) { if (e.touches.length < 2) p0 = 0; }, { passive: true });
+    })();
     var sheet = $("studio-sheet"), dragEl = $("studio-drag-text"), capInp = $("studio-caption-input"), sh = $("studio-shutter-btn");
     $("file-photo-capture").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) setMedia(f, "image"); });
     $("file-video-capture").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) setMedia(f, "video"); });
@@ -6140,7 +6232,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "cam-add-open") { openCamAdd(); return; }
       if (act === "cam-add-close") { closeCamAdd(); return; }
       if (act === "cam-mode") { if (!(recorder && recorder.state === "recording")) { camShot = tr.dataset.m; syncCamModes(); } return; }
-      if (act === "studio-flip") { studio.facing = studio.facing === "user" ? "environment" : "user"; startCamera(); return; }
+      if (act === "studio-flip") { studio.facing = studio.facing === "user" ? "environment" : "user"; studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; startCamera(); return; }
+      if (act === "cam-zoom") { setZoom(parseFloat(tr.dataset.z)); return; }
       if (act === "studio-gallery") { $("file-gallery").click(); return; }
       if (act === "studio-retake") { studioRetake(); return; }
       if (act === "studio-toggle-aimade") { studio.aiMade = !studio.aiMade; syncStudioUI(); showBanner(studio.aiMade ? "🤖 Contenu IA : une étiquette sera affichée sur ta publication" : "Étiquette « Contenu IA » retirée"); return; }
