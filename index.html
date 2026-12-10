@@ -443,7 +443,7 @@ html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 /* ===== Profil : anneau de story, listes, menu des posts ===== */
 .pf-ring{display:block;margin:0 auto 10px;padding:5px;border-radius:50%;width:fit-content}
 .pf-ring .profile-photo-lg{margin:0;border:3px solid var(--surface)}
-.pf-ring.has{background:conic-gradient(#f59e0b,#ef4444,#d946ef,#6366f1,#f59e0b);animation:ringpulse 2.2s ease-in-out infinite}
+.pf-ring.has{background:conic-gradient(from -45deg,#16a34a,#e11d48 25%,#2563eb 50%,#eab308 75%,#16a34a);animation:ringpulse 2.2s ease-in-out infinite}
 .pf-ring.seen{background:linear-gradient(135deg,#cbd5e1,#94a3b8)}
 .vmark{display:inline-flex;vertical-align:-.13em;margin-left:4px;font-size:.95em;line-height:1}.vmark svg{display:block}.vmark.big{font-size:21px;vertical-align:-4px;cursor:pointer;pointer-events:auto}
 .avatar-circle.story{border:2px solid var(--surface);box-shadow:0 0 0 2.5px #ec4899,0 0 9px 2px rgba(217,70,239,.45)}
@@ -524,6 +524,9 @@ html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 .boost-tag{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#92400e;background:linear-gradient(135deg,#fde68a,#f59e0b);padding:1px 7px;border-radius:999px}
 .st-bubble{position:relative;flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;scroll-snap-align:start}
 .sb-ring.pf-ring{margin:0;padding:3px}
+.pf-ring.none{background:none}
+.pf-ring .pf-ring.gold.inner{margin:0;padding:3px;display:block;animation:none;box-shadow:0 0 0 2px var(--surface)}
+.pf-ring .pf-ring.gold.inner .profile-photo-lg{border-width:2px}
 .sb-av{display:flex;width:62px;height:62px;border-radius:50%;overflow:hidden;background:#fff;color:#000;align-items:center;justify-content:center;font-weight:900;font-size:22px;border:2.5px solid #fff}
 .sb-av img{width:100%;height:100%;object-fit:cover}
 .sb-name{font-size:11.5px;font-weight:800;text-shadow:0 1px 5px rgba(0,0,0,.5);max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1258,7 +1261,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 14";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 15";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4990,8 +4993,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var bubble = function (u) {
       var arr = map[u], user = state.users[u] || { name: "Membre" };
       var unseen = arr.some(function (s) { return !(state.seenStories || {})[s.id]; });
-      var ring = (u === ME_ID && state.isPlus) ? "gold" : (unseen ? "has" : "seen");
-      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(arr[0].id) + '"><span class="pf-ring sb-ring ' + ring + '"><span class="sb-av">' + avatarInner(u) + '</span></span><span class="sb-name">' + esc(u === ME_ID ? "Ta story" : String(user.name).split(" ")[0]) + "</span>" +
+      var ring = unseen ? "has" : "seen", gold = isPlusUser(u);
+      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(arr[0].id) + '"><span class="pf-ring sb-ring ' + ring + '">' + (gold ? '<span class="pf-ring gold inner">' : "") + '<span class="sb-av">' + avatarInner(u) + "</span>" + (gold ? "</span>" : "") + '</span><span class="sb-name">' + esc(u === ME_ID ? "Ta story" : String(user.name).split(" ")[0]) + "</span>" +
         (arr.length > 1 ? '<span class="sb-count">' + arr.length + "</span>" : "") + "</button>";
     };
     $("eclair-content").innerHTML =
@@ -5050,10 +5053,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var bub = uids.map(function (u) {
       var arr = state.stories.filter(function (x) { return x.uid === u && eclairOrder.indexOf(x.id) > -1; });
       var unseen = arr.some(function (x) { return !(state.seenStories || {})[x.id]; }), user = state.users[u] || { name: "Membre" };
-      var ring = (u === ME_ID && state.isPlus) ? "gold" : (unseen ? "has" : "seen");
-      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(seenU[u]) + '"><span class="pf-ring sb-ring ' + ring + '"><span class="sb-av">' + avatarInner(u) + '</span></span><span class="sb-name">' + esc(u === ME_ID ? "Ton Times" : String(user.name).split(" ")[0]) + "</span></button>";
+      var ring = unseen ? "has" : "seen", gold = isPlusUser(u);
+      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(seenU[u]) + '"><span class="pf-ring sb-ring ' + ring + '">' + (gold ? '<span class="pf-ring gold inner">' : "") + '<span class="sb-av">' + avatarInner(u) + "</span>" + (gold ? "</span>" : "") + '</span><span class="sb-name">' + esc(u === ME_ID ? "Ton Times" : String(user.name).split(" ")[0]) + "</span></button>";
     }).join("");
-    var add = seenU[ME_ID] ? "" : '<button type="button" class="st-bubble fil-add" data-action="open-studio-locked" data-cat="eclair"><span class="pf-ring sb-ring seen"><span class="sb-av">＋</span></span><span class="sb-name">Ton Times</span></button>';
+    var add = seenU[ME_ID] ? "" : '<button type="button" class="st-bubble fil-add" data-action="open-studio-locked" data-cat="eclair"><span class="pf-ring sb-ring none"><span class="sb-av">＋</span></span><span class="sb-name">Ton Times</span></button>';
     $("fil-times").innerHTML = add + bub;
     var list = state.posts.filter(function (p) { return FIL_CAT[p.cat] && !isBlocked(p.uid) && !(p.cat === "flash" && p.repostedBy); });
     if (filMode === "following") list = list.filter(function (p) { return p.uid === ME_ID || state.following.indexOf(p.uid) > -1; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
@@ -5101,7 +5104,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var avatarContent = user.avatar ? '<img src="' + esc(user.avatar) + '" alt="">' : esc((user.name || "O").charAt(0).toUpperCase());
     var actSt = state.stories.filter(function (s) { return s.uid === uid && s.createdAt > Date.now() - 86400000; });
     var unseenSt = actSt.some(function (s) { return !(state.seenStories || {})[s.id]; });
-    var photoHtml = '<button type="button" class="pf-ring' + (actSt.length ? ((unseenSt || isSelf) ? " has" : " seen") : (isSelf && state.isPlus ? " gold" : "")) + '"' + (actSt.length ? ' data-action="open-user-stories" data-uid="' + esc(uid) + '" aria-label="Voir la story"' : "") + '><div class="profile-photo-lg">' + avatarContent + "</div></button>";
+    var pGold = isPlusUser(uid), inner = '<div class="profile-photo-lg">' + avatarContent + "</div>";
+    if (actSt.length && pGold) inner = '<span class="pf-ring gold inner">' + inner + "</span>";
+    var photoHtml = '<button type="button" class="pf-ring' + (actSt.length ? ((unseenSt || isSelf) ? " has" : " seen") : (pGold ? " gold" : " none")) + '"' + (actSt.length ? ' data-action="open-user-stories" data-uid="' + esc(uid) + '" aria-label="Voir la story"' : "") + ">" + inner + "</button>";
     var tabs = [["all","Tout (" + allItems.length + ")"],["verbe","✍️ Verbe"],["flash","🎬 Flash"],["eclair","⏳ Times"],["prisme","🖼️ Prisme"]];
     if (isSelf) {
       tabs.push(["saved", "🔖 Enregistrés"]);
