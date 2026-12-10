@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta name="robots" content="noindex">
-<link rel="apple-touch-icon" sizes="180x180" href="icone-o-plus-4.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-o-plus-6.png">
+<link rel="manifest" href="manifest.webmanifest">
 <script>window.OPLUS_FORCE_SB = true; window.OPLUS_WEB = true;</script>
 <script src="supabase.js"></script>
 <script src="nsfw.js" defer></script>
@@ -732,6 +733,15 @@ html.native #studio-live.on{display:block!important}
 html.native #studio-cam-msg{display:block!important}
 html.native #studio-live.on~#studio-cam-msg{display:none!important}
 html.native .st-import{display:none!important}
+html.incam #studio-live{display:none!important}
+html.incam #studio-live.on{display:block!important}
+html.incam #studio-cam-msg{display:block!important}
+html.incam #studio-live.on~#studio-cam-msg{display:none!important}
+html.incam .st-import,html.incam .st-alt{display:none!important}
+html.incam .st-bottom>.st-row.st-pre:not(.st-alt){display:flex!important}
+html.incam .st-bottom>.st-hint.st-pre{display:block!important}
+html.incam #studio-sheet.has-media .st-pre,html.incam #studio-sheet.textonly .st-pre{display:none!important}
+html.incam #studio-sheet.camfile:not(.has-media):not(.textonly) .st-import{display:flex!important}
 html.native .st-bottom>.st-row.st-pre{display:flex!important}
 html.native .st-bottom>.st-hint.st-pre{display:block!important}
 html.native #studio-sheet.has-media .st-pre,html.native #studio-sheet.textonly .st-pre{display:none!important}
@@ -1190,7 +1200,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 5";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 6";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -5087,8 +5097,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var fg = $("file-gallery"); if (fg) fg.multiple = studio.cat === "prisme";
     renderExtras();
     var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · 10 s maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo 1 min maximum";
-    $("studio-cam-msg").innerHTML = window.OPLUS_NATIVE ? "📷 O+ n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>O+</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : "📷 La caméra intégrée est bloquée par l’app dans laquelle O+ est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre O+ dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'>🔍 Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
+    $("studio-cam-msg").innerHTML = window.OPLUS_WEB ? "📷 O+ n’a pas accès à l’appareil photo.<br>👉 Quand Safari le demande, appuie sur <b>Autoriser</b>. Sinon : <b>Réglages</b> du téléphone → <b>Safari</b> → <b>Appareil photo</b> et <b>Micro</b> → <b>Autoriser</b>, puis reviens ici.<br>Ou importe depuis ta galerie avec 🖼️." : window.OPLUS_NATIVE ? "📷 O+ n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>O+</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : "📷 La caméra intégrée est bloquée par l’app dans laquelle O+ est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre O+ dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'>🔍 Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
     $("studio-cam-msg").style.display = (!has && !textOnly && camMode === "file") ? "block" : "none";
+    s0.classList.toggle("camfile", camMode === "file");
     $("studio-music-btn").classList.toggle("on", studio.music !== "none");
     $("studio-ai-btn").classList.toggle("on", !!studio.aiMade);
   }
@@ -6650,7 +6661,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
   }
 
-  renderSettingsScreen = renderSettingsScreen_N; renderDmScreen = renderDmScreen_N; saveStory = saveStory_N; storeMedia = storeMedia_N; startCamera = window.OPLUS_NATIVE ? startCamera : startCamera_N;
+  renderSettingsScreen = renderSettingsScreen_N; renderDmScreen = renderDmScreen_N; saveStory = saveStory_N; storeMedia = storeMedia_N; startCamera = (window.OPLUS_NATIVE || window.OPLUS_WEB) ? startCamera : startCamera_N;  /* appareil photo intégré (comme Snapchat) dans l’appli et la version test web */
   function bootApp() {
     var started = false, idbDone = false, bestAt = -1;
     function consider(str) {
@@ -6702,6 +6713,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }).catch(function () {});
   }
   if (window.OPLUS_WEB) {
+    document.documentElement.classList.add("incam");   // appareil photo intégré : on cache « appareil photo du téléphone »
     setTimeout(webUpdateCheck, 1500);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") webUpdateCheck(); });
   }
