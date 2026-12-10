@@ -277,6 +277,10 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 .st-shutter.rec{background:#ef4444;transform:scale(1.18);animation:recpulse 1s infinite}
 @keyframes recpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}100%{box-shadow:0 0 0 18px rgba(239,68,68,0)}}
 .st-hint{color:#e2e8f0;font-size:12px;font-weight:700;text-align:center;justify-content:center;text-shadow:0 1px 4px #000}
+.st-modes button{background:none;color:rgba(255,255,255,.65);font-size:13px;font-weight:900;letter-spacing:.06em;padding:6px 12px;border-radius:999px}
+.st-modes button.on{color:#000;background:#facc15}
+#cam-tip{margin-top:4px;font-size:11.5px;opacity:.85}
+.st-shutter.vid{background:rgba(239,68,68,.55)}
 .st-pill{padding:12px 18px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:14px}
 .st-publish{padding:13px 26px;border-radius:999px;background:#22c55e;color:#000;font-weight:900;font-size:15px;box-shadow:0 8px 20px rgba(34,197,94,.4)}
 #studio-rule-msg{background:rgba(0,0,0,.75);color:#fecdd3}
@@ -926,7 +930,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       <div style="text-align:center"><button type="button" id="studio-shutter-btn" class="st-shutter" aria-label="Photo ou vidéo"></button><div id="studio-rec-timer" class="st-hint" style="min-height:16px"></div></div>
       <button type="button" class="st-round st-big st-photo-only" data-action="studio-ai" aria-label="Créateur IA">🎨</button>
     </div>
-    <div class="st-hint st-pre" id="studio-hint">Touche : photo · Maintiens : vidéo</div>
+    <div class="st-hint st-pre st-modes" id="studio-hint"><button type="button" class="st-photo-only on" data-action="cam-mode" data-m="photo">PHOTO</button><button type="button" data-action="cam-mode" data-m="video">VIDÉO</button><div id="cam-tip">Touche : photo · Maintiens : vidéo</div></div>
     <div class="st-row st-pre st-alt"><label class="st-pill st-photo-only" for="file-photo-capture">📸 Photo (téléphone)</label><label class="st-pill" for="file-video-capture">🎥 Vidéo (téléphone)</label></div>
     <div class="st-row st-verbe-pub"><button type="button" class="st-publish" data-action="studio-publish" style="background:var(--verbe)">✍️ Publier le texte ➤</button></div>
     <div id="st-extras" class="st-extras"></div>
@@ -1200,7 +1204,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 6";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 7";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -5109,12 +5113,19 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   var camErr = "", camErrMsg = "";
   function camFail(err) { camMode = "file"; camErr = err && err.name ? err.name : ""; camErrMsg = err && err.message ? String(err.message).slice(0, 80) : ""; syncStudioUI(); }
+  // retour dans l’appli : l’iPhone a souvent coupé la caméra, on la relance
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || studio.url || !$("studio-sheet").classList.contains("open")) return;
+    var tk = camStream && camStream.getVideoTracks()[0];
+    if (!tk || tk.readyState === "ended" || tk.muted) { camStream = null; startCamera(); } else { var l = $("studio-live"); if (l.paused) l.play().catch(function () {}); }
+  });
   function startCamera() {
     if (studio.url) return;
     stopCamera();
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camFail({ name: "mediaDevices indisponible", message: "navigator.mediaDevices absent" }); return; }
     var seq = ++camSeq;
     var tries = [
+      { video: { facingMode: { ideal: studio.facing }, width: { ideal: 1280 }, height: { ideal: 1920 } }, audio: true },
       { video: { facingMode: { ideal: studio.facing }, width: { ideal: 1280 }, height: { ideal: 1920 } }, audio: false },
       { video: { facingMode: studio.facing }, audio: false },
       { video: true, audio: false }
@@ -5127,10 +5138,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (seq !== camSeq || !$("studio-sheet").classList.contains("open") || studio.url) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
         camStream = st; camMode = "live"; camErr = ""; camErrMsg = "";
         var l = $("studio-live");
-        l.srcObject = st; l.classList.add("on"); l.classList.toggle("mirror", studio.facing === "user");
+        st.getVideoTracks().forEach(function (tk) { tk.onended = function () { if (camStream === st && !studio.url && $("studio-sheet").classList.contains("open")) { camStream = null; startCamera(); } }; });
+        l.muted = true; l.srcObject = st; l.classList.add("on"); l.classList.toggle("mirror", studio.facing === "user");
         l.play().catch(function () {});
         syncStudioUI();
-      }).catch(function (e) { lastErr = e; if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) camFail(e); else attempt(); });
+      }).catch(function (e) {
+        lastErr = e;
+        // micro refusé : on réessaie sans le son ; caméra refusée : message
+        if (e && (e.name === "NotAllowedError" || e.name === "SecurityError") && i > 1) camFail(e); else attempt();
+      });
     })();
   }
   var camDiagText = "";
@@ -5162,6 +5178,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (v._cp) v._cp.stop(); else { try { v.pause(); } catch (e) {} }
     v.classList.remove("on"); v.removeAttribute("src"); v._cur = null; v.style.filter = "";
     if (!keepUi) syncStudioUI();
+    try { layoutFrame(); } catch (e) {}
   }
   function applyPreview(src, kind, blob) {
     studio.url = src;
@@ -5202,7 +5219,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       videoSrc(blob).then(function (src) { if (tok === mediaTok) applyPreview(src, "video", blob); }).catch(fail);
     }
   }
-  function studioRetake() { clearExtras(); clearMedia(true); syncStudioUI(); startCamera(); }
+  function studioRetake() { clearExtras(); clearMedia(true); syncStudioUI(); try { layoutFrame(); } catch (e) {} startCamera(); }
   /* --- Prisme : carrousel (jusqu’à 10 photos / vidéos dans le même post) --- */
   var CAR_MAX = 10;
   function clearExtras() {
@@ -5268,6 +5285,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     requestAnimationFrame(function () { f.style.opacity = "0"; });
     setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 400);
   }
+  /* Sélecteur PHOTO · VIDÉO sous le déclencheur (comme Instagram / Snapchat) */
+  var camShot = "photo";
+  function syncCamModes() {
+    if (studio.cat === "flash") camShot = "video";
+    var rec = recorder && recorder.state === "recording";
+    document.querySelectorAll('[data-action="cam-mode"]').forEach(function (b) { b.classList.toggle("on", b.dataset.m === camShot); });
+    var sh = $("studio-shutter-btn"); if (sh) sh.classList.toggle("vid", camShot === "video");
+    var t = $("cam-tip"); if (t) t.textContent = camShot === "video" ? (rec ? "Touche pour arrêter" : "Touche pour filmer") : "Touche : photo · Maintiens : vidéo";
+  }
   function takePhoto() {
     if (camMode === "live" && camStream) {
       var l = $("studio-live"), w = l.videoWidth, h2 = l.videoHeight;
@@ -5288,7 +5314,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function startRecording() {
     if (recorder && recorder.state === "recording") return;
     if (camMode !== "live" || !camStream || !window.MediaRecorder) { $("file-gallery").click(); return; }
-    getMic().then(function (mic) {
+    (camStream.getAudioTracks().length ? Promise.resolve(null) : getMic()).then(function (mic) {
       var stream = mic ? new MediaStream(camStream.getVideoTracks().concat(mic.getAudioTracks())) : camStream;
       var mt = "";
       ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].some(function (m) {
@@ -5309,7 +5335,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       };
       rec.start();
       recStart = Date.now();
-      $("studio-shutter-btn").classList.add("rec");
+      $("studio-shutter-btn").classList.add("rec"); syncCamModes();
       clearInterval(recTimer);
       recTimer = setInterval(function () {
         var s = Math.floor((Date.now() - recStart) / 1000);
@@ -5323,11 +5349,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("studio-shutter-btn").classList.remove("rec");
     $("studio-rec-timer").textContent = "";
     if (recorder && recorder.state !== "inactive") { try { recorder.stop(); } catch (e) {} }
+    setTimeout(syncCamModes, 0);
   }
 
   function openStudioSheet(cat, lock) {
     stopMusicPreview(); closeMusicSheet();
-    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); studio.aiMade = false; studio.aiMeta = "";
+    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.aiMade = false; studio.aiMeta = "";
     studio.music = "none"; studio.sensitive = false; studio.overlayText = "";
     studio.textStyle = "classique"; studio.textColor = "#ffffff"; studio.textSize = 24; studio.textX = 50; studio.textY = 50;
     clearMedia(true);
@@ -5687,7 +5714,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     function release(commit) {
       if (!down) return; down = false; clearTimeout(holdT);
       if (holding) { holding = false; stopRecording(); }
-      else if (commit) { if (studio.cat === "flash") { if (recorder && recorder.state === "recording") stopRecording(); else startRecording(); } else takePhoto(); }
+      else if (commit) {
+        // mode VIDÉO : une touche démarre, une autre touche arrête. Mode PHOTO : une touche = une photo
+        if (camShot === "video" || studio.cat === "flash") { if (recorder && recorder.state === "recording") stopRecording(); else startRecording(); }
+        else takePhoto();
+      }
     }
     sh.addEventListener("pointerdown", function (e) {
       e.preventDefault(); down = true; holding = false;
@@ -6050,6 +6081,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         document.querySelectorAll("[data-dest]").forEach(function (b) { b.classList.remove("active"); });
         tr.classList.add("active"); onDestChange(); return;
       }
+      if (act === "cam-mode") { if (!(recorder && recorder.state === "recording")) { camShot = tr.dataset.m; syncCamModes(); } return; }
       if (act === "studio-flip") { studio.facing = studio.facing === "user" ? "environment" : "user"; startCamera(); return; }
       if (act === "studio-gallery") { $("file-gallery").click(); return; }
       if (act === "studio-retake") { studioRetake(); return; }
