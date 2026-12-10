@@ -551,7 +551,7 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 .modal-card{position:relative;padding-top:50px}
 .modal-back{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;background:var(--surface-2);color:var(--text);font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:2}
 /* ===== Cadre du studio ===== */
-#studio-frame{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000;z-index:2;display:none;touch-action:none;border-radius:6px}
+#studio-frame{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000;z-index:2;display:none;touch-action:none;border-radius:0}
 #frame-sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#0b1020;color:#fff;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
 #frame-sheet.open{transform:translateY(0)}
 #frame-sheet.simple #frame-aspects,#frame-sheet.simple #frame-rot,#frame-sheet.simple #frame-modes,#frame-sheet.simple #photo-adj .ed-slide{display:none!important}
@@ -932,7 +932,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       <div style="text-align:center"><button type="button" id="studio-shutter-btn" class="st-shutter" aria-label="Photo ou vidéo"></button><div id="studio-rec-timer" class="st-hint" style="min-height:16px"></div></div>
       <button type="button" class="st-round st-big st-photo-only" data-action="studio-ai" aria-label="Créateur IA">🎨</button>
     </div>
-    <div class="st-hint st-pre st-modes" id="studio-hint"><button type="button" class="st-photo-only on" data-action="cam-mode" data-m="photo">PHOTO</button><button type="button" data-action="cam-mode" data-m="video">VIDÉO</button><div id="cam-tip">Touche : photo · Maintiens : vidéo</div></div>
+    <div class="st-hint st-pre st-modes" id="studio-hint"><div id="cam-tip">Touche : photo · Maintiens : vidéo</div></div>
     <div class="st-row st-pre st-alt"><label class="st-pill st-photo-only" for="file-photo-capture">📸 Photo (téléphone)</label><label class="st-pill" for="file-video-capture">🎥 Vidéo (téléphone)</label></div>
     <div class="st-row st-verbe-pub"><button type="button" class="st-publish" data-action="studio-publish" style="background:var(--verbe)">✍️ Publier le texte ➤</button></div>
     <div id="st-extras" class="st-extras"></div>
@@ -1206,7 +1206,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 8";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 9";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2422,9 +2422,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!studio.url) { fr.style.display = "none"; return; }
     fr.style.display = "block";
     var W = sheet.clientWidth || 360, H = sheet.clientHeight || 640, r = frameRatioOf(studio.frame.a);
-    var bh = H * 0.58, bw = bh * r;
-    if (bw > W * 0.96) { bw = W * 0.96; bh = bw / r; }
-    fr.style.left = ((W - bw) / 2) + "px"; fr.style.top = (H * 0.43 - bh / 2) + "px"; fr.style.width = bw + "px"; fr.style.height = bh + "px";
+    // aperçu en plein écran (comme Snapchat / Instagram) : le cadre prend toute la place possible
+    var bw = W, bh = W / r;
+    if (bh > H) { bh = H; bw = H * r; }
+    fr.style.left = ((W - bw) / 2) + "px"; fr.style.top = ((H - bh) / 2) + "px"; fr.style.width = bw + "px"; fr.style.height = bh + "px";
     studio.frameBox = { w: bw, h: bh };
     applyFrameTransform();
   }
@@ -5294,7 +5295,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var rec = recorder && recorder.state === "recording";
     document.querySelectorAll('[data-action="cam-mode"]').forEach(function (b) { b.classList.toggle("on", b.dataset.m === camShot); });
     var sh = $("studio-shutter-btn"); if (sh) sh.classList.toggle("vid", camShot === "video");
-    var t = $("cam-tip"); if (t) t.textContent = camShot === "video" ? (rec ? "Touche pour arrêter" : "Touche pour filmer") : "Touche : photo · Maintiens : vidéo";
+    var t = $("cam-tip"); if (t) t.textContent = rec ? "Relâche ou touche pour arrêter" : studio.cat === "flash" ? "Touche ou maintiens pour filmer" : "Touche : photo · Maintiens : vidéo";
   }
   function takePhoto() {
     if (camMode === "live" && camStream) {
