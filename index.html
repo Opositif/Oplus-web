@@ -665,6 +665,15 @@ html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 .dm-sender{font-size:10.5px;font-weight:900;color:var(--muted);margin-bottom:2px}
 #notif-toast{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:200;max-width:500px;margin:0 auto;padding:13px 16px;border-radius:18px;background:rgba(15,23,42,.94);color:#fff;font-size:13.5px;font-weight:700;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .3s;display:block}
 #notif-toast.on{transform:none}
+.sp-repost{position:absolute;left:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;display:none;align-items:center;gap:7px;max-width:calc(100% - 24px);background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px;text-align:left;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sp-repost.on{display:flex}
+.sp-repost .avatar-circle{width:24px!important;height:24px!important;min-width:24px;font-size:11px;margin:0}
+#story-repost{top:calc(100% - 14px)}
+.sp-repost span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-repost i{font-style:normal;opacity:.85;white-space:nowrap}
+#studio-sheet .sp-repost{top:calc(70px + env(safe-area-inset-top,0px));pointer-events:none;z-index:9}
+#studio-sheet.has-media .sp-repost.on{display:flex}#studio-sheet:not(.has-media) .sp-repost{display:none}
+.cm-replies{display:block;margin:-2px 0 8px 34px;font-size:12.5px;font-weight:800;color:var(--muted);text-align:left;background:none;border:0;padding:4px 0}
 .cm-more{display:block;margin:6px 0 2px;font-size:13px;font-weight:800;color:var(--muted);text-align:left}
 .cm-title{font-weight:900;font-size:15px;margin:4px 0 8px}
 .cm-empty{color:var(--muted);font-size:13px;padding:10px 0}
@@ -977,7 +986,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div id="cam-add"><button type="button" class="ca-x" data-action="cam-add-close" aria-label="Fermer">✕</button><div class="ca-title">Ajouter au post</div><div class="ca-bot"><label class="ca-side" for="file-extra" aria-label="Galerie">🖼️</label><button type="button" id="ca-shutter" class="st-shutter" aria-label="Photo ou vidéo"></button><button type="button" class="ca-side" data-action="studio-flip" aria-label="Changer de caméra">🔄</button></div><div class="ca-tip" id="ca-tip">Touche : photo · Maintiens : vidéo</div></div>
   <div class="cam-zoom" id="cam-zoom"></div><div id="cam-zlabel"></div>
   <button type="button" class="st-round st-torch" id="st-torch" data-action="cam-flash" aria-label="Flash">⚡</button>
-  <div id="st-txt-edit"><input type="text" id="st-txt-input" maxlength="120" placeholder="Écris ici…" autocomplete="off" enterkeyhint="done" /><button type="button" data-action="st-txt-done">OK</button></div><div id="st-tap-hint">Touche l’image pour écrire dessus ✍️</div>
+  <div id="st-txt-edit"><input type="text" id="st-txt-input" maxlength="120" placeholder="Écris ici…" autocomplete="off" enterkeyhint="done" /><button type="button" data-action="st-txt-done">OK</button></div><div id="st-repost" class="sp-repost"></div><div id="st-tap-hint">Touche l’image pour écrire dessus ✍️</div>
   <div id="st-draw-bar"><button type="button" class="dr-btn" data-action="draw-undo" aria-label="Annuler le dernier trait">↶</button><div id="dr-colors"></div><button type="button" class="dr-btn" id="dr-size" data-action="draw-size" aria-label="Épaisseur">●</button><button type="button" class="dr-btn dr-ok" data-action="draw-done">OK</button></div>
   <div id="studio-cam-msg">📷 Caméra directe indisponible ici.<br>Touche le bouton rond pour ouvrir l’appareil photo de ton téléphone.</div>
   
@@ -1066,6 +1075,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div id="story-progress-track" class="story-progress-multi"></div>
   <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 22px;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)">
     <div id="story-player-author" style="display:flex;align-items:center;gap:10px"></div>
+    <button type="button" id="story-repost" class="sp-repost" data-action="story-ref"></button>
     <div style="display:flex;align-items:center;gap:8px">
       <button type="button" id="story-player-audio" data-action="story-audio" class="studio-chip-btn" style="display:none">🎵 Audio</button>
       <button type="button" data-action="close-story" style="font-size:24px;color:#fff;padding:4px 8px" aria-label="Retour">←</button>
@@ -1294,7 +1304,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 18";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 19";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -1916,7 +1926,33 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var b = $("pv-body"), top = b.scrollTop;
     b.innerHTML = buildFeedCard(post, true); b.scrollTop = top;
   }
-  function closeViewer() { viewerPid = null; var v = $("post-viewer"); if (v) v.classList.remove("open"); }
+  function closeViewer() { viewerPid = null; var v = $("post-viewer"); if (v) { v.classList.remove("open"); v.style.transform = ""; v.style.transition = ""; } }
+  /* balayer vers la droite sur une publication ouverte : on revient en arrière (au profil, au fil…) */
+  function setupViewerSwipe() {
+    var v = $("post-viewer"), x0 = 0, y0 = 0, on = false, drag = false;
+    v.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { on = false; return; }
+      var t = e.target, tk = t && t.closest && t.closest(".car-track");
+      // dans un carrousel, on laisse d’abord revenir aux photos précédentes
+      if (tk && tk.scrollLeft > 4) { on = false; return; }
+      if (t && t.closest && t.closest("input,textarea")) { on = false; return; }
+      on = true; drag = false; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    v.addEventListener("touchmove", function (e) {
+      if (!on) return;
+      var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      if (!drag) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { on = false; return; } if (dx > 14 && dx > Math.abs(dy) * 1.3) drag = true; else return; }
+      v.style.transition = "none"; v.style.transform = "translateX(" + Math.max(0, dx) + "px)";
+    }, { passive: true });
+    var end = function (e) {
+      if (!on) return; on = false; if (!drag) return;
+      var t = e.changedTouches && e.changedTouches[0], dx = t ? t.clientX - x0 : 0;
+      v.style.transition = "transform .2s ease";
+      if (dx > Math.min(110, innerWidth * 0.28)) { v.style.transform = "translateX(100%)"; setTimeout(closeViewer, 190); }
+      else { v.style.transform = ""; setTimeout(function () { v.style.transition = ""; }, 220); }
+    };
+    v.addEventListener("touchend", end); v.addEventListener("touchcancel", end);
+  }
   function afterPostAction(pid) {
     if (activeScreen === "flash") { refreshFlashActions(pid); if (viewerPid) refreshViewer(); }
     else rerender();
@@ -2796,11 +2832,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (n > best.length) out += '<button type="button" class="cm-more" data-action="open-post" data-pid="' + esc(post.id) + '">💬 Voir les ' + n + " commentaires</button>";
     return out;
   }
+  // les réponses sont repliées sous chaque commentaire : « Voir les N réponses » les déplie
+  var openReplies = {};
   function commentsHtml(post) {
     var all = post.comments || [], tops = sortedTops(post), out = "";
     tops.forEach(function (c) {
       out += commentHtml(post, c, false);
-      all.filter(function (r) { return r.parent === c.id; }).forEach(function (r) { out += commentHtml(post, r, true); });
+      var reps = all.filter(function (r) { return r.parent === c.id; }), n = reps.length;
+      if (!n) return;
+      var open = !!openReplies[c.id];
+      if (open) reps.forEach(function (r) { out += commentHtml(post, r, true); });
+      out += '<button type="button" class="cm-replies" data-action="toggle-replies" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '">' + (open ? "— Masquer les réponses" : "— Voir " + (n > 1 ? "les " + n + " réponses" : "la réponse")) + "</button>";
     });
     all.filter(function (r) { return r.parent && !tops.some(function (t) { return t.id === r.parent; }); }).forEach(function (r) { out += commentHtml(post, r, true); });
     return out;
@@ -5787,7 +5829,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function openStudioSheet(cat, lock) {
     $("st-txt-edit").classList.remove("on"); $("studio-sheet").classList.remove("txt-editing");
     stopMusicPreview(); closeMusicSheet();
-    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; studio.aiMade = false; studio.aiMeta = ""; studio.ref = "";
+    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; studio.aiMade = false; studio.aiMeta = ""; studio.ref = ""; studio.refInfo = null; if ($("st-repost")) $("st-repost").classList.remove("on");
     studio.music = "none"; studio.sensitive = false; studio.overlayText = "";
     studio.textStyle = "classique"; studio.textColor = "#ffffff"; studio.textSize = 24; studio.textX = 50; studio.textY = 50;
     clearMedia(true);
@@ -6089,7 +6131,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       return thumbP.then(function (t) { thumb = t || ""; }).then(function () {
         if (dest === "eclair") {
           state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: res.media, mediaType: kind, music: mus, musicTitle: musTitle, musicSrc: musSrc, muteOrig: mus && mus !== "none" ? true : (mute || undefined), musicVol: mv, draw: drw, baked: baked || undefined, caption: cap, sensitive: auto, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null, ai: aiV || undefined, aiSrc: aiSrc || undefined,
-            ref: studio.ref || undefined, overlayText: studio.overlayText || undefined, textStyle: studio.overlayText ? studio.textStyle : undefined, textColor: studio.overlayText ? studio.textColor : undefined, textSize: studio.overlayText ? studio.textSize : undefined, textX: studio.overlayText ? studio.textX : undefined, textY: studio.overlayText ? studio.textY : undefined });
+            ref: studio.ref || undefined, refUid: studio.ref && studio.refInfo ? studio.refInfo.uid : undefined, refName: studio.ref && studio.refInfo ? studio.refInfo.name : undefined, refHandle: studio.ref && studio.refInfo ? studio.refInfo.handle : undefined, refCat: studio.ref && studio.refInfo ? studio.refInfo.cat : undefined, overlayText: studio.overlayText || undefined, textStyle: studio.overlayText ? studio.textStyle : undefined, textColor: studio.overlayText ? studio.textColor : undefined, textSize: studio.overlayText ? studio.textSize : undefined, textX: studio.overlayText ? studio.textX : undefined, textY: studio.overlayText ? studio.textY : undefined });
         } else {
           state.posts.unshift({
             id: "p_" + Date.now(), cat: dest, uid: ME_ID, createdAt: Date.now(), views: 0,
@@ -6134,7 +6176,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     sh.addEventListener("dblclick", function (e) { e.preventDefault(); });
   }
   function setupStudio() {
-    setupFrame(); setupDraw(); setupDoubleTapFlip();
+    setupFrame(); setupDraw(); setupDoubleTapFlip(); try { setupViewerSwipe(); } catch (e) {}
     (function () {
       var v = $("studio-preview-video"), vp = $("studio-vposter");
       v.addEventListener("timeupdate", function () { if (v.currentTime > 0.05 && !v.paused) { v._live = true; vp.classList.remove("on"); } });
@@ -6246,6 +6288,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     state.seenStories = state.seenStories || {}; state.seenStories[found.id] = true;
     var mine = found.uid === ME_ID;
     $("story-save-btn").style.display = mine ? "inline-block" : "none";
+    // contenu repartagé : on montre à qui il appartient, et un appui ouvre la publication d’origine
+    var rpo = $("story-repost");
+    if (found.ref) {
+      var rorig = state.posts.filter(function (i) { return i.id === found.ref; })[0], rou = rorig && state.users[rorig.uid];
+      var info = { uid: (rorig && rorig.uid) || found.refUid || "", name: (rou && rou.name) || found.refName || "Membre", handle: (rou && rou.handle) || found.refHandle || "", cat: (rorig && rorig.cat) || found.refCat || "" };
+      if (info.uid === found.uid && !found.refName && !rorig) info = null;
+      if (info) { rpo.innerHTML = repostChipInner(info); rpo.classList.add("on"); } else rpo.classList.remove("on");
+    } else rpo.classList.remove("on");
     $("story-ref-btn").style.display = found.ref ? "inline-block" : "none";
     if (mine) prepStoryFile(found);
     $("story-del-btn").style.display = mine ? "inline-block" : "none";
@@ -6482,11 +6532,20 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     postCardBlob(post, false).then(function (b) { if (shareCard.pid === post.id) shareCard.blob = b; }).catch(function () {});
   }
   // partager en Times : l’éditeur s’ouvre avec la publication, on peut écrire dessus avant de publier
+  function repostChipInner(o) {
+    var known = o.uid && state.users[o.uid];
+    var av = known ? avatarHtml(o.uid) : '<span class="avatar-circle" style="display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#334155">' + esc((o.name || "?").charAt(0).toUpperCase()) + "</span>";
+    var where = { prisme: "Prisme", flash: "Flash", verbe: "Verbe" }[o.cat] || "";
+    return "🔁 " + av + "<span>Repartagé · <b>" + esc(o.name || "Membre") + "</b>" + (o.uid && known ? vMark(o.uid) : "") + (o.handle ? " " + esc(o.handle) : "") + "</span><i>· Voir" + (where ? " le " + where : "") + " ›</i>";
+  }
   function shareToTimes(post) {
     var root = rootOf(post);
     showBanner("Préparation…");
     var go = function (blob, kind, fit) {
       openStudioSheet("eclair", true); studio.ref = root.id;
+      var ru = state.users[root.uid] || {};
+      studio.refInfo = { uid: root.uid, name: ru.name || "Membre", handle: ru.handle || "", cat: root.cat || "" };
+      $("st-repost").innerHTML = repostChipInner(studio.refInfo); $("st-repost").classList.add("on");
       setMedia(blob, kind);
       if (fit) studio.frame.mode = "blur";
       setTimeout(function () { showBanner("Ajoute un texte si tu veux, puis Publier ✨"); }, 600);
@@ -6990,6 +7049,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         setTimeout(function () { var f = document.querySelector('[data-comment-pid="' + rp.id + '"] input'); if (f) f.focus(); }, 60);
         return;
       }
+      if (act === "toggle-replies") { openReplies[tr.dataset.cid] = !openReplies[tr.dataset.cid]; afterPostAction(tr.dataset.pid); return; }
       if (act === "reply-cancel") { var pidc = replyTarget && replyTarget.pid; replyTarget = null; if (pidc) afterPostAction(pidc); return; }
       if (act === "story-keep") {
         var sk = activeStoryObj; if (!sk || sk.uid !== ME_ID) return;
@@ -7216,6 +7276,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           cm.likes = cm.likes || [];
           var xi = cm.likes.indexOf(ME_ID);
           if (xi > -1) cm.likes.splice(xi, 1); else { cm.likes.push(ME_ID); if (cm.uid !== ME_ID) rewardOnce("clike:" + cm.id, 1, "Like commentaire"); }
+          state.clOps = state.clOps || {}; state.clOps[cm.id] = xi < 0; try { persistState(); sbSchedulePush(); } catch (e) {}
         } else if (ca === "edit") {
           if (cm.uid !== ME_ID) return;
           editingComment = cp.id + ":" + cm.id; afterPostAction(cp.id); return;
@@ -7288,6 +7349,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }
       if (act === "story-ref") {
         var rf = activeStoryObj && activeStoryObj.ref, rp = rf && state.posts.filter(function (i) { return i.id === rf; })[0];
+        if (!rp && rf && SB && SBU) {
+          showBanner("Ouverture…");
+          SB.from("posts").select("*").eq("id", rf).maybeSingle().then(function (r) {
+            if (!r || r.error || !r.data) { showBanner("Cette publication n’est plus disponible."); return; }
+            var np = sbPostFromRow(r.data, [], [], null); state.posts.push(np);
+            closeStoryPlayer(); goToScreen(rootOf(np).cat || "verbe"); openPostViewer(np.id);
+          });
+          return;
+        }
         if (!rp) { showBanner("Cette publication n’est plus disponible."); return; }
         closeStoryPlayer(); goToScreen(rootOf(rp).cat || "verbe"); openPostViewer(rp.id); return;
       }
@@ -7348,7 +7418,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var inp = cf.querySelector("input"), txt = inp.value.trim(); if (!txt) return;
         var ck = guardText(txt); if (!ck.ok) { showBanner(ck.msg); return; }
         var po = state.posts.filter(function (p) { return p.id === cf.dataset.commentPid; })[0];
-        if (po) { var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; po.comments.push({ id: newCid(), uid: ME_ID, text: txt, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null; notifyMentions(txt, po.id, "dans un commentaire"); syncPostGroup(po); persistState(); afterPostAction(po.id); bumpInterest(po.caption, 4); rewardOnce("comment:" + po.id, 5, "Commentaire"); }
+        if (po) { var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; if (par) openReplies[par.cid] = true; po.comments.push({ id: newCid(), uid: ME_ID, text: txt, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null; notifyMentions(txt, po.id, "dans un commentaire"); syncPostGroup(po); persistState(); afterPostAction(po.id); bumpInterest(po.caption, 4); rewardOnce("comment:" + po.id, 5, "Commentaire"); }
         return;
       }
       if (e.target && e.target.id === "dm-send-form") {
@@ -7630,7 +7700,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var flat = function (a) { return [].concat.apply([], a); };
           var profs = r[6].concat(flat(m[0]));
           rows.sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
-          sbMerge(profs, rows, flat(m[1]), flat(m[2]), r[3], follows, r[4], r[5], since);
+          var cids = flat(m[2]).map(function (c) { return c.id; });
+          // likes des commentaires (table ajoutée par v6.sql ; si elle n’existe pas encore, on garde ceux du téléphone)
+          var clP = cids.length ? Promise.all(sbChunks(cids, 150).map(function (c) { return q(SB.from("comment_likes").select("comment_id,user_id").in("comment_id", c)); })).then(flat).catch(function () { return null; }) : Promise.resolve([]);
+          return clP.then(function (cl) { sbMerge(profs, rows, flat(m[1]), flat(m[2]), r[3], follows, r[4], r[5], since, cl); });
         });
       });
     }).catch(function (e) { if (!quiet) showBanner("Serveur injoignable : tu vois la dernière version enregistrée."); mlog("Serveur : " + sbErrMsg(e)); });
@@ -7654,7 +7727,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var ssi = $("share-search"); if (ssi && $("modal-share-backdrop").classList.contains("open")) renderSharePeers(ssi.value);
     });
   }
-  function sbMerge(profs, rows, likes, comments, stories, follows, msgs, blocks, since) {
+  function sbMerge(profs, rows, likes, comments, stories, follows, msgs, blocks, since, clikes) {
     var name = function (uid) { var u = state.users[sbLocal(uid)]; return u ? u.name : "Quelqu’un"; };
     profs.forEach(function (p) {
       var id = sbLocal(p.id), old = state.users[id] || {};
@@ -7665,9 +7738,18 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     likes.forEach(function (l) {
       (byPostL[l.post_id] = byPostL[l.post_id] || []).push(sbLocal(l.user_id));
     });
+    var byCL = {}, oldCL = {};
+    state.posts.forEach(function (p) { (p.comments || []).forEach(function (c) { if (c.likes && c.likes.length) oldCL[c.id] = c.likes; }); });
+    (clikes || []).forEach(function (l) { (byCL[l.comment_id] = byCL[l.comment_id] || []).push(sbLocal(l.user_id)); });
+    var ops = state.clOps || {};
+    var cLikes = function (cid) {
+      var l = clikes ? (byCL[cid] || []).slice() : (oldCL[cid] || []).slice();
+      if (cid in ops) { l = l.filter(function (u) { return u !== ME_ID; }); if (ops[cid]) l.push(ME_ID); }
+      return l;
+    };
     comments.forEach(function (c) {
       var par = c.parent && cById[c.parent];
-      (byPostC[c.post_id] = byPostC[c.post_id] || []).push({ id: c.id, uid: sbLocal(c.author), text: c.body, likes: [], parent: c.parent || null, replyTo: par ? name(par.author) : null, at: sbTime(c.created_at), _r: 1 });
+      (byPostC[c.post_id] = byPostC[c.post_id] || []).push({ id: c.id, uid: sbLocal(c.author), text: c.body, likes: cLikes(c.id), parent: c.parent || null, replyTo: par ? name(par.author) : null, at: sbTime(c.created_at), _r: 1 });
     });
     var oldById = {}; state.posts.forEach(function (p) { oldById[p.id] = p; });
     var remote = rows.map(function (row) { return sbPostFromRow(row, byPostL[row.id], byPostC[row.id], oldById[row.id]); });
@@ -7773,7 +7855,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         }));
       });
     });
-    var liveC = {}; state.posts.forEach(function (p) { (p.comments || []).forEach(function (c) { liveC[c.id] = 1; }); });
+    var liveC = {}, rC = {}; state.posts.forEach(function (p) { (p.comments || []).forEach(function (c) { liveC[c.id] = 1; if (c._r) rC[c.id] = 1; }); });
+    /* likes des commentaires : envoyés au serveur, gardés en attente tant que ce n’est pas fait */
+    Object.keys(state.clOps || {}).forEach(function (cid) {
+      if (!liveC[cid]) { delete state.clOps[cid]; return; }
+      if (!rC[cid]) return;
+      var want = state.clOps[cid];
+      var pr = want ? SB.from("comment_likes").upsert({ comment_id: cid, user_id: SBU }, { onConflict: "comment_id,user_id", ignoreDuplicates: true })
+        : SB.from("comment_likes").delete().eq("comment_id", cid).eq("user_id", SBU);
+      jobs.push(sbTry("cl:" + cid + ":" + want, pr).then(function (ok) { if (ok === true && state.clOps && state.clOps[cid] === want) { delete state.clOps[cid]; changed = true; } }));
+    });
     Object.keys(snap.comments).forEach(function (cid) { if (!liveC[cid]) jobs.push(sbTry("delc:" + cid, SB.from("comments").delete().eq("id", cid))); });
     /* abonnements et blocages */
     var fol = {}; (state.following || []).forEach(function (u) { if (sbIsUid(u)) fol[u] = 1; });
