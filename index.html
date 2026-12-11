@@ -117,7 +117,7 @@ body[data-theme="light"] #positrons-counter-btn{color:#a16207;background:rgba(25
 .snap-card-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 45%,rgba(0,0,0,.88));pointer-events:none}
 .snap-card-label{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;font-size:11px;font-weight:800;pointer-events:none}
 .verbe-editor-box{background:var(--surface);padding:12px 14px;border-bottom:1px solid var(--border)}
-.verbe-editor-box textarea{width:100%;border:1.5px solid var(--border);border-radius:16px;padding:10px 12px;background:var(--surface-2);resize:none;outline:none;font-size:14px}
+.verbe-editor-box textarea{min-height:64px;max-height:55vh;overflow-y:auto;line-height:1.4;width:100%;border:1.5px solid var(--border);border-radius:16px;padding:10px 12px;background:var(--surface-2);resize:none;outline:none;font-size:14px}
 .verbe-filter-panel{margin:10px 14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:18px}
 .verbe-search-row{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:8px 12px;margin-bottom:10px}
 .verbe-search-row input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13.5px}
@@ -650,6 +650,23 @@ html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 .dm-menu label{display:block;padding:11px 14px;font-size:13px;font-weight:800;white-space:nowrap;border-bottom:1px solid var(--border);color:var(--text)}
 .dm-menu label:last-child{border-bottom:none}
 .dm-sender{font-size:10.5px;font-weight:900;color:var(--muted);margin-bottom:2px}
+#notif-toast{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:200;max-width:500px;margin:0 auto;padding:13px 16px;border-radius:18px;background:rgba(15,23,42,.94);color:#fff;font-size:13.5px;font-weight:700;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .3s;display:block}
+#notif-toast.on{transform:none}
+.cm-more{display:block;margin:6px 0 2px;font-size:13px;font-weight:800;color:var(--muted);text-align:left}
+.cm-title{font-weight:900;font-size:15px;margin:4px 0 8px}
+.cm-empty{color:var(--muted);font-size:13px;padding:10px 0}
+.cm-form-sticky{position:sticky;bottom:0;background:var(--surface);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:8px;border-top:1px solid var(--border)}
+.dm-pcard{display:flex;flex-direction:column;gap:6px;text-align:left;width:230px;max-width:100%;background:#fff;color:#0f172a;border-radius:14px;padding:10px 12px;border:1px solid #e2e8f0;margin-bottom:4px}
+.dm-pcard .dpc-h{font-weight:800;font-size:13px}.dm-pcard .dpc-h small{font-weight:600;color:#64748b}
+.dm-pcard img{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
+.dm-pcard .dpc-t{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.dm-pcard .dpc-f{font-size:11.5px;font-weight:800;color:#2563eb}
+.sh-search{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);margin:4px 0 6px}
+.sh-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:var(--text)}
+.sh-peer{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.sh-peer .who{flex:1;min-width:0;text-align:left}.sh-peer .who b{display:block;font-size:13.5px}.sh-peer .who small{color:var(--muted);font-size:11.5px}
+.sh-peer .btn-dark{padding:7px 14px;font-size:12px}
+.sh-peer .btn-dark.sent{background:#16a34a}
 .dm-bubble audio{display:block;max-width:100%;height:38px}
 .dm-bubble img,.dm-bubble video{max-width:100%;border-radius:12px;display:block}
 .grp-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
@@ -899,11 +916,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     <section id="screen-verbe" class="screen">
       <div class="section-top hd-verbe"><div class="section-heading">✍️ <span class="gt gt-verbe">Verbe</span></div><span style="font-size:12px;font-weight:800;color:var(--verbe)">Positif ou Neutre</span></div>
       <div class="verbe-editor-box">
-        <textarea id="verbe-textarea" rows="2" maxlength="280" placeholder="Partage un mot positif ou une idée (#Sérénité)… (+15 ✨)"></textarea>
+        <textarea id="verbe-textarea" rows="2" maxlength="500" placeholder="Partage un mot positif ou une idée (#Sérénité)… (+15 ✨)"></textarea>
         <div id="verbe-media-prev" class="vb-att" style="display:none"></div>
         <div id="verbe-rule-msg" class="moderation-box" style="margin-top:6px"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-          <span style="display:flex;align-items:center;gap:10px"><label for="verbe-file" class="vb-add" aria-label="Ajouter une photo ou une vidéo">＋</label><span id="verbe-char-count" style="font-size:12px;color:var(--muted);font-weight:700">280</span></span>
+          <span style="display:flex;align-items:center;gap:10px"><label for="verbe-file" class="vb-add" aria-label="Ajouter une photo ou une vidéo">＋</label><span id="verbe-char-count" style="font-size:12px;color:var(--muted);font-weight:700">500</span></span>
           <button type="button" data-action="publish-verbe" class="btn-dark" style="background:var(--verbe);color:#fff">Publier</button>
         </div>
       </div>
@@ -976,7 +993,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div class="st-bottom">
     <div id="studio-rule-msg" class="moderation-box"></div>
     <div id="st-size-row" class="st-size" style="display:none"><span>Taille</span><input type="range" id="studio-size-range" min="14" max="44" value="24" /><span id="studio-size-readout">24px</span></div>
-    <div class="st-cap"><input type="text" id="studio-caption-input" placeholder="Ajoute une légende… (+15 ✨)" maxlength="280" /></div>
+    <div class="st-cap"><input type="text" id="studio-caption-input" placeholder="Ajoute une légende… (+15 ✨)" maxlength="500" /></div>
     <div class="st-import st-pre">
       <label class="st-imp st-photo-only" for="file-photo-capture"><span>📷</span><b>Prendre une photo</b><small>avec l’appareil photo de ton téléphone</small></label>
       <label class="st-imp" for="file-video-capture"><span>🎥</span><b>Filmer une vidéo</b><small>avec l’appareil photo de ton téléphone</small></label>
@@ -1043,6 +1060,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div style="flex:1;min-height:0;pointer-events:none"></div>
   <div class="sp-bottom" style="position:relative;z-index:2;padding:40px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.45) 60%,transparent)">
     <div id="story-player-caption" style="font-size:14px;margin-bottom:10px;text-align:center"></div>
+    <div style="text-align:center"><button type="button" id="story-ref-btn" data-action="story-ref" class="btn-dark" style="display:none;margin:0 auto 10px;padding:10px 18px;font-size:13px;background:#fff;color:#000">↗ Voir la publication</button></div>
     <div id="story-own-actions" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button type="button" id="story-save-btn" data-action="story-save" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">💾 Enregistrer dans mes photos</button>
       <button type="button" id="story-views-btn" data-action="story-views" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">👁️ 0 vue</button>
@@ -1093,8 +1111,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
 <div id="modal-share-backdrop" class="modal-backdrop"><div class="modal-card">
   <h3 style="font-size:17px;font-weight:900;margin-bottom:6px">Partager</h3>
-  <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Partager ailleurs avec le logo O+, publier en Times ou envoyer en message privé (+8 ✨)</p>
-  <div id="share-actions-list" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto"></div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Ailleurs, en Times, ou à un ami en message privé (+8 ✨)</p>
+  <div id="share-actions-list" style="display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto"></div>
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" data-action="close-modal" data-modal="modal-share-backdrop" class="btn-soft">Fermer</button></div>
 </div></div>
 
@@ -1233,7 +1251,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div class="call-bar"><button type="button" id="call-mute" class="call-btn" data-action="call-mute" aria-label="Micro">🎤</button><button type="button" id="call-vid" class="call-btn" data-action="call-video" aria-label="Caméra">📹</button><button type="button" class="call-btn call-end" data-action="call-end" aria-label="Raccrocher">📞</button></div>
 </div>
 
-<div id="post-viewer"><div class="pv-head"><button type="button" data-action="close-viewer" aria-label="Retour">←</button><b>Publication</b></div><div id="pv-body"></div></div>
+<div id="post-viewer"><div class="pv-head"><button type="button" data-action="close-viewer" aria-label="Retour">←</button><b>Publication et commentaires</b></div><div id="pv-body"></div></div>
 
 <input type="file" id="dm-file" accept="image/*,video/*" class="vh" />
 <input type="file" id="dm-voice-file" accept="audio/*" class="vh" />
@@ -1261,7 +1279,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 15";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 16";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -1881,7 +1899,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var post = state.posts.filter(function (p) { return p.id === viewerPid; })[0];
     if (!post) { closeViewer(); return; }
     var b = $("pv-body"), top = b.scrollTop;
-    b.innerHTML = buildFeedCard(post); b.scrollTop = top;
+    b.innerHTML = buildFeedCard(post, true); b.scrollTop = top;
   }
   function closeViewer() { viewerPid = null; var v = $("post-viewer"); if (v) v.classList.remove("open"); }
   function afterPostAction(pid) {
@@ -1937,7 +1955,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       (openMenuPid === post.id ? '<div class="post-menu"><button type="button" data-action="post-edit" data-pid="' + pid + '">✏️ Modifier</button><button type="button" data-action="post-pin" data-pid="' + pid + '">📌 ' + (post.pinned ? "Désépingler" : "Épingler") + '</button><button type="button" class="danger" data-action="post-del" data-pid="' + pid + '">🗑️ ' + (delPostArm === post.id ? "Confirmer la suppression ?" : "Supprimer") + "</button></div>" : "");
   }
   function postEditHtml(post) {
-    return '<form class="post-edit-form" data-edit-post="' + esc(post.id) + '"><textarea rows="3" maxlength="280">' + esc(post.caption || "") + '</textarea><div class="pe-row"><button type="button" class="btn-soft" data-action="post-edit-cancel" data-pid="' + esc(post.id) + '">Annuler</button><button type="submit" class="btn-dark">Enregistrer</button></div></form>';
+    return '<form class="post-edit-form" data-edit-post="' + esc(post.id) + '"><textarea rows="7" maxlength="500">' + esc(post.caption || "") + '</textarea><div class="pe-row"><button type="button" class="btn-soft" data-action="post-edit-cancel" data-pid="' + esc(post.id) + '">Annuler</button><button type="submit" class="btn-dark">Enregistrer</button></div></form>';
   }
   function flashClips(post) { return post.clips && post.clips.length ? post.clips : [{ url: post.media, start: 0, end: 0, speed: 1, filter: "none" }]; }
 
@@ -2686,8 +2704,25 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       (mine ? '<button type="button" class="cm-btn"' + at + ' data-cact="edit" aria-label="Modifier">✏️</button><button type="button" class="cm-btn' + (delArm === key ? " danger" : "") + '"' + at + ' data-cact="del" aria-label="Supprimer">' + (delArm === key ? "Supprimer ?" : "🗑️") + "</button>" : "") +
       "</div></div>";
   }
+  // tri des commentaires : les plus aimés d’abord, les comptes boostés (O+ Plus) remontent, ton commentaire récent en haut
+  function commentScore(c) {
+    var s0 = (c.likes || []).length + (isPlusUser(c.uid) ? 3 : 0);
+    if (c.uid === ME_ID && Date.now() - (c.time || c.createdAt || 0) < 600000) s0 += 1000;
+    return s0;
+  }
+  function sortedTops(post) {
+    var tops = (post.comments || []).filter(function (c) { return !c.parent; });
+    return tops.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return (commentScore(b.c) - commentScore(a.c)) || (a.i - b.i); }).map(function (x) { return x.c; });
+  }
+  // dans le fil : 2 commentaires maximum + « Voir les N commentaires » (la page complète s’ouvre)
+  function commentsPreviewHtml(post) {
+    var all = post.comments || [], n = all.length; if (!n) return "";
+    var best = sortedTops(post).slice(0, 2), out = best.map(function (c) { return commentHtml(post, c, false); }).join("");
+    if (n > best.length) out += '<button type="button" class="cm-more" data-action="open-post" data-pid="' + esc(post.id) + '">💬 Voir les ' + n + " commentaires</button>";
+    return out;
+  }
   function commentsHtml(post) {
-    var all = post.comments || [], tops = all.filter(function (c) { return !c.parent; }), out = "";
+    var all = post.comments || [], tops = sortedTops(post), out = "";
     tops.forEach(function (c) {
       out += commentHtml(post, c, false);
       all.filter(function (r) { return r.parent === c.id; }).forEach(function (r) { out += commentHtml(post, r, true); });
@@ -2928,7 +2963,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function ghostRead() { return !!(PAID_ON && state.isPlus && state.ghostRead); }
   var dmHooks = { markRead: function () {}, remove: function () { return Promise.resolve(); }, clear: function () { return Promise.resolve(); } };
   function lastTime(id) { var t = dmVisible(id); return t.length ? t[t.length - 1].time : ((state.groups || {})[id] ? (state.groups[id].at || 0) : 0); }
-  function msgPreview(m) { return !m ? "Démarrer une conversation…" : m.voice ? "🎤 Message vocal" : m.media ? (m.mediaType === "video" ? "🎬 Vidéo" : "📷 Photo") : m.text; }
+  function msgPreview(m) { return !m ? "Démarrer une conversation…" : m.pcard ? "↗ Publication partagée" : m.voice ? "🎤 Message vocal" : m.media ? (m.mediaType === "video" ? "🎬 Vidéo" : "📷 Photo") : m.text; }
   function renderDmScreen_N() {
     var box = $("dm-content");
     var ids = Object.keys(state.users).filter(function (id) { return id !== ME_ID && !isBlocked(id); }).concat(Object.keys(state.groups || {}));
@@ -2958,8 +2993,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var med = m.media ? '<div style="position:relative;margin-bottom:6px;border-radius:12px;overflow:hidden">' + (m.mediaType === "video" ? '<video src="' + esc(m.media) + '" controls playsinline class="' + (blurred ? "media-blurred" : "") + '"></video>' : '<img src="' + esc(m.media) + '" class="' + (blurred ? "media-blurred" : "") + '" alt="">') +
           (blurred ? '<div class="blur-overlay-gate"><span>⚠️ Contenu susceptible d’être choquant ou explicite</span><button type="button" data-action="post-act" data-paction="reveal" data-pid="' + key + '">Afficher</button></div>' : "") + "</div>" : "";
         var vo = m.voice ? '<audio controls preload="metadata" src="' + esc(m.voice) + '"></audio>' + (m.dur ? '<div style="font-size:10.5px;opacity:.75">🎤 ' + fmtT(m.dur) + "</div>" : "") : "";
-        var k = esc(dmKey(m));
-        return '<div class="dm-bubble ' + (mine ? "mine" : "theirs") + '" data-action="dm-msg" data-k="' + k + '">' + sender + med + vo + (m.text ? esc(loc.text) : "") + "</div>" +
+        var k = esc(dmKey(m)), pcd = m.pcard || null;
+        var pc = pcd ? '<button type="button" class="dm-pcard" data-action="open-post" data-pid="' + esc(m.pid || "") + '"><span class="dpc-h">' + esc(pcd.n || "Membre") + ' <small>' + esc(pcd.h || "") + "</small></span>" +
+          (pcd.m ? '<img src="' + esc(pcd.m) + '" alt="">' : "") + (pcd.t ? '<span class="dpc-t">' + esc(pcd.t) + "</span>" : "") + '<span class="dpc-f">' + esc(pcd.c || "") + " · Voir la publication ›</span></button>" : "";
+        return '<div class="dm-bubble ' + (mine ? "mine" : "theirs") + '" data-action="dm-msg" data-k="' + k + '">' + sender + pc + med + vo + (m.text ? esc(loc.text) : "") + "</div>" +
           '<div class="dm-msg-act ' + (mine ? "mine" : "theirs") + '" data-for="' + k + '"><button type="button" data-action="dm-del" data-k="' + k + '">🗑️ ' + (mine ? "Supprimer pour tout le monde" : "Supprimer pour moi") + "</button></div>" +
           (mi === lastMine && m.seen ? '<div class="dm-seen">Vu</div>' : "");
       }).join("") + "</div>" +
@@ -4726,6 +4763,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function esc(v) { return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function $(id) { return document.getElementById(id); }
 
+  // nouvelle notification pendant qu’on utilise l’appli : bandeau en haut, on touche → ça ouvre la publication
+  function notifToast(n, count) {
+    var el = $("notif-toast");
+    if (!el) { el = document.createElement("button"); el.type = "button"; el.id = "notif-toast"; document.body.appendChild(el);
+      el.addEventListener("click", function () { var d = el._n || {}; el.classList.remove("on"); if (d.pid) openPostViewer(d.pid); else if (d.peer) goToScreen("dm", { peer: d.peer }); else if (d.uid) goToScreen("profile", { uid: d.uid }); else goToScreen("notifs"); }); }
+    el._n = count > 1 ? {} : n;
+    el.textContent = n.text + (count > 1 ? "  (+" + (count - 1) + ")" : "");
+    el.classList.add("on"); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("on"); }, 5000);
+  }
   function showBanner(msg) {
     var el = $("status-banner"); if (!el) return;
     el.textContent = msg; el.style.display = "block";
@@ -4799,6 +4846,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   function actionBtns(post, liked, reposted) {
     return '<button type="button" class="post-action-btn' + (liked ? " liked" : "") + '" data-action="post-act" data-paction="like" data-pid="' + esc(post.id) + '">' + (liked ? "❤️" : "🤍") + " " + (post.likes || []).length + "</button>" +
+      '<button type="button" class="post-action-btn" data-action="open-post" data-pid="' + esc(post.id) + '">💬 ' + (post.comments || []).length + "</button>" +
       '<button type="button" class="post-action-btn' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + esc(post.id) + '">🔁 ' + (post.reposts || []).length + "</button>" +
       '<button type="button" class="post-action-btn" data-action="post-act" data-paction="share" data-pid="' + esc(post.id) + '">↗ Partager</button>' +
       '<button type="button" class="post-action-btn' + (isSaved(post) ? " saved" : "") + '" style="margin-left:auto" data-action="post-act" data-paction="save" data-pid="' + esc(post.id) + '" aria-label="' + (isSaved(post) ? "Retirer des enregistrements" : "Enregistrer") + '">' + (isSaved(post) ? SAVE_ON : SAVE_OFF) + "</button>";
@@ -4829,7 +4877,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return dt.getDate() + " " + MOIS[dt.getMonth()] + (y !== new Date().getFullYear() ? " " + y : "");
   }
   function agoHtml(post, cls) { var a = postAgo(post.createdAt); return a ? '<span class="' + (cls || "p-ago") + '"> · ' + a + "</span>" : ""; }
-  function buildFeedCard(post) {
+  function buildFeedCard(post, full) {
+    full = full === true;
     var author = state.users[post.uid] || { name: "Membre", handle: "@membre" };
     var liked = (post.likes || []).indexOf(ME_ID) > -1, reposted = (post.reposts || []).indexOf(ME_ID) > -1;
     var loc = localizeContent(post.id, post.caption);
@@ -4867,15 +4916,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ? '<div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#15803d;background:rgba(22,163,74,.14);padding:3px 9px;border-radius:999px;margin-bottom:8px">🔁 Republié par ' + esc((state.users[post.repostedBy] || {}).name || "toi") + "</div>" : "";
     var transBtn = loc.canToggle
       ? '<button type="button" class="translate-link" data-action="post-act" data-paction="toggle-lang" data-pid="' + esc(post.id) + '">' + (loc.showingRaw ? "🌐 Traduire" : "🌐 Traduit auto · Voir l’original") + "</button>" : "";
-    var comments = commentsHtml(post);
+    var comments = full ? commentsHtml(post) : commentsPreviewHtml(post);
     return '<article class="post-card">' + repostBadge + postMenuHtml(post) +
       '<button type="button" class="post-author-row" data-action="open-profile" data-uid="' + esc(post.uid) + '">' + avatarHtml(post.uid) +
         '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(author.name) + vMark(post.uid) + (post.uid === ME_ID && state.isPlus ? " ✨" : "") + (post.uid === ME_ID ? equippedMini() : "") + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(author.handle) + agoHtml(post) + "" + (isPlusUser(post.uid) ? '<span class="boost-tag">🚀 Boosté</span>' : "") + "</div></div></button>" +
       mediaBlock + audioBtn +
       (editingPost === post.id ? postEditHtml(post) : (loc.text ? '<div class="post-caption">' + mentionize(esc(loc.text)) + "</div>" : "")) + transBtn +
       '<div class="post-actions">' + actionBtns(post, liked, reposted) + "</div>" + likedByLine(post) +
-      '<div class="comments-section">' + comments +
-        commentFormHtml(post) + "</div>" +
+      (full ? '<div class="comments-section cm-full"><div class="cm-title">💬 ' + (post.comments || []).length + " commentaire" + ((post.comments || []).length > 1 ? "s" : "") + "</div>" + (comments || '<div class="cm-empty">Sois le premier à commenter ✨</div>') + '<div class="cm-form-sticky">' + commentFormHtml(post) + "</div></div>"
+        : (comments ? '<div class="comments-section">' + comments + "</div>" : "")) +
       "</article>";
   }
 
@@ -5177,7 +5226,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var list = state.notifs || [], fresh = {};
     list.forEach(function (n) { if (n.unread) fresh[n.id] = 1; });
     $("notifs-content").innerHTML = list.length ? list.map(function (n) {
-      var tag = n.pid ? "button" : "div", at = n.pid ? ' type="button" data-action="open-post" data-pid="' + esc(n.pid) + '"' : "";
+      var tag = (n.pid || n.uid || n.peer) ? "button" : "div",
+        at = n.pid ? ' type="button" data-action="open-post" data-pid="' + esc(n.pid) + '"' : n.peer ? ' type="button" data-action="open-dm" data-uid="' + esc(n.peer) + '"' : n.uid ? ' type="button" data-action="open-profile" data-uid="' + esc(n.uid) + '"' : "";
       return "<" + tag + at + ' style="display:block;width:100%;text-align:left;color:var(--text);padding:12px 14px;background:' + (fresh[n.id] ? "rgba(37,99,235,.12)" : "var(--surface)") + ';border-bottom:1px solid var(--border);font-size:13.5px">' + (fresh[n.id] ? "🔵 " : "") + esc(n.text) + "</" + tag + ">";
     }).join("") : '<div style="padding:30px;text-align:center;color:var(--muted)">Aucune notification.</div>';
     if (Object.keys(fresh).length) { list.forEach(function (n) { n.unread = false; }); persistState(); refreshHeader(); }
@@ -5605,7 +5655,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function openStudioSheet(cat, lock) {
     $("st-txt-edit").classList.remove("on"); $("studio-sheet").classList.remove("txt-editing");
     stopMusicPreview(); closeMusicSheet();
-    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; studio.aiMade = false; studio.aiMeta = "";
+    studio.cat = cat || "prisme"; studio.locked = Boolean(lock); clearExtras(); camShot = studio.cat === "flash" ? "video" : "photo"; setTimeout(syncCamModes, 0); studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; studio.aiMade = false; studio.aiMeta = ""; studio.ref = "";
     studio.music = "none"; studio.sensitive = false; studio.overlayText = "";
     studio.textStyle = "classique"; studio.textColor = "#ffffff"; studio.textSize = 24; studio.textX = 50; studio.textY = 50;
     clearMedia(true);
@@ -5906,7 +5956,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       return thumbP.then(function (t) { thumb = t || ""; }).then(function () {
         if (dest === "eclair") {
           state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: res.media, mediaType: kind, music: mus, musicTitle: musTitle, musicSrc: musSrc, baked: baked || undefined, caption: cap, sensitive: auto, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null, ai: aiV || undefined, aiSrc: aiSrc || undefined,
-            overlayText: studio.overlayText || undefined, textStyle: studio.overlayText ? studio.textStyle : undefined, textColor: studio.overlayText ? studio.textColor : undefined, textSize: studio.overlayText ? studio.textSize : undefined, textX: studio.overlayText ? studio.textX : undefined, textY: studio.overlayText ? studio.textY : undefined });
+            ref: studio.ref || undefined, overlayText: studio.overlayText || undefined, textStyle: studio.overlayText ? studio.textStyle : undefined, textColor: studio.overlayText ? studio.textColor : undefined, textSize: studio.overlayText ? studio.textSize : undefined, textX: studio.overlayText ? studio.textX : undefined, textY: studio.overlayText ? studio.textY : undefined });
         } else {
           state.posts.unshift({
             id: "p_" + Date.now(), cat: dest, uid: ME_ID, createdAt: Date.now(), views: 0,
@@ -6034,6 +6084,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     state.seenStories = state.seenStories || {}; state.seenStories[found.id] = true;
     var mine = found.uid === ME_ID;
     $("story-save-btn").style.display = mine ? "inline-block" : "none";
+    $("story-ref-btn").style.display = found.ref ? "inline-block" : "none";
     if (mine) prepStoryFile(found);
     $("story-del-btn").style.display = mine ? "inline-block" : "none";
     $("story-keep-btn").style.display = mine ? "inline-block" : "none";
@@ -6175,8 +6226,119 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     drawWatermark(x, 1080, 1350, mk, handle);
     return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.92); });
   }
+  /* ---------- Image « carte » d’une publication (l’encadré entier : photo de profil, nom, @, texte, photo) ---------- */
+  function loadImgSafe(src, ms) {
+    return new Promise(function (res) {
+      if (!src) { res(null); return; }
+      var im = new Image(), done = false, fin = function (v) { if (!done) { done = true; res(v); } };
+      if (/^https?:/.test(src)) im.crossOrigin = "anonymous";
+      im.onload = function () { fin(im); }; im.onerror = function () { fin(null); };
+      setTimeout(function () { fin(null); }, ms || 6000); im.src = src;
+    });
+  }
+  function postMediaImg(post) {
+    if (!post.media) return Promise.resolve(null);
+    if (post.mediaType === "video") return post.thumb ? loadImgSafe(post.thumb) : captureFrame(post.media, "video", 0.5, 1080).then(function (d) { return loadImgSafe(d); }).catch(function () { return null; });
+    return mediaBlobOf(post.media).then(function (b) { return blobToDataUrl(b); }).then(function (d) { return loadImgSafe(d); }).catch(function () { return loadImgSafe(post.media); });
+  }
+  function rrect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+  function wrapLines(x, text, maxW) {
+    var out = [];
+    String(text || "").split(/\n/).forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean), cur = "";
+      if (!words.length) { out.push(""); return; }
+      words.forEach(function (w) {
+        while (x.measureText(w).width > maxW && w.length > 1) { var k = w.length - 1; while (k > 1 && x.measureText(w.slice(0, k)).width > maxW) k--; if (cur) { out.push(cur); cur = ""; } out.push(w.slice(0, k)); w = w.slice(k); }
+        var t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t;
+      });
+      out.push(cur);
+    });
+    return out;
+  }
+  function postCardBlob(post, tall) {
+    var root = rootOf(post), u = state.users[root.uid] || { name: "Membre", handle: "" };
+    return Promise.all([loadImgSafe(u.avatar), postMediaImg(root), markImage().catch(function () { return null; })]).then(function (r) {
+      var av = r[0], md = r[1], mk = r[2];
+      var W = 1080, P = tall ? 150 : 70, CW = W - 2 * P, IP = tall ? 46 : 56, TW = CW - 2 * IP, F = "Helvetica Neue, Helvetica, Arial, sans-serif";
+      var m = document.createElement("canvas").getContext("2d");
+      var cap = String(root.caption || "").trim(), big = cap.length < 120 && !md;
+      m.font = (big ? "700 56px " : "500 44px ") + F;
+      var lines = cap ? wrapLines(m, cap, TW) : [], lh = big ? 74 : 60;
+      var mh = 0; if (md) { mh = Math.min(760, TW * md.height / md.width); }
+      var head = 140, cardH = IP + head + (lines.length ? lines.length * lh + 26 : 0) + (md ? mh + 30 : 0) + 70 + IP;
+      var H = tall ? Math.max(1920, cardH + 2 * P + 140) : Math.max(1080, cardH + 2 * P + 110);
+      var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+      var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#16a34a"); g.addColorStop(0.35, "#2563eb"); g.addColorStop(0.7, "#e11d48"); g.addColorStop(1, "#eab308");
+      x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "rgba(15,23,42,.35)"; x.fillRect(0, 0, W, H);
+      var Y = Math.round((H - cardH) / 2) - (tall ? 20 : 30);
+      x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 40; x.shadowOffsetY = 12; x.fillStyle = "#fff"; rrect(x, P, Y, CW, cardH, 44); x.fill(); x.restore();
+      var cx0 = P + IP, cy = Y + IP, A = 104;
+      x.save(); x.beginPath(); x.arc(cx0 + A / 2, cy + A / 2, A / 2, 0, Math.PI * 2); x.clip();
+      if (av) { var sc = Math.max(A / av.width, A / av.height); x.drawImage(av, cx0 + A / 2 - av.width * sc / 2, cy + A / 2 - av.height * sc / 2, av.width * sc, av.height * sc); }
+      else { x.fillStyle = "#0f172a"; x.fillRect(cx0, cy, A, A); x.fillStyle = "#fff"; x.font = "800 48px " + F; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(u.name || "?").trim().charAt(0).toUpperCase(), cx0 + A / 2, cy + A / 2 + 2); }
+      x.restore();
+      x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = "#0f172a"; x.font = "800 42px " + F;
+      var nm = String(u.name || "Membre"); while (x.measureText(nm).width > TW - A - 90 && nm.length > 3) nm = nm.slice(0, -2);
+      x.fillText(nm, cx0 + A + 26, cy + 46);
+      if (u.verified) { var vx = cx0 + A + 26 + x.measureText(nm).width + 26; x.fillStyle = "#1d9bf0"; x.beginPath(); x.arc(vx, cy + 32, 17, 0, Math.PI * 2); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 5; x.beginPath(); x.moveTo(vx - 8, cy + 32); x.lineTo(vx - 2, cy + 39); x.lineTo(vx + 9, cy + 25); x.stroke(); }
+      x.fillStyle = "#64748b"; x.font = "500 34px " + F; x.fillText(String(u.handle || "") + (root.createdAt ? " · " + postAgo(root.createdAt) : ""), cx0 + A + 26, cy + 92);
+      var ty = cy + head + (big ? 40 : 30);
+      x.fillStyle = "#0f172a"; x.font = (big ? "700 56px " : "500 44px ") + F;
+      lines.forEach(function (l, i) { x.fillText(l, cx0, ty + i * lh); });
+      var my = cy + head + (lines.length ? lines.length * lh + 26 : 0);
+      if (md) { x.save(); rrect(x, cx0, my, TW, mh, 28); x.clip(); var s2 = Math.max(TW / md.width, mh / md.height); x.drawImage(md, cx0 + TW / 2 - md.width * s2 / 2, my + mh / 2 - md.height * s2 / 2, md.width * s2, md.height * s2); x.restore(); my += mh + 30; }
+      var cats = { verbe: ["✍️ Verbe", "#16a34a"], prisme: ["🖼️ Prisme", "#2563eb"], flash: ["🎬 Flash", "#e11d48"] }, ct = cats[root.cat] || cats.verbe;
+      x.font = "800 30px " + F; x.fillStyle = ct[1]; x.fillText(ct[0], cx0, Y + cardH - IP - 4);
+      x.fillStyle = "#94a3b8"; x.font = "600 30px " + F; x.textAlign = "right"; x.fillText("❤️ " + (root.likes || []).length + "   💬 " + (root.comments || []).length, P + CW - IP, Y + cardH - IP - 4);
+      var fy = Y + cardH + 60;
+      if (mk) { x.drawImage(mk, W / 2 - 150, fy - 38, 52, 52); }
+      x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "800 34px " + F; x.fillText("O+ · le réseau 100 % positif", W / 2 - 86, fy);
+      return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.92); });
+    });
+  }
+  /* fenêtre Partager : recherche d’amis + envoi en message */
+  var shareSent = {};
+  function renderSharePeers(q) {
+    var box = $("share-peers"); if (!box) return;
+    q = String(q || "").trim().toLowerCase().replace(/^@/, "");
+    var score = function (id) { return (lastTime(id) || 0) / 1e3 + (state.following.indexOf(id) > -1 ? 2e12 : 0) + (state.followers.indexOf(id) > -1 ? 1e12 : 0); };
+    var ids = Object.keys(state.users).filter(function (id) {
+      var u = state.users[id]; if (id === ME_ID || !u || isBlocked(id)) return false;
+      return !q || String(u.name || "").toLowerCase().indexOf(q) > -1 || String(u.handle || "").toLowerCase().replace(/^@/, "").indexOf(q) > -1;
+    }).sort(function (a, b) { return score(b) - score(a); }).slice(0, 50);
+    box.innerHTML = ids.length ? ids.map(function (id) {
+      var u = state.users[id], sent = shareSent[id];
+      return '<div class="sh-peer">' + avatarHtml(id) + '<span class="who"><b>' + esc(u.name || "Membre") + vMark(id) + "</b><small>" + esc(u.handle || "") + '</small></span><button type="button" class="btn-dark' + (sent ? " sent" : "") + '" data-action="share-peer" data-uid="' + esc(id) + '">' + (sent ? "Envoyé ✓" : "Envoyer") + "</button></div>";
+    }).join("") : '<div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">' + (q ? "Personne trouvé pour « " + esc(q) + " »." : "Aucun contact pour l’instant.") + "</div>";
+  }
+  // image du Verbe préparée dès l’ouverture de « Partager » (l’iPhone ouvre alors sa fenêtre de partage tout de suite)
+  var shareCard = { pid: "", blob: null };
+  function prepShareCard(post) {
+    if (shareCard.pid === post.id && shareCard.blob) return;
+    shareCard = { pid: post.id, blob: null };
+    postCardBlob(post, false).then(function (b) { if (shareCard.pid === post.id) shareCard.blob = b; }).catch(function () {});
+  }
+  // partager en Times : l’éditeur s’ouvre avec la publication, on peut écrire dessus avant de publier
+  function shareToTimes(post) {
+    var root = rootOf(post);
+    showBanner("Préparation…");
+    var go = function (blob, kind, fit) {
+      openStudioSheet("eclair", true); studio.ref = root.id;
+      setMedia(blob, kind);
+      if (fit) studio.frame.mode = "blur";
+      setTimeout(function () { showBanner("Ajoute un texte si tu veux, puis Publier ✨"); }, 600);
+    };
+    if (root.cat === "verbe" || !root.media) { postCardBlob(root, true).then(function (b) { if (b) go(b, "image", false); else showBanner("Partage impossible."); }).catch(function () { showBanner("Partage impossible."); }); return; }
+    mediaBlobOf(root.media).then(function (b) { go(b, root.mediaType === "video" ? "video" : "image", root.mediaType !== "video"); }).catch(function () { showBanner("Partage impossible."); });
+  }
   function shareOutside(post) {
     if (!post) return;
+    if (rootOf(post).cat === "verbe") {
+      if (shareCard.pid === post.id && shareCard.blob) { shareOrSave(shareCard.blob, "oplus-verbe-" + Date.now() + ".jpg", postShareText(post)); return; }
+      showBanner("Préparation du partage…");
+      postCardBlob(post, false).then(function (b) { if (!b) throw new Error("card"); return shareOrSave(b, "oplus-verbe-" + Date.now() + ".jpg", postShareText(post)); }).catch(function () { shareTextOnly(postShareText(post)); });
+      return;
+    }
     var me = state.users[post.uid] || {}, handle = me.handle || "", txt = postShareText(post);
     if (!post.media) { shareTextOnly(txt); return; }
     showBanner("Préparation du partage…");
@@ -6244,10 +6406,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var name = "eclair-" + Date.now() + "." + ext, file = null;
       try { file = new File([blob], name, { type: t }); } catch (e) {}
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        return navigator.share({ files: [file] }).catch(function (err) { if (err && err.name === "AbortError") return; return saveViaDownloads(name, blob); });
+        return navigator.share({ files: [file] }).catch(function (err) { if (err && err.name === "AbortError") return; openSaveSheet(s.media, s.mediaType === "video"); });
       }
-      return saveViaDownloads(name, blob);
-    }).catch(function () { showBanner("Enregistrement impossible."); });
+      openSaveSheet(s.media, s.mediaType === "video");
+    }).catch(function () { openSaveSheet(s.media, s.mediaType === "video"); });
   }
   function deleteStory() {
     var s = activeStoryObj; if (!s || s.uid !== ME_ID) return;
@@ -6318,7 +6480,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
 
     var verbeArea = $("verbe-textarea");
-    verbeArea.addEventListener("input", function () { $("verbe-char-count").textContent = 280 - verbeArea.value.length; });
+    // la zone d'écriture s'agrandit avec le texte (on voit tout le Verbe)
+    var verbeGrow = function () { verbeArea.style.height = "auto"; verbeArea.style.height = Math.min(verbeArea.scrollHeight + 2, Math.round(innerHeight * 0.55)) + "px"; };
+    verbeArea.addEventListener("input", function () { var left = 500 - verbeArea.value.length; $("verbe-char-count").textContent = left; $("verbe-char-count").style.color = left < 30 ? "#e11d48" : ""; verbeGrow(); });
     /* photo ou petite vidéo jointe à un Verbe */
     var verbeAtt = null;
     function verbeAttShow() {
@@ -6462,7 +6626,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var addVerbe = function (media, kind, aspect, sensitive, aiV, aiSrc) {
           state.posts.unshift({ id: vid, cat: "verbe", uid: ME_ID, createdAt: Date.now(), caption: content, media: media || null, mediaType: media ? kind : undefined, aspect: aspect || null, sensitive: !!sensitive, ai: aiV || undefined, aiSrc: aiSrc || undefined, likes: [], reposts: [], comments: [] });
           notifyMentions(content, vid, "dans un Verbe");
-          verbeArea.value = ""; $("verbe-char-count").textContent = 280; window.__verbeAttClear();
+          verbeArea.value = ""; $("verbe-char-count").textContent = 500; verbeArea.style.height = ""; window.__verbeAttClear();
           persistState(); renderVerbeScreen(); grantPositrons(15, "Verbe publié");
         };
         if (!att) { addVerbe(); return; }
@@ -6652,7 +6816,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var rc = (rp.comments || []).filter(function (c) { return c.id === tr.dataset.cid; })[0]; if (!rc) return;
         var rn = (state.users[rc.uid] || { name: "Membre" }).name;
         replyTarget = { pid: rp.id, cid: rc.parent || rc.id, name: rn };
-        afterPostAction(rp.id);
+        if (viewerPid !== rp.id) openPostViewer(rp.id); else afterPostAction(rp.id);
         setTimeout(function () { var f = document.querySelector('[data-comment-pid="' + rp.id + '"] input'); if (f) f.focus(); }, 60);
         return;
       }
@@ -6935,11 +7099,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         }
         if (pa === "toggle-lang") { state.showOriginalMap[pid] = !state.showOriginalMap[pid]; persistState(); rerender(); return; }
         if (pa === "share") {
-          pendingSharePostId = pid;
-          var peers = Object.keys(state.users).filter(function (id) { return id !== ME_ID; });
-          $("share-actions-list").innerHTML = '<button type="button" class="btn-dark" style="background:linear-gradient(90deg,#10b981,#06b6d4)" data-action="share-outside">📤 Partager hors d’O+ (avec le logo)</button><button type="button" class="btn-dark" data-action="share-eclair">⏳ Publier en Times (24 h)</button>' +
-            peers.map(function (u) { return '<button type="button" class="btn-soft" style="text-align:left" data-action="share-peer" data-uid="' + esc(u) + '">💬 Envoyer à ' + esc(state.users[u].name) + "</button>"; }).join("");
-          openModal("modal-share-backdrop"); return;
+          pendingSharePostId = pid; shareSent = {};
+          $("share-actions-list").innerHTML = '<button type="button" class="btn-dark" style="background:linear-gradient(90deg,#10b981,#06b6d4)" data-action="share-outside">📤 Partager hors d’O+ (en image, avec le logo)</button><button type="button" class="btn-dark" data-action="share-eclair">⏳ Partager en Times (tu pourras écrire dessus)</button>' +
+            '<div class="sh-search"><span>🔍</span><input type="search" id="share-search" placeholder="Rechercher un ami…" autocomplete="off" /></div><div id="share-peers"></div>';
+          renderSharePeers(""); openModal("modal-share-backdrop");
+          var sp0 = state.posts.filter(function (i) { return i.id === pid; })[0];
+          if (sp0 && rootOf(sp0).cat === "verbe") prepShareCard(sp0);
+          return;
         }
         return;
       }
@@ -6947,22 +7113,31 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "invite-friends") { inviteFriends(); return; }
       if (act === "share-eclair") {
         var p1 = state.posts.filter(function (i) { return i.id === pendingSharePostId; })[0];
-        if (p1) {
-          state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: p1.media || AI_SCENES.montagne, mediaType: p1.mediaType || "image", music: p1.music || "none", caption: p1.caption });
-          persistState(); closeModal("modal-share-backdrop"); rewardOnce("share:" + pendingSharePostId + ":eclair", 8, "Partagé en Times");
-        }
+        if (p1) { closeModal("modal-share-backdrop"); shareToTimes(p1); }
         return;
+      }
+      if (act === "story-ref") {
+        var rf = activeStoryObj && activeStoryObj.ref, rp = rf && state.posts.filter(function (i) { return i.id === rf; })[0];
+        if (!rp) { showBanner("Cette publication n’est plus disponible."); return; }
+        closeStoryPlayer(); goToScreen(rootOf(rp).cat || "verbe"); openPostViewer(rp.id); return;
       }
       if (act === "share-peer") {
         var pr = tr.dataset.uid, p2 = state.posts.filter(function (i) { return i.id === pendingSharePostId; })[0];
-        if (p2) {
+        if (p2 && !shareSent[pr]) {
+          var r2 = rootOf(p2), au = state.users[r2.uid] || {}, cn = { verbe: "✍️ Verbe", prisme: "🖼️ Prisme", flash: "🎬 Flash" };
+          var thumb = r2.mediaType === "video" ? (r2.thumb && /^https?:/.test(r2.thumb) ? r2.thumb : "") : (r2.media && /^https?:/.test(r2.media) ? r2.media : "");
           state.dms[pr] = state.dms[pr] || [];
-          state.dms[pr].push({ from: ME_ID, text: "Partage O+ : " + (p2.caption || "Contenu positif ✨"), media: p2.media || null, sensitive: Boolean(p2.sensitive && state.blurSensitive), time: Date.now() });
-          persistState(); closeModal("modal-share-backdrop"); rewardOnce("share:" + pendingSharePostId + ":" + peer, 8, "Partagé en message privé");
+          state.dms[pr].push({ from: ME_ID, text: "", pid: r2.id, pcard: { n: au.name || "Membre", h: au.handle || "", t: String(r2.caption || "").slice(0, 300), m: thumb || "", c: cn[r2.cat] || "" }, time: Date.now() });
+          shareSent[pr] = 1; persistState(); renderSharePeers(($("share-search") || {}).value || "");
+          rewardOnce("share:" + pendingSharePostId + ":" + pr, 8, "Partagé en message privé");
         }
+        return;
       }
     });
 
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.id === "share-search") { renderSharePeers(e.target.value); if (SB_ON && e.target.value.trim().length >= 2) { clearTimeout(sbSearchT); var qv = e.target.value; sbSearchT = setTimeout(function () { sbSearchUsers(qv); }, 300); } }
+    });
     document.addEventListener("change", function (e) {
       if (e.target && e.target.id === "select-lang-mode") { state.lang = e.target.value; persistState(); showBanner("Langue enregistrée ✓"); }
     });
@@ -7003,7 +7178,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var inp = cf.querySelector("input"), txt = inp.value.trim(); if (!txt) return;
         var ck = guardText(txt); if (!ck.ok) { showBanner(ck.msg); return; }
         var po = state.posts.filter(function (p) { return p.id === cf.dataset.commentPid; })[0];
-        if (po) { var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; po.comments.push({ id: newCid(), uid: ME_ID, text: txt, likes: [], parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null; notifyMentions(txt, po.id, "dans un commentaire"); syncPostGroup(po); persistState(); afterPostAction(po.id); bumpInterest(po.caption, 4); rewardOnce("comment:" + po.id, 5, "Commentaire"); }
+        if (po) { var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; po.comments.push({ id: newCid(), uid: ME_ID, text: txt, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null; notifyMentions(txt, po.id, "dans un commentaire"); syncPostGroup(po); persistState(); afterPostAction(po.id); bumpInterest(po.caption, 4); rewardOnce("comment:" + po.id, 5, "Commentaire"); }
         return;
       }
       if (e.target && e.target.id === "dm-send-form") {
@@ -7015,7 +7190,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
   }
 
-  renderSettingsScreen = renderSettingsScreen_N; renderDmScreen = renderDmScreen_N; saveStory = saveStory_N; storeMedia = storeMedia_N; startCamera = (window.OPLUS_NATIVE || window.OPLUS_WEB) ? startCamera : startCamera_N;  /* appareil photo intégré (comme Snapchat) dans l’appli et la version test web */
+  renderSettingsScreen = renderSettingsScreen_N; renderDmScreen = renderDmScreen_N; /* saveStory : version avec fichier préparé d’avance (fenêtre « Enregistrer » immédiate) */ storeMedia = storeMedia_N; startCamera = (window.OPLUS_NATIVE || window.OPLUS_WEB) ? startCamera : startCamera_N;  /* appareil photo intégré (comme Snapchat) dans l’appli et la version test web */
   function bootApp() {
     var started = false, idbDone = false, bestAt = -1;
     function consider(str) {
@@ -7306,6 +7481,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       });
       var inp = $("home-search-input");
       if (added && inp && inp.value.trim()) inp.dispatchEvent(new Event("input"));
+      var ssi = $("share-search"); if (ssi && $("modal-share-backdrop").classList.contains("open")) renderSharePeers(ssi.value);
     });
   }
   function sbMerge(profs, rows, likes, comments, stories, follows, msgs, blocks, since) {
@@ -7349,12 +7525,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
     state.dms = dms;
     if (since) {
-      var add = function (txt, pid) { state.notifs.unshift({ id: "n_" + Date.now() + Math.random().toString(36).slice(2, 5), text: txt, unread: true, pid: pid || null, at: Date.now() }); };
+      var fresh = [];
+      var add = function (txt, pid, x) { var n = Object.assign({ id: "n_" + Date.now() + Math.random().toString(36).slice(2, 5), text: txt, unread: true, pid: pid || null, at: Date.now() }, x || {}); state.notifs.unshift(n); fresh.push(n); };
       var mine = {}; rows.forEach(function (x) { if (x.author === SBU) mine[x.id] = 1; });
       likes.forEach(function (l) { if (mine[l.post_id] && l.user_id !== SBU && sbTime(l.created_at) > since) add("❤️ " + name(l.user_id) + " a aimé ta publication", l.post_id); });
       comments.forEach(function (c) { if (mine[c.post_id] && c.author !== SBU && sbTime(c.created_at) > since) add("💬 " + name(c.author) + " a commenté : « " + String(c.body).slice(0, 60) + " »", c.post_id); });
-      follows.forEach(function (f) { if (f.followee === SBU && sbTime(f.created_at) > since) add("✨ " + name(f.follower) + " s’est abonné(e) à toi"); });
-      msgs.forEach(function (m) { if (m.recipient === SBU && sbTime(m.created_at) > since) add("✉️ Nouveau message de " + name(m.sender)); });
+      follows.forEach(function (f) { if (f.followee === SBU && sbTime(f.created_at) > since) add("✨ " + name(f.follower) + " s’est abonné(e) à toi", null, { uid: sbLocal(f.follower) }); });
+      msgs.forEach(function (m) { if (m.recipient === SBU && sbTime(m.created_at) > since) add("✉️ Nouveau message de " + name(m.sender), null, { peer: sbLocal(m.sender) }); });
+      if (fresh.length) notifToast(fresh[fresh.length - 1], fresh.length);
       if (state.notifs.length > 80) state.notifs.length = 80;
     }
     state.sbLastPull = Date.now();
@@ -7440,7 +7618,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       state.dms[peer].forEach(function (m) {
         if (m._r || m.from !== ME_ID || m._sending) return;
         m._sending = true; m.id = m.id || "m_" + newCid();
-        var data = {}; ["voice", "dur", "media", "mediaType", "sensitive", "pid"].forEach(function (k) { if (m[k] != null) data[k] = m[k]; });
+        var data = {}; ["voice", "dur", "media", "mediaType", "sensitive", "pid", "pcard"].forEach(function (k) { if (m[k] != null) data[k] = m[k]; });
         var up = data.voice ? sbUpload(data.voice, "audio").then(function (u) { data.voice = u; }) : data.media ? sbUpload(data.media, data.mediaType === "video" ? "video" : "image").then(function (u) { data.media = u; }) : Promise.resolve();
         jobs.push(up.then(function () { return sbTry("dm:" + m.id, SB.from("messages").insert({ id: m.id, recipient: peer, body: m.text || "", data: data })); }).then(function (ok) {
           m._sending = false;
@@ -7824,7 +8002,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       PN.addListener("pushNotificationReceived", function () { sbPull(true); });
       PN.addListener("pushNotificationActionPerformed", function (a) {
         var d = (a && a.notification && a.notification.data) || {};
-        sbPull(true).then(function () { if (d.kind === "message" && d.ref) goToScreen("dm", { peer: sbLocal(d.ref) }); else goToScreen("notifs"); });
+        sbPull(true).then(function () {
+          if (d.kind === "message" && d.ref) goToScreen("dm", { peer: sbLocal(d.ref) });
+          else if ((d.kind === "like" || d.kind === "comment") && d.ref) openPostViewer(d.ref);
+          else if (d.kind === "follow" && d.ref) goToScreen("profile", { uid: sbLocal(d.ref) });
+          else goToScreen("notifs");
+        });
       });
     }
     PN.checkPermissions().then(function (p) {
