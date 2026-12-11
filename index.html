@@ -408,7 +408,9 @@ html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 .story-progress-multi{display:flex;gap:4px;margin:calc(10px + env(safe-area-inset-top,0px)) 12px 0;flex:none}
 .sp-seg{flex:1;height:3px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden}
 .sp-seg i{display:block;height:100%;width:0;background:#fff}
-#story-player-media{touch-action:none;user-select:none;-webkit-user-select:none}
+#story-player-media{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#story-player-modal>*:not(#story-player-media){transition:opacity .2s}
+#story-player-modal.holding>*:not(#story-player-media){opacity:0;pointer-events:none}
 #story-progress-track{position:relative;z-index:2}
 #story-player-media img,#story-player-media video{pointer-events:none;-webkit-user-drag:none}
 .st-in-next{animation:stNext .25s ease}
@@ -1309,7 +1311,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 20";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 21";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -6338,20 +6340,60 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var ab = $("story-player-audio");
     if (hasMusic) { ab.style.display = "inline-block"; ab.textContent = "🎵 " + MUSIC_CATALOG[found.music].title; musicVol = found.musicVol == null ? 1 : found.musicVol; if (playingTrack === found.music) stopMusicPreview(); toggleMusicTrack(found.music, ab); }
     else ab.style.display = "none";
-    var bar = $("story-progress-bar"), vid = $("story-player-media").querySelector("video");
+    var vid = $("story-player-media").querySelector("video");
     if (vid) {
-      vid.addEventListener("timeupdate", function () { if (vid.duration && bar) bar.style.width = Math.min(100, vid.currentTime / vid.duration * 100) + "%"; });
-      vid.addEventListener("ended", storyNext);
+      vid.addEventListener("ended", function () { storyDone(run); });
+      vid.addEventListener("error", function () { if (run === sRun) { run.vid = null; run.t0 = performance.now(); run.acc = 0; } });
       var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { vid.muted = true; vid.play().catch(function () {}); });
-    } else {
-      var pct = 0;
-      storyTimer = setInterval(function () { pct += 100 / 60; if (bar) bar.style.width = Math.min(100, pct) + "%"; if (pct >= 100) storyNext(); }, 100);
     }
+    var run = storyRun(vid);
   }
-  function storyNext() { if (storyIdx < storyQueue.length - 1) { storyIdx++; showStory(1); } else closeStoryPlayer(); }
-  function storyPrev() { if (storyIdx > 0) { storyIdx--; showStory(-1); } else showStory(0); }
+  /* Lecture des Times : barre fluide (image : 8 s), pause tant qu’on reste appuyé, enchaînement automatique */
+  var STORY_IMG_MS = 8000, sRun = null;
+  function storyRun(vid) {
+    if (sRun) cancelAnimationFrame(sRun.raf);
+    var run = { vid: vid || null, t0: performance.now(), acc: 0, paused: false, done: false, raf: 0, bar: $("story-progress-bar"), last: -1, lastMove: performance.now() };
+    sRun = run;
+    var tick = function (now) {
+      if (sRun !== run || run.done) return;
+      var p = 0;
+      if (!run.paused) {
+        if (run.vid) {
+          var d = run.vid.duration, ct = run.vid.currentTime;
+          if (ct !== run.last) { run.last = ct; run.lastMove = now; }
+          if (d && isFinite(d)) p = ct / d;
+          // vidéo bloquée (réseau) plus de 12 s : on passe à la suite plutôt que rester figé
+          if (now - run.lastMove > 12000) { storyDone(run); return; }
+        } else {
+          p = (run.acc + now - run.t0) / STORY_IMG_MS;
+          if (p >= 1) { if (run.bar) run.bar.style.width = "100%"; storyDone(run); return; }
+        }
+        if (run.bar) run.bar.style.width = Math.min(100, p * 100).toFixed(2) + "%";
+      }
+      run.raf = requestAnimationFrame(tick);
+    };
+    run.raf = requestAnimationFrame(tick);
+    return run;
+  }
+  function storyDone(run) {
+    if (!run || run.done || sRun !== run) return;
+    run.done = true; cancelAnimationFrame(run.raf);
+    if (run.bar) run.bar.style.width = "100%";
+    // la barre finit sa course, puis le Times suivant arrive
+    setTimeout(function () { if (sRun === run) storyNext(); }, 120);
+  }
+  function storyPause(on, keepUi) {
+    var run = sRun; if (!run || run.done || run.paused === on) return;
+    run.paused = on;
+    $("story-player-modal").classList.toggle("holding", on && !keepUi);
+    if (run.vid) { if (on) run.vid.pause(); else { var pp = run.vid.play(); if (pp && pp.catch) pp.catch(function () {}); } run.lastMove = performance.now(); }
+    else if (on) run.acc += performance.now() - run.t0; else run.t0 = performance.now();
+    if (myAudio && activeStoryObj && playingTrack === activeStoryObj.music) { try { if (on) myAudio.pause(); else myAudio.play().catch(function () {}); } catch (e) {} }
+  }
+  function storyNext() { if (sRun) { sRun.done = true; cancelAnimationFrame(sRun.raf); } if (storyIdx < storyQueue.length - 1) { storyIdx++; showStory(1); } else closeStoryPlayer(); }
+  function storyPrev() { if (sRun) { sRun.done = true; cancelAnimationFrame(sRun.raf); } if (storyIdx > 0) { storyIdx--; showStory(-1); } else showStory(0); }
   function closeStoryPlayer() {
-    clearInterval(storyTimer); stopMusicPreview(); activeStoryObj = null; storyQueue = [];
+    clearInterval(storyTimer); if (sRun) { sRun.done = true; cancelAnimationFrame(sRun.raf); sRun = null; } $("story-player-modal").classList.remove("holding"); stopMusicPreview(); activeStoryObj = null; storyQueue = [];
     var s = $("story-player-media"); if (s) { s.innerHTML = ""; s.classList.remove("sblur"); }
     $("story-player-modal").classList.remove("open");
     persistState();
@@ -6672,11 +6714,21 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     storyIdx = Math.min(storyIdx, storyQueue.length - 1); showStory(0);
   }
   function setupStory() {
-    var st = $("story-player-media"), sx = 0, sy = 0, active = false;
-    st.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("button")) return; active = true; sx = e.clientX; sy = e.clientY; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
-    st.addEventListener("pointercancel", function () { active = false; });
+    // écrire une réponse : le Times attend
+    var ri = $("story-reply-input");
+    if (ri) { ri.addEventListener("focus", function () { storyPause(true, true); }); ri.addEventListener("blur", function () { storyPause(false); }); }
+    var st = $("story-player-media"), sx = 0, sy = 0, active = false, held = false, holdT = null;
+    st.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("button")) return; active = true; held = false; sx = e.clientX; sy = e.clientY; try { st.setPointerCapture(e.pointerId); } catch (x) {}
+      // rester appuyé : le Times se met en pause jusqu’à ce qu’on relâche
+      clearTimeout(holdT); holdT = setTimeout(function () { if (active) { held = true; storyPause(true); } }, 220);
+    });
+    st.addEventListener("pointermove", function (e) { if (active && !held && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) clearTimeout(holdT); });
+    st.addEventListener("pointercancel", function () { active = false; clearTimeout(holdT); if (held) { held = false; storyPause(false); } });
+    st.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     st.addEventListener("pointerup", function (e) {
-      if (!active) return; active = false;
+      if (!active) return; active = false; clearTimeout(holdT);
+      if (held) { held = false; storyPause(false); return; }
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (dy > 80 && Math.abs(dy) > Math.abs(dx) * 1.2) { closeStoryPlayer(); return; }
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) storyNext(); else storyPrev(); return; }
@@ -7945,6 +7997,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       r._sending = true;
       jobs.push(sbTry("rep:" + r.id, SB.from("reports").insert({ target_type: tt, target_id: String(tid), reason: String(r.reason || "Autre").slice(0, 100), details: String(r.details || "").slice(0, 1000) })).then(function (ok) { r._sending = false; if (ok) r._r = 1; changed = true; }));
     });
+    /* recours et idées : envoyés au serveur pour l’équipe de modération (table feedback, v7.sql) */
+    [["appeal", state.appeals || []], ["idea", state.ideas || []]].forEach(function (g) {
+      g[1].forEach(function (x) {
+        if (x._r || x._sending) return;
+        var body = g[0] === "appeal" ? x.msg : x.text; if (!body) { x._r = 1; return; }
+        x._sending = true;
+        jobs.push(sbTry("fb:" + x.id, SB.from("feedback").insert({ kind: g[0], body: String(body).slice(0, 1000), context: String(x.txt || "").slice(0, 500), local_id: String(x.id || "").slice(0, 64) })).then(function (ok) { x._sending = false; if (ok === true) x._r = 1; changed = true; }));
+      });
+    });
     /* profil */
     if (sbProfileSig() !== snap.profile) {
       var me = state.users[ME_ID] || {};
@@ -8177,6 +8238,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (rows.length) { showBanner(state.notifs[0].text.slice(0, 140)); sbSave(); refreshHeader(); }
     }).catch(function () {});
   }
+  // réponse de la modération à mes recours
+  function sbFeedbackCheck() {
+    if (!SB || !SBU || !(state.appeals || []).some(function (a) { return a._r && (a.status === "pending" || a.status === "waiting"); })) return;
+    return SB.from("feedback").select("local_id,status,answer").eq("author", SBU).eq("kind", "appeal").neq("status", "nouveau").then(function (r) {
+      ((r && r.data) || []).forEach(function (x) {
+        var ap = (state.appeals || []).filter(function (a) { return a.id === x.local_id; })[0];
+        if (ap && (ap.status === "pending" || ap.status === "waiting") && (x.status === "accepté" || x.status === "refusé")) applyAppealResult(ap, x.status === "accepté", x.answer);
+      });
+    }).catch(function () {});
+  }
   function sbSuspendMsg(e) {
     var m = sbErrMsg(e);
     if (/OPLUS_BANNED/.test(m)) return "🚫 Ce compte a été fermé par la modération.";
@@ -8204,10 +8275,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var card = function (t, body) { return '<div class="mod-card" style="margin-top:0;margin-bottom:12px"><b>' + t + "</b>" + body + "</div>"; };
     Promise.all([
       SB.from("reports").select("*").eq("status", "ouvert").order("created_at", { ascending: false }).limit(40),
-      SB.from("mod_log").select("*").order("created_at", { ascending: false }).limit(30)
+      SB.from("mod_log").select("*").order("created_at", { ascending: false }).limit(30),
+      SB.from("feedback").select("*").order("created_at", { ascending: false }).limit(60)
     ]).then(function (res) {
-      var reps = (res[0].data || []), logs = (res[1].data || []);
-      return Promise.all(reps.map(function (r) { return SB.rpc("admin_report_target", { rid: r.id }).then(function (t) { r._t = t.data || {}; return r; }); })).then(function () {
+      var reps = (res[0].data || []), logs = (res[1].data || []), fbOk = !res[2].error, fb = res[2].data || [];
+      var apps = fb.filter(function (x) { return x.kind === "appeal"; }), ideas = fb.filter(function (x) { return x.kind === "idea"; });
+      var fbAuthors = {}; fb.forEach(function (x) { fbAuthors[x.author] = 1; });
+      var miss = Object.keys(fbAuthors).filter(function (id) { return !state.users[sbLocal(id)]; });
+      var profP = miss.length ? SB.from("profiles").select("id,handle,name").in("id", miss.slice(0, 150)).then(function (r) { ((r && r.data) || []).forEach(function (p) { var id = sbLocal(p.id); state.users[id] = Object.assign(state.users[id] || { id: id, bio: "" }, { name: p.name, handle: "@" + p.handle }); }); }).catch(function () {}) : null;
+      return Promise.all(reps.map(function (r) { return SB.rpc("admin_report_target", { rid: r.id }).then(function (t) { r._t = t.data || {}; return r; }); }).concat(profP ? [profP] : [])).then(function () {
         var media = function (t) {
           if (!t.media) return "";
           return /\.(mp4|mov|webm)(\?|$)/i.test(t.media) || t.media_type === "video" ? '<video src="' + esc(t.media) + '" controls playsinline style="width:100%;max-height:220px;border-radius:10px;margin-top:6px;background:#000"></video>' : '<img src="' + esc(t.media) + '" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:6px;background:#000">';
@@ -8222,6 +8298,19 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             (t.author ? '<button type="button" class="btn-soft" data-action="sba-susp" data-uid="' + t.author + '" data-days="7">⛔ Suspendre 7 j</button><button type="button" class="btn-soft" data-action="sba-susp" data-uid="' + t.author + '" data-days="30">⛔ 30 j</button><button type="button" class="btn-soft" style="color:#e11d48" data-action="sba-susp" data-uid="' + t.author + '" data-days="-1">🚫 Fermer le compte</button>' : "") +
             '<button type="button" class="btn-soft" data-action="sba-close" data-rid="' + r.id + '">✅ Rien à signaler</button></div></div>';
         }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucun signalement en attente 🎉</div>') +
+          (!fbOk ? card("📨 Recours et 💡 idées", '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Pour les recevoir ici, exécute <b>supabase/v7.sql</b> dans Supabase → SQL Editor.</div>') :
+          card("📨 Recours (" + apps.filter(function (x) { return x.status === "nouveau"; }).length + " à traiter)", apps.length ? apps.map(function (x) {
+            var u = state.users[sbLocal(x.author)];
+            return '<div class="adm-row">' + (u ? "<b>" + esc(u.name) + "</b> " + esc(u.handle || "") + " · " : "") + '<span style="color:var(--muted)">' + new Date(x.created_at).toLocaleString("fr-FR") + "</span>" +
+              (x.context ? '<div style="margin-top:4px">Contenu refusé : « ' + esc(x.context.slice(0, 200)) + " »</div>" : "") + '<div style="margin-top:4px"><i>' + esc(x.body) + "</i></div>" +
+              (x.status === "nouveau" ? '<div class="actions"><button type="button" class="btn-soft" data-action="sba-fb" data-id="' + x.id + '" data-st="accepté">✅ Accepter</button><button type="button" class="btn-soft" data-action="sba-fb" data-id="' + x.id + '" data-st="refusé">❌ Refuser</button></div>'
+                : '<div style="color:var(--muted)">Décision : <b>' + esc(x.status) + "</b>" + (x.answer ? " — " + esc(x.answer) : "") + "</div>") + "</div>";
+          }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucun recours.</div>') +
+          card("💡 Boîte à idées (" + ideas.length + ")", ideas.length ? ideas.map(function (x) {
+            var u = state.users[sbLocal(x.author)];
+            return '<div class="adm-row' + (x.status === "lu" ? '" style="opacity:.6' : "") + '">' + esc(x.body) + '<div style="color:var(--muted)">' + (u ? esc(u.name) + " " + esc(u.handle || "") + " · " : "") + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
+              (x.status === "nouveau" ? '<div class="actions"><button type="button" class="btn-soft" data-action="sba-fb" data-id="' + x.id + '" data-st="lu">✓ Marquer comme lue</button></div>' : "") + "</div>";
+          }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucune idée pour l’instant.</div>')) +
           card("🤖 Décisions récentes (IA et modérateurs)", logs.length ? logs.map(function (x) {
             return '<div class="adm-row">' + (x.by_ai ? "🤖 IA" : "🛡️ Modérateur") + " · <b>" + esc(x.action) + "</b> · " + esc(x.target_type) + (x.reason ? " — " + esc(x.reason) : "") +
               '<div style="color:var(--muted)">' + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
@@ -8234,6 +8323,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var sbArm = "";
   function sbAdminAction(t) {
     var act = t.dataset.action, why = "";
+    if (act === "sba-fb") {
+      var st0 = t.dataset.st, ans = "";
+      if (st0 !== "lu") { ans = window.prompt(st0 === "accepté" ? "Message envoyé au membre (facultatif) :" : "Raison du refus, envoyée au membre (obligatoire, loi DSA) :", "") ; if (ans === null) return; ans = String(ans).trim().slice(0, 500); if (st0 === "refusé" && !ans) { showBanner("Écris la raison du refus."); return; } }
+      SB.from("feedback").update({ status: st0, answer: ans, answered_at: new Date().toISOString() }).eq("id", +t.dataset.id).then(function (r) { if (r.error) throw r.error; showBanner("Enregistré ✓"); sbRenderAdmin(); }).catch(function (e) { showBanner("Erreur : " + sbErrMsg(e)); });
+      return;
+    }
     if (act === "sba-susp" && t.dataset.days === "-1" && sbArm !== t.dataset.uid) { sbArm = t.dataset.uid; showBanner("Touche encore pour fermer définitivement ce compte"); setTimeout(function () { sbArm = ""; }, 3500); return; }
     if (act === "sba-remove" || act === "sba-susp") { why = window.prompt("Raison expliquée à l’auteur (obligatoire, loi DSA) :", act === "sba-remove" ? "Contenu contraire aux règles positives d’O+" : "Non-respect répété des règles d’O+") || ""; if (!why.trim() && t.dataset.days !== "0") return; }
     var p = act === "sba-remove" ? SB.rpc("admin_remove_target", { rid: +t.dataset.rid, why: why }) :
@@ -8421,7 +8516,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if ($("home-search-input")) $("home-search-input").addEventListener("input", function (e) {
       var v = e.target.value; clearTimeout(sbSearchT); sbSearchT = setTimeout(function () { sbSearchUsers(v); }, 350);
     });
-    var sbPullBase = sbPull; sbPull = function (q) { return sbPullBase(q).then(sbModCheck); };
+    var sbPullBase = sbPull; sbPull = function (q) { return sbPullBase(q).then(sbModCheck).then(sbFeedbackCheck); };
     var sbStartBase = sbStart;
     sbStart = function (s, f) {
       return sbStartBase(s, f).then(function () {
