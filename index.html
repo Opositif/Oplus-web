@@ -1311,7 +1311,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 21";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 22";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -6708,6 +6708,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var s = activeStoryObj; if (!s || s.uid !== ME_ID) return;
     var btn = $("story-del-btn");
     if (!storyDelArm) { storyDelArm = true; btn.textContent = "Supprimer ?"; setTimeout(function () { storyDelArm = false; btn.textContent = "🗑️ Supprimer"; }, 3000); return; }
+    sbForget(s);
     state.stories = state.stories.filter(function (x) { return x.id !== s.id; });
     storyQueue.splice(storyIdx, 1); persistState(); showBanner("Story supprimée");
     if (!storyQueue.length) { closeStoryPlayer(); return; }
@@ -7098,6 +7099,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         }
         delPostArm = ""; openMenuPid = "";
         var rid = rootOf(dp).id;
+        state.posts.forEach(function (p) { if ((p.id === rid || p.id === dp.id) && p.uid === ME_ID && !p.sourceId) sbForget(p); });
         state.posts = state.posts.filter(function (p) { return p.id !== rid && p.sourceId !== rid && p.id !== dp.id; });
         persistState(); showBanner("Publication supprimée");
         if (viewerPid) closeViewer();
@@ -7713,6 +7715,34 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       });
     });
   }
+  /* fichiers d’une publication / d’un Times à moi, pour les effacer vraiment du serveur quand on supprime */
+  function sbMediaPaths(o) {
+    if (!o || !SBU) return [];
+    var pre = SB_URL + "/storage/v1/object/public/media/", out = {};
+    var add = function (u) { if (typeof u === "string" && u.indexOf(pre) === 0) { var pth = decodeURIComponent(u.slice(pre.length).split("?")[0]); if (pth.indexOf(SBU + "/") === 0) out[pth] = 1; } };
+    add(o.media); add(o.media_url); add(o.thumb); add(o.musicSrc);
+    (o.clips || []).forEach(function (c) { add(c && c.url); });
+    (o.gallery || []).forEach(function (g) { add(g && g.media); add(g && g.thumb); });
+    return Object.keys(out);
+  }
+  function sbRemoveFiles(paths) {
+    if (!SB || !SBU || !paths || !paths.length) return Promise.resolve();
+    return SB.storage.from("media").remove(paths).then(function (r) { if (r && r.error) mlog("Fichiers non effacés : " + sbErrMsg(r.error)); }).catch(function () {});
+  }
+  function sbForget(o) { try { if (o && o.uid === ME_ID && SB && SBU) sbRemoveFiles(sbMediaPaths(o)); } catch (e) {} }
+  // Times expirés (plus de 24 h, non gardés sur le profil) : la ligne et les fichiers sont effacés du serveur
+  var sbCleanAt = 0;
+  function sbCleanExpired() {
+    if (!SB || !SBU) return;
+    var keep = {}; (state.stories || []).forEach(function (st) { if (st.saved) keep[st.id] = 1; });
+    return SB.from("stories").select("id,media_url,data").eq("author", SBU).lt("expires_at", new Date().toISOString()).limit(50).then(function (r) {
+      ((r && r.data) || []).forEach(function (row) {
+        if (keep[row.id]) return;
+        var o = Object.assign({}, row.data || {}, { media_url: row.media_url });
+        sbRemoveFiles(sbMediaPaths(o)).then(function () { return SB.from("stories").delete().eq("id", row.id); }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
   function sbSoundSrc(post) {
     if (!post.music || post.music.indexOf("my:") !== 0 || (post.musicSrc && /^https?:/.test(post.musicSrc))) return Promise.resolve(post.musicSrc || "");
     return new Promise(function (res) {
@@ -7848,7 +7878,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var oldSt = {}; (state.stories || []).forEach(function (s) { oldSt[s.id] = s; });
     var rst = stories.map(function (s) { return Object.assign({}, s.data || {}, { id: s.id, uid: sbLocal(s.author), createdAt: sbTime(s.created_at), media: s.media_url, mediaType: s.media_type || "image", caption: s.caption || "", _r: 1 }); });
     var rstIds = {}; rst.forEach(function (s) { rstIds[s.id] = 1; });
-    state.stories = rst.concat((state.stories || []).filter(function (s) { return !rstIds[s.id] && (String(s.uid).indexOf("ai_") === 0 || (s.uid === ME_ID && !s._r)); }));
+    state.stories = rst.concat((state.stories || []).filter(function (s) { return !rstIds[s.id] && (String(s.uid).indexOf("ai_") === 0 || (s.uid === ME_ID && (!s._r || s.saved))); }));
     var ai = function (l) { return (l || []).filter(function (u) { return String(u).indexOf("ai_") === 0; }); };
     state.following = ai(state.following).concat(follows.filter(function (f) { return f.follower === SBU; }).map(function (f) { return f.followee; }));
     state.followers = ai(state.followers).concat(follows.filter(function (f) { return f.followee === SBU; }).map(function (f) { return f.follower; }));
@@ -7929,6 +7959,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }
     });
     Object.keys(snap.posts).forEach(function (id) { if (!present[id]) jobs.push(sbTry("del:" + id, SB.from("posts").delete().eq("id", id))); });
+    var presentSt = {}; (state.stories || []).forEach(function (st) { presentSt[st.id] = 1; });
+    Object.keys(snap.stories || {}).forEach(function (id) { if (!presentSt[id]) jobs.push(sbTry("delst:" + id, SB.from("stories").delete().eq("id", id))); });
     /* j'aime et commentaires sur les publications du serveur */
     Object.keys(remotePosts).forEach(function (id) {
       var p = remotePosts[id], liked = (p.likes || []).indexOf(ME_ID) > -1;
@@ -8516,7 +8548,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if ($("home-search-input")) $("home-search-input").addEventListener("input", function (e) {
       var v = e.target.value; clearTimeout(sbSearchT); sbSearchT = setTimeout(function () { sbSearchUsers(v); }, 350);
     });
-    var sbPullBase = sbPull; sbPull = function (q) { return sbPullBase(q).then(sbModCheck).then(sbFeedbackCheck); };
+    var sbPullBase = sbPull; sbPull = function (q) { return sbPullBase(q).then(sbModCheck).then(sbFeedbackCheck).then(function () { if (!sbCleanAt || Date.now() - sbCleanAt > 3600000) { sbCleanAt = Date.now(); sbCleanExpired(); } }); };
     var sbStartBase = sbStart;
     sbStart = function (s, f) {
       return sbStartBase(s, f).then(function () {
