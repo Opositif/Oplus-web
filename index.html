@@ -238,7 +238,7 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 #status-banner{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:110;background:rgba(15,23,42,.94);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;display:none;max-width:90%;text-align:center;pointer-events:none}
 
 /* ===== Studio façon Snap ===== */
-#studio-sheet{background:#000;overflow:hidden}
+#studio-sheet{background:#000;overflow:hidden;touch-action:manipulation}
 #studio-live,#studio-preview-img,#studio-preview-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
 #studio-live.on,#studio-preview-img.on,#studio-preview-video.on{display:block}
 #studio-live.mirror{transform:scaleX(-1)}
@@ -289,6 +289,17 @@ body[data-theme="light"] #auth-screen .oplus-mark{background-image:url("data:ima
 #studio-sheet.textonly .st-flip{visibility:hidden}
 .st-tools{position:absolute;right:10px;top:calc(76px + env(safe-area-inset-top,0px));z-index:10;display:none;flex-direction:column;gap:10px}
 #studio-sheet.has-media .st-tools{display:flex}
+#st-draw{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;touch-action:none}
+#studio-sheet.drawing #st-draw{pointer-events:auto}
+#studio-sheet.drawing .st-top,#studio-sheet.drawing .st-tools,#studio-sheet.drawing .st-bottom,#studio-sheet.drawing #st-tap-hint,#studio-sheet.drawing #cam-zoom,#studio-sheet.drawing #st-torch{visibility:hidden}
+#st-draw-bar{display:none;position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));z-index:12;align-items:center;justify-content:center;gap:8px;padding:0 8px}
+#studio-sheet.drawing #st-draw-bar{display:flex}
+#dr-colors{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:20px}
+.dr-sw{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.75);padding:0}
+.dr-sw.on{transform:scale(1.25);border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.6)}
+.dr-btn{background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:18px;min-width:38px;height:36px;padding:0 10px;font-weight:800;font-size:16px}
+.dr-ok{background:#16a34a}
+.draw-ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .st-bottom{position:absolute;left:0;right:0;bottom:0;z-index:10;padding:28px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .st-row{display:flex;align-items:center;justify-content:space-between}
 .st-pre{display:flex}
@@ -960,11 +971,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
 <div id="studio-sheet">
   <video id="studio-live" autoplay muted playsinline></video>
-  <div id="studio-frame"><img id="studio-frame-bg" alt="" /><img id="studio-preview-img" alt="" /><video id="studio-preview-video" playsinline loop muted></video><img id="studio-vposter" alt="" /><div id="studio-drag-text" class="style-classique" style="display:none;font-size:24px;color:#fff"></div><div id="studio-ovlayer" class="st-ovl"></div></div>
+  <div id="studio-frame"><img id="studio-frame-bg" alt="" /><img id="studio-preview-img" alt="" /><video id="studio-preview-video" playsinline loop muted></video><img id="studio-vposter" alt="" /><div id="studio-drag-text" class="style-classique" style="display:none;font-size:24px;color:#fff"></div><div id="studio-ovlayer" class="st-ovl"></div><svg id="st-draw" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1778"></svg></div>
   <div id="cam-add"><button type="button" class="ca-x" data-action="cam-add-close" aria-label="Fermer">✕</button><div class="ca-title">Ajouter au post</div><div class="ca-bot"><label class="ca-side" for="file-extra" aria-label="Galerie">🖼️</label><button type="button" id="ca-shutter" class="st-shutter" aria-label="Photo ou vidéo"></button><button type="button" class="ca-side" data-action="studio-flip" aria-label="Changer de caméra">🔄</button></div><div class="ca-tip" id="ca-tip">Touche : photo · Maintiens : vidéo</div></div>
   <div class="cam-zoom" id="cam-zoom"></div>
   <button type="button" class="st-round st-torch" id="st-torch" data-action="cam-flash" aria-label="Flash">⚡</button>
   <div id="st-txt-edit"><input type="text" id="st-txt-input" maxlength="120" placeholder="Écris ici…" autocomplete="off" enterkeyhint="done" /><button type="button" data-action="st-txt-done">OK</button></div><div id="st-tap-hint">Touche l’image pour écrire dessus ✍️</div>
+  <div id="st-draw-bar"><button type="button" class="dr-btn" data-action="draw-undo" aria-label="Annuler le dernier trait">↶</button><div id="dr-colors"></div><button type="button" class="dr-btn" id="dr-size" data-action="draw-size" aria-label="Épaisseur">●</button><button type="button" class="dr-btn dr-ok" data-action="draw-done">OK</button></div>
   <div id="studio-cam-msg">📷 Caméra directe indisponible ici.<br>Touche le bouton rond pour ouvrir l’appareil photo de ton téléphone.</div>
   
   <div class="st-top">
@@ -986,6 +998,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     <button type="button" class="st-round" id="studio-blur-btn" data-action="studio-toggle-blur" aria-label="Flou sensible">👁️</button>
     <button type="button" class="st-round" id="studio-frame-btn" data-action="studio-frame" aria-label="Cadrage">📐</button>
     <button type="button" class="st-round st-vid" id="studio-edit-btn" data-action="studio-edit" aria-label="Montage">✂️</button>
+    <button type="button" class="st-round" id="studio-draw-btn" data-action="studio-draw" aria-label="Dessiner">✏️</button>
     <button type="button" class="st-round" id="studio-music-btn" data-action="studio-open-music" aria-label="Musique">🎵</button>
     <button type="button" class="st-round" id="studio-ai-btn" data-action="studio-toggle-aimade" aria-label="Contenu IA">🤖</button>
   </div>
@@ -1002,7 +1015,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     <div class="st-row st-pre">
       <label class="st-round st-big" for="file-gallery" aria-label="Galerie">🖼️</label>
       <div style="text-align:center"><button type="button" id="studio-shutter-btn" class="st-shutter" aria-label="Photo ou vidéo"></button><div id="studio-rec-timer" class="st-hint" style="min-height:16px"></div></div>
-      <button type="button" class="st-round st-big st-photo-only" data-action="studio-ai" aria-label="Créateur IA">🎨</button>
+      <span class="st-round st-big" style="visibility:hidden" aria-hidden="true"></span>
     </div>
     <div class="st-hint st-pre st-modes" id="studio-hint"><div id="cam-tip">Touche : photo · Maintiens : vidéo</div></div>
     <div class="st-row st-pre st-alt"><label class="st-pill st-photo-only" for="file-photo-capture">📸 Photo (téléphone)</label><label class="st-pill" for="file-video-capture">🎥 Vidéo (téléphone)</label></div>
@@ -1279,7 +1292,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 16";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "10/12 · 17";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2032,6 +2045,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function previewMusicRestart() {
     if (!$("studio-sheet").classList.contains("open")) return;
     if ($("music-sheet").classList.contains("open") && playingTrack && playingTrack !== studio.music) return;
+    if (myAudio && playingTrack === studio.music) { try { myAudio.currentTime = 0; var pp = myAudio.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} return; }
     stopMusicPreview();
     if (studio.music && studio.music !== "none" && MUSIC_CATALOG[studio.music]) { musicVol = ed.musicVol == null ? 1 : ed.musicVol; toggleMusicTrack(studio.music, null); }
   }
@@ -2039,6 +2053,62 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var v = edVideo(); v._cp = v._cp || clipPlayer(v); v.muted = Boolean(ed.mute); v._cp.onstart = previewMusicRestart;
     v.style.objectFit = ed.fit === "contain" ? "contain" : "cover";
     v._cp.start(ed.clips, ed.sel, single ? ed.sel : -1);
+  }
+  /* ---------- Dessin au stylo sur la photo / vidéo ---------- */
+  var DRAW_COLORS = ["#ffffff", "#000000", "#e11d48", "#f97316", "#eab308", "#16a34a", "#2563eb", "#a855f7", "#ec4899"];
+  var DRAW_SIZES = [6, 12, 22], drawPen = { c: "#e11d48", w: 12 };
+  function drawPaths(d) {
+    return (d && d.s || []).filter(function (k) { return k && /^#[0-9a-f]{3,8}$/i.test(k.c) && /^[ML0-9 .\-]+$/.test(k.d || ""); }).map(function (k) {
+      return '<path d="' + k.d + '" stroke="' + k.c + '" stroke-width="' + Math.max(1, Math.min(60, +k.w || 10)) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    }).join("");
+  }
+  function drawHtml(o) {
+    var d = o && o.draw; if (!d || !d.s || !d.s.length) return "";
+    return '<svg class="draw-ov" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (Math.round(+d.W) || 1000) + " " + (Math.round(+d.H) || 1778) + '" preserveAspectRatio="xMidYMid slice">' + drawPaths(d) + "</svg>";
+  }
+  function renderDraw() {
+    var sv = $("st-draw"), d = studio.draw; if (!sv) return;
+    if (d) sv.setAttribute("viewBox", "0 0 " + d.W + " " + d.H);
+    sv.innerHTML = drawPaths(d);
+  }
+  function renderDrawBar() {
+    $("dr-colors").innerHTML = DRAW_COLORS.map(function (c) { return '<button type="button" class="dr-sw' + (c === drawPen.c ? " on" : "") + '" data-action="draw-color" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur"></button>'; }).join("");
+    $("dr-size").style.fontSize = (drawPen.w === 6 ? 10 : drawPen.w === 12 ? 16 : 24) + "px";
+  }
+  function openDraw() {
+    if (!studio.url) return;
+    var b = studio.frameBox || { w: 360, h: 640 };
+    if (!studio.draw) studio.draw = { W: 1000, H: Math.round(1000 * b.h / b.w), s: [] };
+    try { closeTextEdit(); } catch (e) {}
+    $("studio-sheet").classList.add("drawing"); renderDrawBar(); renderDraw();
+  }
+  function closeDraw() { $("studio-sheet").classList.remove("drawing"); if (studio.draw && !studio.draw.s.length) studio.draw = null; }
+  function setupDraw() {
+    var sv = $("st-draw"), cur = null, lx = 0, ly = 0;
+    var pt = function (e) { var r = sv.getBoundingClientRect(), d = studio.draw; return [Math.round((e.clientX - r.left) / r.width * d.W), Math.round((e.clientY - r.top) / r.height * d.H)]; };
+    sv.addEventListener("pointerdown", function (e) {
+      if (!$("studio-sheet").classList.contains("drawing") || !studio.draw) return;
+      e.stopPropagation(); e.preventDefault();
+      if (JSON.stringify(studio.draw).length > 60000) { showBanner("Dessin trop chargé : annule un trait ↶"); return; }
+      try { sv.setPointerCapture(e.pointerId); } catch (x) {}
+      var p = pt(e); lx = p[0]; ly = p[1];
+      cur = { c: drawPen.c, w: drawPen.w, d: "M" + p[0] + " " + p[1] + " L" + p[0] + " " + p[1] };
+      studio.draw.s.push(cur); renderDraw();
+    });
+    sv.addEventListener("pointermove", function (e) {
+      if (!cur) return; e.stopPropagation(); e.preventDefault();
+      var p = pt(e); if (Math.abs(p[0] - lx) + Math.abs(p[1] - ly) < 4) return;
+      lx = p[0]; ly = p[1]; cur.d += " L" + p[0] + " " + p[1];
+      var last = sv.lastElementChild; if (last) last.setAttribute("d", cur.d); else renderDraw();
+    });
+    var end = function (e) { if (cur) { e.stopPropagation(); cur = null; } };
+    sv.addEventListener("pointerup", end); sv.addEventListener("pointercancel", end);
+    ["click", "touchstart"].forEach(function (t) { sv.addEventListener(t, function (e) { if ($("studio-sheet").classList.contains("drawing")) e.stopPropagation(); }, { passive: true }); });
+  }
+  function setOrigMute(on) {
+    ed.mute = Boolean(on);
+    [edVideo(), $("studio-preview-video")].forEach(function (v) { if (v) v.muted = ed.mute; });
+    try { if ($("ed-mute")) $("ed-mute").textContent = ed.mute ? "🔇 Son d’origine coupé" : "🔊 Son d’origine"; } catch (e) {}
   }
   function previewStudioVideo() {
     var v = $("studio-preview-video"); if (!ed.clips.length) return;
@@ -2275,7 +2345,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     "explicit = true SEULEMENT si contenu clairement sexuel : sexe ou fesses nues ou seins nus (tétons de femme visibles) montrés, acte ou geste sexuel, pose clairement érotique ou pornographique.\n" +
     "violent = violence réelle, sang, blessure grave, arme brandie de façon menaçante, cruauté. " +
     "hateful = texte ou symbole insultant, haineux ou raciste visible. shocking = contenu vraiment choquant : gore, macabre, cadavre, automutilation.\n" +
-    "Une photo banale, une personne en maillot ou torse nu, un paysage, un animal : tout à false.";
+    "Une photo banale, une main, un doigt, un bras, un pied, un visage, de la peau en gros plan, une personne en maillot ou torse nu, un paysage, un animal : tout à false. En cas de doute : false.";
   function aiClassifyImages(imgs) {
     return getSample().then(function (sample) {
       if (!sample || !imgs.length) return { unknown: true };
@@ -2513,6 +2583,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     function dist() { var k = Object.keys(ptrs); if (k.length < 2) return 1; var a = ptrs[k[0]], b = ptrs[k[1]]; return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)); }
     fr.addEventListener("pointerdown", function (e) {
       if (e.target && e.target.id === "studio-drag-text") return;
+      if ($("studio-sheet").classList.contains("drawing")) return;
       ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       try { fr.setPointerCapture(e.pointerId); } catch (x) {}
       if (Object.keys(ptrs).length === 2) base = { d: dist(), z: studio.frame.z };
@@ -2544,7 +2615,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       state.mySounds = state.mySounds || []; state.mySounds.push({ id: id, name: name });
       myAudioCache[id] = d; idbPut("audio:" + id, d);
       MUSIC_CATALOG[id] = { title: name, cat: "Mes sons" };
-      persistState(); studio.music = id; renderMusicSheet("Mes sons"); syncStudioUI && syncStudioUI(); showBanner("Son ajouté ✓ Il est choisi pour ta vidéo.");
+      persistState(); studio.music = id; setOrigMute(true); renderMusicSheet("Mes sons"); syncStudioUI && syncStudioUI(); showBanner("Son ajouté ✓ Il est choisi pour ta vidéo.");
     }).catch(function () { showBanner("Import impossible."); });
   }
   function soundKeyOf(p) {
@@ -2596,7 +2667,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var id = "my:" + newCid(), name = "Ma voix off";
           state.mySounds = state.mySounds || []; state.mySounds.push({ id: id, name: name });
           myAudioCache[id] = d; idbPut("audio:" + id, d); MUSIC_CATALOG[id] = { title: name, cat: "Mes sons" };
-          studio.music = id; persistState(); try { syncStudioUI(); } catch (e) {}
+          studio.music = id; setOrigMute(true); persistState(); try { syncStudioUI(); } catch (e) {}
           showBanner("Voix off ajoutée ✓ (" + Math.round(dur) + " s)");
         });
       };
@@ -2606,10 +2677,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }).catch(function () { showBanner(IN_ARTIFACT ? "Le micro est bloqué dans l’aperçu Claude : la voix off marchera dans l’app installée." : "Autorise le micro dans les réglages du téléphone."); });
   }
   try { if (location.protocol === "file:") window.__oplusT = { negList: function () { return { neg: Object.keys(NEG), phrases: Object.keys(MOD_PHRASES), stems: STEMS, emo: Object.keys(EMO_OK), safe: Object.keys(MOD_SAFE) }; }, wmTest: function () { return markImage().then(function (mk) { return textCard({ caption: "Belle journée au bord de la mer avec les amis, merci la vie" }, mk, "@tyamo"); }).then(function (b) { return blobToDataUrl(b); }); }, guard: function (t) { return guardText(t); }, modState: function () { return modState(); }, importSoundFile: importSoundFile, regPostSound: regPostSound, openMusicSheet: openMusicSheet, LEGAL: function () { return LEGAL; }, st: function () { return { state: state, studio: studio, cat: MUSIC_CATALOG }; } }; } catch (e) {}
+  var _sharedAudio = null;
+  function sharedAudioEl() { if (!_sharedAudio) { _sharedAudio = new Audio(); _sharedAudio.preload = "auto"; } return _sharedAudio; }
   function playMySound(id, btn) {
     var go = function (d) {
       if (!d) { showBanner("Ce son n’est pas disponible sur cet appareil."); return; }
-      myAudio = new Audio(d); myAudio.loop = true; myAudio.volume = Math.max(0, Math.min(1, musicVol));
+      myAudio = sharedAudioEl(); try { if (myAudio.getAttribute("src") !== d) myAudio.src = d; else myAudio.currentTime = 0; } catch (e) {} myAudio.loop = true; myAudio.volume = Math.max(0, Math.min(1, musicVol));
       playingTrack = id;
       if (btn) { btn.classList.add("playing"); if (btn.classList.contains("mp-play")) btn.textContent = "⏸"; }
       var p = myAudio.play(); if (p && p.catch) p.catch(function () {});
@@ -4899,7 +4972,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var amu = post.mediaType !== "video" && !isBlurred && !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music]
         ? ' data-amusic="' + esc(post.music) + '" data-mvol="' + (post.musicVol == null ? 1 : post.musicVol) + '"' : "";
       if (gal) {
-        var slides = ['<div class="car-slide">' + mediaEl + overlay + ovHtml(post.overlays) + "</div>"].concat(gal.map(function (g) {
+        var slides = ['<div class="car-slide">' + mediaEl + overlay + ovHtml(post.overlays) + drawHtml(post) + "</div>"].concat(gal.map(function (g) {
           return '<div class="car-slide">' + (g.mediaType === "video"
             ? '<video src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '" muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd" data-action="av-sound" aria-label="Activer le son">🔇</button>')
             : '<img src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "") + '" alt="" loading="lazy">') + "</div>";
@@ -4908,7 +4981,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           '<span class="car-count">1/' + nS + '</span><div class="car-dots">' + slides.map(function (x, k) { return "<i" + (k ? "" : ' class="on"') + "></i>"; }).join("") + "</div>" +
           '<button type="button" class="car-nav prev" data-action="car-nav" data-d="-1" aria-label="Précédente">‹</button><button type="button" class="car-nav next" data-action="car-nav" data-d="1" aria-label="Suivante">›</button></div>' + (setTimeout(carRestore, 0), "");
       } else
-      mediaBlock = '<div class="post-media-wrap"' + amu + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '>' + mediaEl + overlay + ovHtml(post.overlays) + gate + aiChip(post) + "</div>";
+      mediaBlock = '<div class="post-media-wrap"' + amu + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '>' + mediaEl + overlay + ovHtml(post.overlays) + drawHtml(post) + gate + aiChip(post) + "</div>";
     }
     var audioBtn = !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music]
       ? '<button type="button" class="audio-play-btn" data-action="post-act" data-paction="play-music" data-track="' + esc(post.music) + '">🎵 ' + esc(MUSIC_CATALOG[post.music].title) + " · Lire</button>" : "";
@@ -4956,7 +5029,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var sk = soundKeyOf(post), sc = sk && MUSIC_CATALOG[sk];
     var music = sc ? '<button type="button" class="fl-music" data-action="open-sound" data-snd="' + esc(sk) + '">🎵 ' + esc(sc.title) + (sc.lib ? ' <span class="fl-credit">· Kevin MacLeod</span>' : "") + "</button>" + (sc.lyrics ? '<div class="fl-lyric lyric-live" data-track="' + esc(sk) + '" data-idle=""></div>' : "") : "";
     var trans = loc.canToggle ? '<button type="button" class="fl-trans" data-action="post-act" data-paction="toggle-lang" data-pid="' + esc(post.id) + '">' + (loc.showingRaw ? "🌐 Traduire" : "🌐 Voir l’original") + "</button>" : "";
-    return '<div class="fl-item" data-pid="' + esc(post.id) + '">' + media + '<div class="fl-scrim"></div>' + overlay + ovHtml(post.overlays) +
+    return '<div class="fl-item" data-pid="' + esc(post.id) + '">' + media + drawHtml(post) + '<div class="fl-scrim"></div>' + overlay + ovHtml(post.overlays) +
       '<button type="button" class="fl-tap" data-action="flash-tap" aria-label="Lecture / pause"></button>' + gate + aiChip(post) +
       '<div class="fl-actions">' + flashActionsHtml(post) + "</div>" +
       '<div class="fl-info"><button type="button" class="fl-author" data-action="open-profile" data-uid="' + esc(post.uid) + '">' + avatarHtml(post.uid) + "<b>" + esc(author.name) + vMark(post.uid) + "</b>" + agoHtml(post, "fl-ago") + "</button>" +
@@ -5283,7 +5356,6 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     // format large 16:9 (le moins « zoomé » sur un écran de téléphone) ; objectif choisi (0,5× / 1× / 2×) si besoin
     var vc = studio.camDevice ? { deviceId: { exact: studio.camDevice }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: { ideal: studio.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } };
     var tries = [
-      { video: vc, audio: true },
       { video: vc, audio: false },
       { video: { facingMode: { ideal: studio.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
       { video: { facingMode: studio.facing }, audio: false },
@@ -5305,7 +5377,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }).catch(function (e) {
         lastErr = e;
         // micro refusé : on réessaie sans le son ; caméra refusée : message
-        if (e && (e.name === "NotAllowedError" || e.name === "SecurityError") && i > 1) camFail(e); else attempt();
+        if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) camFail(e); else attempt();
       });
     })();
   }
@@ -5332,6 +5404,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     mediaTok++;
     var vp0 = $("studio-vposter"); if (vp0) { vp0.classList.remove("on"); vp0.removeAttribute("src"); }
     ed.clips.forEach(function (c) { if (c.url && c.url.indexOf("blob:") === 0) { try { URL.revokeObjectURL(c.url); } catch (e) {} } });
+    studio.draw = null; try { closeDraw(); renderDraw(); } catch (e) {}
     studio.blob = null; studio.url = ""; studio.dim = null; studio.frame = frameDefault(); studio.adj = { f: "none", b: 1, c: 1, s: 1 }; ed.clips = []; ed.sel = 0; ed.mute = false; ed.overlays = []; ed.fit = "cover"; ed.musicVol = 1; ed.ovSel = -1;
     var ol = $("studio-ovlayer"); if (ol) ol.innerHTML = "";
     var i = $("studio-preview-img"), v = $("studio-preview-video");
@@ -5488,11 +5561,33 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return Promise.resolve(null);
     return navigator.mediaDevices.getUserMedia({ audio: true }).catch(function () { return null; });
   }
+  /* selfie : on filme l’image retournée, exactement comme l’aperçu (sinon la vidéo est inversée après coup) */
+  var recMirror = null;
+  function mirrorTrack(src) {
+    var l = $("studio-live"), w = l.videoWidth, h = l.videoHeight;
+    if (!w || !h || !HTMLCanvasElement.prototype.captureStream) return null;
+    var sc = Math.min(1, 1280 / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.round(w * sc / 2) * 2; c.height = Math.round(h * sc / 2) * 2;
+    var x = c.getContext("2d"), on = true;
+    var draw = function () { if (!on) return; try { x.setTransform(-1, 0, 0, 1, c.width, 0); x.drawImage(l, 0, 0, c.width, c.height); } catch (e) {} };
+    draw();
+    var t = setInterval(draw, 33);
+    var cs; try { cs = c.captureStream(30); } catch (e) { clearInterval(t); return null; }
+    recMirror = { stop: function () { on = false; clearInterval(t); cs.getTracks().forEach(function (k) { k.stop(); }); } };
+    return cs.getVideoTracks();
+  }
+  var recPending = false, recCancel = false;
   function startRecording() {
     if (recorder && recorder.state === "recording") return;
+    if (recPending) return;
     if (camMode !== "live" || !camStream || !window.MediaRecorder) { $("file-gallery").click(); return; }
+    recPending = true; recCancel = false;
+    // le micro n’est demandé qu’au moment de filmer, et coupé juste après (pas de point rouge quand on ne filme pas)
     (camStream.getAudioTracks().length ? Promise.resolve(null) : getMic()).then(function (mic) {
-      var stream = mic ? new MediaStream(camStream.getVideoTracks().concat(mic.getAudioTracks())) : camStream;
+      recPending = false;
+      if (recCancel || !camStream) { recCancel = false; if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); return; }
+      var vt = (studio.facing === "user" && mirrorTrack()) || camStream.getVideoTracks();
+      var stream = new MediaStream(vt.concat(mic ? mic.getAudioTracks() : camStream.getAudioTracks()));
       var mt = "";
       ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].some(function (m) {
         if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) { mt = m; return true; }
@@ -5500,11 +5595,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       });
       var rec;
       try { rec = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); }
-      catch (e) { recorder = null; if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); $("file-gallery").click(); return; }
+      catch (e) { recorder = null; if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (recMirror) { recMirror.stop(); recMirror = null; } $("file-gallery").click(); return; }
       recorder = rec; recChunks = []; rec._add = camAdd;
       rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+      var mir = recMirror;
       rec.onstop = function () {
         if (mic) mic.getTracks().forEach(function (t) { t.stop(); });
+        if (mir) { mir.stop(); if (recMirror === mir) recMirror = null; }
         var type = (rec.mimeType || mt || "video/webm").split(";")[0];
         var b = new Blob(recChunks, { type: type });
         if (recorder === rec) recorder = null;
@@ -5643,6 +5740,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function addCaptured(b) { addExtras([b]); closeCamAdd(); }
   function stopRecording() {
+    if (recPending) recCancel = true;
     clearInterval(recTimer); recTimer = null;
     if (camFlash) setTorch(false);
     if (recorder && recorder.state === "recording" && !camAdd) recPoster = livePoster();
@@ -5757,7 +5855,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     closeSoundPage();
     if (document.body.classList.contains("flash-full")) setFlashFull(false);
     openStudioSheet("flash");
-    studio.music = k; try { syncStudioUI(); } catch (e) {}
+    studio.music = k; setOrigMute(k && k !== "none"); try { syncStudioUI(); } catch (e) {}
     showBanner("🎵 « " + MUSIC_CATALOG[k].title + " » est choisi. Filme ou importe ta vidéo !");
   }
   function openMusicSheet() { renderMusicSheet(); $("music-sheet").classList.add("open"); }
@@ -5929,8 +6027,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var aiDecl = !!studio.aiMade && !!studio.url;
     var metaP = Promise.all([studio.blob].concat(ed.clips.map(function (c) { return c.blob; }), extras.map(function (x) { return x.blob; })).filter(Boolean).map(aiMetaScan)).then(function (l) { return l.reduce(aiLevel, ""); }).catch(function () { return ""; });
     var dest = studio.cat, kind = studio.mediaType, mute = ed.mute, ovs = ed.overlays.length ? JSON.parse(JSON.stringify(ed.overlays)) : null, fit = ed.fit, mv = ed.musicVol;
+    var drw = studio.draw && studio.draw.s.length && studio.cat !== "verbe" ? JSON.parse(JSON.stringify(studio.draw)) : undefined;
     var mus = studio.music, musTitle = mus && MUSIC_CATALOG[mus] ? MUSIC_CATALOG[mus].title : "", baked = false;
-    var willBake = kind === "video" && mus && mus !== "none" && ed.clips.length && dest !== "verbe";
+    var willBake = kind === "video" && mus && mus !== "none" && ed.clips.length && dest !== "verbe" && dest !== "eclair";
     // son du montage préparé pendant le geste (l’iPhone n’autorise le son qu’après un appui)
     var bakeCtx = null; if (willBake) { try { var AC0 = window.AudioContext || window.webkitAudioContext; bakeCtx = new AC0(); bakeCtx.resume(); } catch (e) { bakeCtx = null; } }
     pubShow("Publication en cours…", 45);
@@ -5955,13 +6054,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var thumbP = c0 && c0.blob ? (function () { var lu = URL.createObjectURL(c0.blob); return captureFrame(lu, "video", (c0.start || 0) + 0.1, 480).then(function (t) { try { URL.revokeObjectURL(lu); } catch (e) {} return t; }); })() : Promise.resolve("");
       return thumbP.then(function (t) { thumb = t || ""; }).then(function () {
         if (dest === "eclair") {
-          state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: res.media, mediaType: kind, music: mus, musicTitle: musTitle, musicSrc: musSrc, baked: baked || undefined, caption: cap, sensitive: auto, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null, ai: aiV || undefined, aiSrc: aiSrc || undefined,
+          state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: res.media, mediaType: kind, music: mus, musicTitle: musTitle, musicSrc: musSrc, muteOrig: mus && mus !== "none" ? true : (mute || undefined), musicVol: mv, draw: drw, baked: baked || undefined, caption: cap, sensitive: auto, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null, ai: aiV || undefined, aiSrc: aiSrc || undefined,
             ref: studio.ref || undefined, overlayText: studio.overlayText || undefined, textStyle: studio.overlayText ? studio.textStyle : undefined, textColor: studio.overlayText ? studio.textColor : undefined, textSize: studio.overlayText ? studio.textSize : undefined, textX: studio.overlayText ? studio.textX : undefined, textY: studio.overlayText ? studio.textY : undefined });
         } else {
           state.posts.unshift({
             id: "p_" + Date.now(), cat: dest, uid: ME_ID, createdAt: Date.now(), views: 0,
             media: res.media || null, mediaType: res.media ? kind : undefined, clips: res.clips || null, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null,
-            muteOrig: baked ? false : mute, baked: baked || undefined, overlays: ovs, fit: fit, musicVol: mv, music: mus, musicTitle: musTitle, musicSrc: musSrc, sensitive: auto,
+            muteOrig: baked ? false : mute, baked: baked || undefined, overlays: ovs, draw: drw, fit: fit, musicVol: mv, music: mus, musicTitle: musTitle, musicSrc: musSrc, sensitive: auto,
             overlayText: studio.overlayText, textStyle: studio.textStyle, textColor: studio.textColor, textSize: studio.textSize, textX: studio.textX, textY: studio.textY,
             caption: cap || "Partage positif sur O+ ✨", likes: [], reposts: [], comments: [], gallery: gal.length ? gal : undefined, ai: aiV || undefined, aiSrc: aiSrc || undefined
           });
@@ -5981,8 +6080,27 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }).then(function () { publishing = false; btn.textContent = "Publier ➤"; });
   }
 
+  function flipCam() {
+    if (recorder && recorder.state === "recording") return;
+    studio.facing = studio.facing === "user" ? "environment" : "user"; studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; startCamera();
+  }
+  // toucher deux fois l’image de la caméra : on passe de l’avant à l’arrière
+  function setupDoubleTapFlip() {
+    var sh = $("studio-sheet"), last = 0, lx = 0, ly = 0, down = null;
+    sh.addEventListener("pointerdown", function (e) { down = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+    sh.addEventListener("pointerup", function (e) {
+      if (!down) return; var d0 = down; down = null;
+      if (!camStream || (studio.url && !camAdd) || !sh.classList.contains("open")) { last = 0; return; }
+      if (Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 15 || Date.now() - d0.t > 300) { last = 0; return; }
+      var t = e.target; if (t && t.closest && t.closest("button,a,input,textarea,label,select,.st-shutter,.cam-zoom,.st-dest,.ca-bot,.st-bottom,.st-top")) { last = 0; return; }
+      var now = Date.now();
+      if (now - last < 350 && Math.hypot(e.clientX - lx, e.clientY - ly) < 60) { last = 0; flipCam(); }
+      else { last = now; lx = e.clientX; ly = e.clientY; }
+    }, true);
+    sh.addEventListener("dblclick", function (e) { e.preventDefault(); });
+  }
   function setupStudio() {
-    setupFrame();
+    setupFrame(); setupDraw(); setupDoubleTapFlip();
     (function () {
       var v = $("studio-preview-video"), vp = $("studio-vposter");
       v.addEventListener("timeupdate", function () { if (v.currentTime > 0.05 && !v.paused) { v._live = true; vp.classList.remove("on"); } });
@@ -5995,6 +6113,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       // toucher l’aperçu : Times → écrire sur l’image ; vidéo bloquée → lecture avec le son
       $("studio-frame").addEventListener("click", function (e) {
         var tap = Math.hypot(e.clientX - fx, e.clientY - fy) < 10;
+        if ($("studio-sheet").classList.contains("drawing")) return;
         if (tap && !wasEd && studio.url && studio.cat === "eclair" && !$("frame-sheet").classList.contains("open")) openTextEdit();
         if (studio.mediaType !== "video" || !studio.url) return;
         if (v.paused || (v.muted && !ed.mute)) { v.muted = Boolean(ed.mute); v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }); }
@@ -6106,15 +6225,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var hasMusic = !found.baked && found.music && found.music !== "none" && MUSIC_CATALOG[found.music];
     var cls = dir > 0 ? "st-in-next" : dir < 0 ? "st-in-prev" : "";
     $("story-player-media").innerHTML = found.mediaType === "video"
-      ? '<video class="' + cls + '" src="' + esc(found.media) + '" autoplay playsinline' + (hasMusic ? " muted" : "") + ' style="width:100%;height:100%;object-fit:cover' + (found.frame ? ';transform:' + showFrameCss(found.frame) : '') + '"></video>'
+      ? '<video class="' + cls + '" src="' + esc(found.media) + '" autoplay playsinline' + (hasMusic || found.muteOrig ? " muted" : "") + ' style="width:100%;height:100%;object-fit:cover' + (found.frame ? ';transform:' + showFrameCss(found.frame) : '') + '"></video>'
       : '<img class="' + cls + '" src="' + esc(found.media || AI_SCENES.montagne) + '" style="width:100%;height:100%;object-fit:cover" alt="">';
+    if (found.draw) $("story-player-media").insertAdjacentHTML("beforeend", drawHtml(found));
     if (found.overlayText) $("story-player-media").insertAdjacentHTML("beforeend", '<div class="snap-overlay-text style-' + esc(found.textStyle || "classique") + '" style="left:' + (+found.textX || 50) + "%;top:" + (+found.textY || 50) + "%;font-size:" + (+found.textSize || 24) + "px;color:" + esc(found.textColor || "#ffffff") + '">' + esc(found.overlayText) + "</div>");
     if (found.sensitive && !state.revealedMap[found.id]) {
       var stg = $("story-player-media"); stg.classList.add("sblur");
       stg.insertAdjacentHTML("beforeend", '<div class="blur-overlay-gate"><span>⚠️ Contenu susceptible d’être choquant ou explicite</span><button type="button" data-action="story-reveal">Afficher</button></div>');
     }
     var ab = $("story-player-audio");
-    if (hasMusic) { ab.style.display = "inline-block"; ab.textContent = "🎵 " + MUSIC_CATALOG[found.music].title; musicVol = 1; toggleMusicTrack(found.music, ab); }
+    if (hasMusic) { ab.style.display = "inline-block"; ab.textContent = "🎵 " + MUSIC_CATALOG[found.music].title; musicVol = found.musicVol == null ? 1 : found.musicVol; if (playingTrack === found.music) stopMusicPreview(); toggleMusicTrack(found.music, ab); }
     else ab.style.display = "none";
     var bar = $("story-progress-bar"), vid = $("story-player-media").querySelector("video");
     if (vid) {
@@ -6565,7 +6685,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "open-section") { goToScreen(tr.dataset.s); return; }
       if (act === "cam-add-close") { closeCamAdd(); return; }
       if (act === "cam-mode") { if (!(recorder && recorder.state === "recording")) { camShot = tr.dataset.m; syncCamModes(); } return; }
-      if (act === "studio-flip") { studio.facing = studio.facing === "user" ? "environment" : "user"; studio.camDevice = null; camZoom.lens = 1; camZoom.pending = 0; startCamera(); return; }
+      if (act === "studio-flip") { flipCam(); return; }
+      if (act === "studio-draw") { openDraw(); return; }
+      if (act === "draw-color") { drawPen.c = tr.dataset.c; renderDrawBar(); return; }
+      if (act === "draw-size") { drawPen.w = DRAW_SIZES[(DRAW_SIZES.indexOf(drawPen.w) + 1) % DRAW_SIZES.length]; renderDrawBar(); return; }
+      if (act === "draw-undo") { if (studio.draw && studio.draw.s.length) { studio.draw.s.pop(); renderDraw(); } return; }
+      if (act === "draw-done") { closeDraw(); return; }
       if (act === "cam-flash") { camFlash = !camFlash; syncTorchBtn(); showBanner(camFlash ? "⚡ Flash activé" : "Flash désactivé"); return; }
       if (act === "cam-zoom") { setZoom(parseFloat(tr.dataset.z)); return; }
       if (act === "studio-gallery") { $("file-gallery").click(); return; }
@@ -6610,10 +6735,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var on = r.dataset.mid === studio.music;
           r.classList.toggle("sel", on); r.querySelector(".ms-pick").textContent = on ? "✓ Choisie" : "Choisir";
         });
+        // une musique remplace le son de la vidéo ; « aucune » remet le son d’origine
+        setOrigMute(studio.music && studio.music !== "none");
         syncStudioUI();
-        // on entend tout de suite le son choisi avec la vidéo
+        // on entend tout de suite le son choisi (lancé pendant l’appui, sinon l’iPhone le bloque)
+        stopMusicPreview(); if (studio.music !== "none") { musicVol = ed.musicVol == null ? 1 : ed.musicVol; toggleMusicTrack(studio.music, null); }
         if (studio.mediaType === "video" && ed.clips.length) previewStudioVideo();
-        else { stopMusicPreview(); if (studio.music !== "none") { musicVol = 1; toggleMusicTrack(studio.music, null); } }
         return;
       }
       if (act === "studio-publish") { publishStudio(); return; }
@@ -8057,7 +8184,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     ok.forEach(function (r) {
       var sex = (r.porn || 0) + (r.hentai || 0);
       // « sexy » (maillot de bain, torse nu…) n'est PAS sanctionné : seul le contenu clairement sexuel compte
-      if (sex > 0.75) hi++; else if (sex > 0.45) mid++;
+      // une photo n'est bloquée que si c'est TRÈS net (une main, un bras, une peau en gros plan donnent souvent 0,6-0,9)
+      if ((r.porn || 0) > 0.95 || sex > 0.98) hi++; else if (sex > 0.9) mid++;
       if (sex > top) top = sex;
     });
     // une photo : une image suffit. Une vidéo (plusieurs images) : il en faut au moins 2 nettes,
@@ -8065,7 +8193,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (ok.length <= 1) { if (hi) v.block = true; else if (mid) v.blur = true; }
     else {
       // vidéo : seulement si c'est très net sur plusieurs images (une main, un bras, un visage proche donnent souvent 0,7-0,85)
-      var vhi = ok.filter(function (r) { return (r.porn || 0) + (r.hentai || 0) > 0.92; }).length;
+      var vhi = ok.filter(function (r) { return (r.porn || 0) > 0.95 || (r.porn || 0) + (r.hentai || 0) > 0.98; }).length;
       if (vhi >= 2) v.block = true; else if (hi >= 2) v.blur = true;
     }
     return v;
