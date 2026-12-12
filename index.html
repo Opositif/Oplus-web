@@ -1384,7 +1384,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "12/12 · 24";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "12/12 · 25";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -5082,15 +5082,30 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   // icône d’action : pastille de couleur (j’aime rouge, commentaire bleu, republier vert, partager jaune, enregistrer violet)
   function paIcon(k, on) {
     if (!PA_D) paInit();
-    var fill = on && (k === "like" || k === "sv") ? "currentColor" : "none";
+    var fill = on && (k === "like" || k === "sv" || k === "cm" || k === "sh") ? "currentColor" : "none";
     return '<span class="pa-ic ' + PA_K[k] + (on ? " on" : "") + '"><svg viewBox="0 0 24 24" fill="' + fill + '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PA_D[k] + "</svg></span>";
   }
 
+  // commenté / partagé par moi (icônes remplies) + récompense quand les 5 actions sont faites
+  function myCommented(post) { return (post.comments || []).some(function (c) { return c.uid === ME_ID; }); }
+  function markShared(post) {
+    if (!post) return; state.sharedPids = state.sharedPids || [];
+    [post.id, rootOf(post).id].forEach(function (id) { if (id && state.sharedPids.indexOf(id) < 0) state.sharedPids.push(id); });
+    if (state.sharedPids.length > 3000) state.sharedPids = state.sharedPids.slice(-3000);
+    persistState(); checkAllActs(post);
+  }
+  function isShared(post) { var s = state.sharedPids || []; return s.indexOf(post.id) > -1 || s.indexOf(rootOf(post).id) > -1; }
+  function checkAllActs(post) {
+    if (!post) return; var r = rootOf(post); if (r.uid === ME_ID) return;
+    var liked = (post.likes || []).indexOf(ME_ID) > -1, rep = (post.reposts || []).indexOf(ME_ID) > -1;
+    if (liked && rep && myCommented(post) && isShared(post) && isSaved(post)) setTimeout(function () { rewardOnce("all5:" + r.id, 20, "Toutes les actions sur une publication"); }, 300);
+  }
   function actionBtns(post, liked, reposted) {
+    checkAllActs(post);
     return '<button type="button" class="post-action-btn pa' + (liked ? " liked" : "") + '" data-action="post-act" data-paction="like" data-pid="' + esc(post.id) + '" aria-label="J’aime">' + paIcon("like", liked) + (post.likes || []).length + "</button>" +
-      '<button type="button" class="post-action-btn pa" data-action="open-post" data-pid="' + esc(post.id) + '" aria-label="Commenter">' + paIcon("cm") + (post.comments || []).length + "</button>" +
+      '<button type="button" class="post-action-btn pa" data-action="open-post" data-pid="' + esc(post.id) + '" aria-label="Commenter">' + paIcon("cm", myCommented(post)) + (post.comments || []).length + "</button>" +
       '<button type="button" class="post-action-btn pa' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + esc(post.id) + '" aria-label="Republier">' + paIcon("rp", reposted) + (post.reposts || []).length + "</button>" +
-      '<button type="button" class="post-action-btn pa" data-action="post-act" data-paction="share" data-pid="' + esc(post.id) + '" aria-label="Partager">' + paIcon("sh") + "Partager</button>" +
+      '<button type="button" class="post-action-btn pa" data-action="post-act" data-paction="share" data-pid="' + esc(post.id) + '" aria-label="Partager">' + paIcon("sh", isShared(post)) + "Partager</button>" +
       '<button type="button" class="post-action-btn pa only' + (isSaved(post) ? " saved" : "") + '" style="margin-left:auto" data-action="post-act" data-paction="save" data-pid="' + esc(post.id) + '" aria-label="' + (isSaved(post) ? "Retirer des enregistrements" : "Enregistrer") + '">' + paIcon("sv", isSaved(post)) + "</button>";
   }
   /* Enregistrements (comme le signet d’Instagram) : visibles seulement par soi, dans son profil */
@@ -5177,10 +5192,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var flashObserver = null, flashSound = true;
   function flashActionsHtml(post) {
     var liked = (post.likes || []).indexOf(ME_ID) > -1, reposted = (post.reposts || []).indexOf(ME_ID) > -1, pid = esc(post.id);
+    checkAllActs(post);
     return '<button type="button" class="fl-act' + (liked ? " liked" : "") + '" data-action="post-act" data-paction="like" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("like", liked) + "</span>" + (post.likes || []).length + "</button>" +
-      '<button type="button" class="fl-act" data-action="open-post" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("cm") + '</span>' + (post.comments || []).length + "</button>" +
+      '<button type="button" class="fl-act" data-action="open-post" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("cm", myCommented(post)) + '</span>' + (post.comments || []).length + "</button>" +
       '<button type="button" class="fl-act' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("rp", reposted) + '</span>' + (post.reposts || []).length + "</button>" +
-      '<button type="button" class="fl-act" data-action="post-act" data-paction="share" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("sh") + '</span>Partager</button>' +
+      '<button type="button" class="fl-act" data-action="post-act" data-paction="share" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("sh", isShared(post)) + '</span>Partager</button>' +
       '<button type="button" class="fl-act" data-action="post-act" data-paction="save" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("sv", isSaved(post)) + "</span>" + (isSaved(post) ? "Enregistré" : "Enregistrer") + "</button>";
   }
   function flashItemHtml(post) {
@@ -7559,11 +7575,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         }
         return;
       }
-      if (act === "share-outside") { closeModal("modal-share-backdrop"); shareOutside(state.posts.filter(function (i) { return i.id === pendingSharePostId; })[0]); return; }
+      if (act === "share-outside") { closeModal("modal-share-backdrop"); var pso = state.posts.filter(function (i) { return i.id === pendingSharePostId; })[0]; shareOutside(pso); markShared(pso); rerender(); return; }
       if (act === "invite-friends") { inviteFriends(); return; }
       if (act === "share-eclair") {
         var p1 = state.posts.filter(function (i) { return i.id === pendingSharePostId; })[0];
-        if (p1) { closeModal("modal-share-backdrop"); shareToTimes(p1); }
+        if (p1) { closeModal("modal-share-backdrop"); markShared(p1); shareToTimes(p1); }
         return;
       }
       if (act === "story-ref") {
@@ -7595,7 +7611,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var thumb = r2.mediaType === "video" ? (okUrl(r2.thumb) ? r2.thumb : "") : (r2.media && /^https?:/.test(r2.media) ? r2.media : okUrl(r2.thumb) ? r2.thumb : "");
           state.dms[pr] = state.dms[pr] || [];
           state.dms[pr].push({ from: ME_ID, text: "", pid: r2.id, pcard: { n: au.name || "Membre", h: au.handle || "", t: String(r2.caption || "").slice(0, 300), m: thumb || "", v: vsrc || undefined, g: (r2.gallery || []).length ? (r2.gallery || []).length + 1 : undefined, c: cn[r2.cat] || "" }, time: Date.now() });
-          shareSent[pr] = 1; persistState(); renderSharePeers(($("share-search") || {}).value || "");
+          shareSent[pr] = 1; markShared(p2); persistState(); setTimeout(rerender, 0); renderSharePeers(($("share-search") || {}).value || "");
           rewardOnce("share:" + pendingSharePostId + ":" + pr, 8, "Partagé en message privé");
         }
         return;
@@ -7827,7 +7843,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
   var SB_PERSONAL = ["savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
-    "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "soundRights", "groups", "isPrivate"];
+    "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
   function sbRemote(id) { return id === ME_ID ? SBU : id; }
