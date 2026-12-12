@@ -90,6 +90,14 @@ body[data-theme="light"] #positrons-counter-btn{color:#a16207;background:rgba(25
 .post-action-btn.reposted{color:#16a34a;background:rgba(22,163,74,.15)}
 /* icônes d’action « pastilles de couleur » */
 .ik-like{--pc:#e11d48;--ps:rgba(225,29,72,.16);--pf:rgba(225,29,72,.42)}.ik-cm{--pc:#2563eb;--ps:rgba(37,99,235,.16);--pf:rgba(37,99,235,.42)}.ik-rp{--pc:#16a34a;--ps:rgba(22,163,74,.16);--pf:rgba(22,163,74,.42)}.ik-sh{--pc:#ca8a04;--ps:rgba(234,179,8,.18);--pf:rgba(234,179,8,.45)}.ik-sv{--pc:#9333ea;--ps:rgba(168,85,247,.16);--pf:rgba(168,85,247,.42)}
+.ik-re{--pc:#b8946a;--ps:rgba(214,186,140,.24);--pf:rgba(214,186,140,.5)}.ik-ed{--pc:#7c4a24;--ps:rgba(124,74,36,.24);--pf:rgba(124,74,36,.55)}.ik-del{--pc:#e11d48;--ps:rgba(225,29,72,.16);--pf:rgba(225,29,72,.42)}.ik-snd{--pc:#64748b;--ps:rgba(100,116,139,.22);--pf:rgba(100,116,139,.5)}
+body[data-theme="dark"] .pa-ic.ik-re{color:#ead7b8}body[data-theme="dark"] .pa-ic.ik-ed{color:#d6a57a}
+.pa-ic.snd,body[data-theme="dark"] .pa-ic.snd{color:#fff;background:rgba(0,0,0,.5)}.pa-ic.snd.on,body[data-theme="dark"] .pa-ic.snd.on{background:#64748b}
+.cm-btn.pa,.cm-btn.pa.liked{background:none!important}
+.av-snd.pw,#flash-sound-btn{background:none!important;width:auto;height:auto;padding:0}
+.av-snd.pw .pa-ic,#flash-sound-btn .pa-ic{width:36px;height:36px;border-radius:11px}.av-snd.pw .pa-ic svg,#flash-sound-btn .pa-ic svg{width:20px;height:20px}
+.cm-btn.pi{padding:2px;background:none!important}
+.cm-btn.pi.danger{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;background:#e11d48!important;color:#fff}
 .pa-ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:var(--ps);color:var(--pc);flex:none;pointer-events:none;transition:background .15s,transform .15s}
 .pa-ic svg{width:18px;height:18px;display:block}
 body[data-theme="dark"] .pa-ic{color:#fff}
@@ -993,7 +1001,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     </section>
 
     <section id="screen-flash" class="screen">
-      <div class="fl-top hd-flash"><div class="section-heading">🎬 <span class="gt gt-flash">Flash</span></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="fl-btn" data-action="flash-full" aria-label="Plein écran">⛶</button><button type="button" class="fl-btn" id="flash-sound-btn" data-action="flash-sound" aria-label="Son">🔊</button><button type="button" class="btn-dark" style="background:var(--flash);color:#fff" data-action="open-studio-locked" data-cat="flash">＋ Créer</button></div></div>
+      <div class="fl-top hd-flash"><div class="section-heading">🎬 <span class="gt gt-flash">Flash</span></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="fl-btn" data-action="flash-full" aria-label="Plein écran">⛶</button><button type="button" class="fl-btn" id="flash-sound-btn" data-action="flash-sound" aria-label="Son"><span class="pa-ic ik-snd snd on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></span></button><button type="button" class="btn-dark" style="background:var(--flash);color:#fff" data-action="open-studio-locked" data-cat="flash">＋ Créer</button></div></div>
       <div id="flash-feed"></div>
       <button type="button" class="fl-full-exit" data-action="flash-full-exit" aria-label="Quitter le plein écran">✕</button>
     </section>
@@ -1384,7 +1392,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "12/12 · 25";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "12/12 · 26";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2891,8 +2899,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }
     return '<div class="comment-bubble' + (isReply ? " reply" : "") + '"><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + "<b>" + esc(cu.name) + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
-      (mine ? "" : '<button type="button" class="cm-btn" data-action="report" data-type="comment" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" data-uid="' + esc(c.uid) + '" aria-label="Signaler">🚩</button>') + '<button type="button" class="cm-btn" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">↩️</button>' +
-      (mine ? '<button type="button" class="cm-btn"' + at + ' data-cact="edit" aria-label="Modifier">✏️</button><button type="button" class="cm-btn' + (delArm === key ? " danger" : "") + '"' + at + ' data-cact="del" aria-label="Supprimer">' + (delArm === key ? "Supprimer ?" : "🗑️") + "</button>" : "") +
+      (mine ? "" : '<button type="button" class="cm-btn" data-action="report" data-type="comment" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" data-uid="' + esc(c.uid) + '" aria-label="Signaler">🚩</button>') + '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re") + "</button>" +
+      (mine ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed") + '</button><button type="button" class="cm-btn pi' + (delArm === key ? " danger" : "") + '"' + at + ' data-cact="del" aria-label="Supprimer">' + paIcon("del", delArm === key) + (delArm === key ? "Supprimer ?" : "") + "</button>" : "") +
       "</div></div>";
   }
   // tri des commentaires : les plus aimés d’abord, les comptes boostés (O+ Plus) remontent, ton commentaire récent en haut
@@ -5077,8 +5085,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
 
   var PA_D, PA_K;
-  function paInit() { PA_D = { like: '<path d="M12 20.3c-.3 0-7.8-4.6-7.8-10.2A4.5 4.5 0 0 1 12 7.4a4.5 4.5 0 0 1 7.8 2.7c0 5.6-7.5 10.2-7.8 10.2z"/>', cm: '<path d="M20.5 11.6a8 8 0 0 1-11.9 7L4 20l1.4-4.3a8 8 0 1 1 15.1-4.1z"/>', rp: '<path d="M16.5 3.5l3 3-3 3"/><path d="M4.5 11.5v-1a4 4 0 0 1 4-4h11"/><path d="M7.5 20.5l-3-3 3-3"/><path d="M19.5 12.5v1a4 4 0 0 1-4 4h-11"/>', sh: '<path d="M21 3L10.2 13.8"/><path d="M21 3l-6.6 18-4.2-7.2L3 9.6z"/>', sv: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>' };
-  PA_K = { like: "ik-like", cm: "ik-cm", rp: "ik-rp", sh: "ik-sh", sv: "ik-sv" }; }
+  function paInit() { PA_D = { like: '<path d="M12 20.3c-.3 0-7.8-4.6-7.8-10.2A4.5 4.5 0 0 1 12 7.4a4.5 4.5 0 0 1 7.8 2.7c0 5.6-7.5 10.2-7.8 10.2z"/>', cm: '<path d="M20.5 11.6a8 8 0 0 1-11.9 7L4 20l1.4-4.3a8 8 0 1 1 15.1-4.1z"/>', rp: '<path d="M16.5 3.5l3 3-3 3"/><path d="M4.5 11.5v-1a4 4 0 0 1 4-4h11"/><path d="M7.5 20.5l-3-3 3-3"/><path d="M19.5 12.5v1a4 4 0 0 1-4 4h-11"/>', sh: '<path d="M21 3L10.2 13.8"/><path d="M21 3l-6.6 18-4.2-7.2L3 9.6z"/>', sv: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>', re: '<path d="M9.5 6.5L4.5 11.5l5 5"/><path d="M4.5 11.5h9a6 6 0 0 1 6 6v1"/>', ed: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', del: '<path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>', son: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>' };
+  PA_K = { like: "ik-like", cm: "ik-cm", rp: "ik-rp", sh: "ik-sh", sv: "ik-sv", re: "ik-re", ed: "ik-ed", del: "ik-del", son: "ik-snd snd", mute: "ik-snd snd" }; }
+  function sndIcon(on) { return paIcon(on ? "son" : "mute", on); }
   // icône d’action : pastille de couleur (j’aime rouge, commentaire bleu, republier vert, partager jaune, enregistrer violet)
   function paIcon(k, on) {
     if (!PA_D) paInit();
@@ -5145,7 +5154,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var overlay = post.overlayText
         ? '<div class="snap-overlay-text style-' + (post.textStyle || "classique") + '" style="left:' + (post.textX || 50) + "%;top:" + (post.textY || 50) + "%;font-size:" + (post.textSize || 24) + "px;color:" + esc(post.textColor || "#ffffff") + '">' + esc(post.overlayText) + "</div>" : "";
       var mediaEl = post.mediaType === "video"
-        ? '<video src="' + esc(post.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '"' + (post.thumb ? ' poster="' + esc(post.thumb) + '"' : "") + (post.frame ? ' style="transform:' + showFrameCss(post.frame) + '"' : "") + (!post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music] ? ' data-music="' + esc(post.music) + '" data-mvol="' + (post.musicVol == null ? 1 : post.musicVol) + '"' : "") + ' muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd" data-action="av-sound" aria-label="Activer le son">🔇</button>')
+        ? '<video src="' + esc(post.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '"' + (post.thumb ? ' poster="' + esc(post.thumb) + '"' : "") + (post.frame ? ' style="transform:' + showFrameCss(post.frame) + '"' : "") + (!post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music] ? ' data-music="' + esc(post.music) + '" data-mvol="' + (post.musicVol == null ? 1 : post.musicVol) + '"' : "") + ' muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd pw" data-action="av-sound" aria-label="Activer le son">' + sndIcon(false) + '</button>')
         : '<img src="' + esc(post.media) + '" class="' + (isBlurred ? "media-blurred" : "") + '" alt="">';
       var gate = post.sensitive
         ? (isBlurred
@@ -5158,7 +5167,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (gal) {
         var slides = ['<div class="car-slide">' + mediaEl + overlay + ovHtml(post.overlays) + drawHtml(post) + "</div>"].concat(gal.map(function (g) {
           return '<div class="car-slide">' + (g.mediaType === "video"
-            ? '<video src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '" muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd" data-action="av-sound" aria-label="Activer le son">🔇</button>')
+            ? '<video src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "av") + '" muted loop playsinline webkit-playsinline preload="metadata"></video>' + (isBlurred ? "" : '<button type="button" class="av-snd pw" data-action="av-sound" aria-label="Activer le son">' + sndIcon(false) + '</button>')
             : '<img src="' + esc(g.media) + '" class="' + (isBlurred ? "media-blurred" : "") + '" alt="" loading="lazy">') + "</div>";
         })), nS = slides.length;
         mediaBlock = '<div class="post-media-wrap car"' + amu + (post.aspect ? ' style="aspect-ratio:' + post.aspect + '"' : "") + '><div class="car-track" data-pid="' + esc(post.id) + '">' + slides.join("") + "</div>" + gate + aiChip(post) +
@@ -5271,7 +5280,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var items = state.posts.filter(function (p) { return p.cat === "flash" && !p.repostedBy && !isBlocked(p.uid); }).sort(feedCmp);
     feed.innerHTML = items.length ? withAdsFlash(items) : '<div class="fl-empty">Aucun Flash pour le moment.<br>Appuie sur ＋ Créer pour publier le premier.</div>';
     if (idx > 0 && feed.clientHeight) feed.scrollTop = idx * feed.clientHeight;
-    $("flash-sound-btn").textContent = flashSound ? "🔊" : "🔇";
+    $("flash-sound-btn").innerHTML = sndIcon(flashSound);
     if (flashObserver) { flashObserver.disconnect(); flashObserver = null; }
     if ("IntersectionObserver" in window) {
       flashObserver = new IntersectionObserver(function (entries) {
@@ -7478,8 +7487,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var avv = tr.parentNode.querySelector("video.av"); if (!avv) return;
         if (avv.dataset.music) {
           // vidéo avec un son ajouté (non fusionné) : on joue ce son, calé sur la vidéo, et pas le son d’origine
-          avv.muted = true; avv._musOn = !avv._musOn; tr.textContent = avv._musOn ? "🔊" : "🔇";
-          document.querySelectorAll("video.av").forEach(function (o) { if (o !== avv) { o.muted = true; o._musOn = false; var b = o.parentNode.querySelector(".av-snd"); if (b) b.textContent = "🔇"; } });
+          avv.muted = true; avv._musOn = !avv._musOn; tr.innerHTML = sndIcon(avv._musOn);
+          document.querySelectorAll("video.av").forEach(function (o) { if (o !== avv) { o.muted = true; o._musOn = false; var b = o.parentNode.querySelector(".av-snd"); if (b) b.innerHTML = sndIcon(false); } });
           if (!avv._musHook) {
             avv._musHook = true; var lastT = 0;
             avv.addEventListener("timeupdate", function () { if (avv._musOn && avv.currentTime + 0.3 < lastT) musicFromStart(avv.dataset.music, parseFloat(avv.dataset.mvol)); lastT = avv.currentTime; });
@@ -7490,13 +7499,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           else stopMusicPreview();
           return;
         }
-        avv.muted = !avv.muted; tr.textContent = avv.muted ? "🔇" : "🔊";
-        if (!avv.muted) document.querySelectorAll("video.av").forEach(function (o) { if (o !== avv) { o.muted = true; var b = o.parentNode.querySelector(".av-snd"); if (b) b.textContent = "🔇"; } });
+        avv.muted = !avv.muted; tr.innerHTML = sndIcon(!avv.muted);
+        if (!avv.muted) document.querySelectorAll("video.av").forEach(function (o) { if (o !== avv) { o.muted = true; var b = o.parentNode.querySelector(".av-snd"); if (b) b.innerHTML = sndIcon(false); } });
         if (avv.paused) avv.play().catch(function () {});
         return;
       }
       if (act === "flash-sound") {
-        flashSound = !flashSound; tr.textContent = flashSound ? "🔊" : "🔇";
+        flashSound = !flashSound; tr.innerHTML = sndIcon(flashSound);
         var cur = flashCurrentEl();
         if (!flashSound) { stopMusicPreview(); if (cur) { var cv = cur.querySelector("video"); if (cv) cv.muted = true; } }
         else if (cur) flashPlay(cur);
