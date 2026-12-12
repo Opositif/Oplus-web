@@ -228,6 +228,14 @@ body[data-theme="dark"] .pa-ic{color:#fff}
 #auth-screen{position:fixed;inset:0;z-index:200;background:#000;color:#fff;display:none;overflow-y:auto;padding:28px 22px}
 #auth-screen.open{display:block}
 /* barre d’état iPhone : bande unie (évite le flou de Safari en haut) */
+.comment-bubble[data-lp-cid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+.comment-bubble.lp-on{transform:scale(.97)}
+.post-menu .rp-ic,.cms-rep .rp-ic{vertical-align:-4px;color:#ea580c;margin-right:4px}
+#cm-sheet{position:fixed;inset:0;z-index:450;display:none;align-items:flex-end;background:rgba(0,0,0,.45)}
+#cm-sheet.open{display:flex}
+.cms-card{width:100%;box-sizing:border-box;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:8px}
+.cms-card button{height:52px;border-radius:14px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.cms-card .cms-rep{color:#ea580c}
 #sb-cover{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),2px);background:var(--bg);z-index:9000;pointer-events:none}
 /* écrans de présentation (première ouverture) */
 #intro-screen{position:fixed;inset:0;z-index:210;background:#000;color:#f8fafc;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 18px)}
@@ -1300,7 +1308,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <input type="file" id="ed-file-cam" accept="video/*" capture="environment" class="vh" />
 </div>
 
-<div id="sb-cover"></div>
+<div id="sb-cover"></div><div id="cm-sheet" data-action="cm-sheet-close"></div>
 <div id="intro-screen" role="dialog" aria-label="Présentation d’O+"><div class="in-top"><div class="in-dots"><i class="on"></i><i></i><i></i></div><button type="button" class="in-skip" data-action="intro-skip">Passer</button></div>
 <div class="in-track" id="in-track">
 <section class="in-slide"><div class="in-hero"><span class="oplus-mark" style="width:180px;height:180px;display:block;transform:translateX(10.2%)" role="img" aria-label="O+"></span><div style="display:flex;flex-direction:column;gap:12px"><h1>Le réseau social<br>positif</h1><p>Ici, chaque publication fait du bien. Pas de haine, pas de moqueries : que du positif ou du neutre.</p></div><div class="in-bars"><i style="background:linear-gradient(90deg,#15803d,#22c55e)"></i><i style="background:linear-gradient(90deg,#be123c,#f43f5e)"></i><i style="background:linear-gradient(90deg,#ef9f00,#ffd625)"></i><i style="background:linear-gradient(90deg,#0a4adf,#20a2fb)"></i></div></div></section>
@@ -1393,7 +1401,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "12/12 · 27";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "12/12 · 28";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2017,6 +2025,27 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function closeViewer() { viewerPid = null; var v = $("post-viewer"); if (v) { v.classList.remove("open"); v.style.transform = ""; v.style.transition = ""; } }
   /* balayer vers la droite sur une publication ouverte : on revient en arrière (au profil, au fil…) */
+  var SHIELD_SVG = '<svg class="rp-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M12 8v4.5M12 16h.01"/></svg>';
+  // appui long sur le commentaire de quelqu’un d’autre : petit menu « Signaler »
+  function openCmSheet(d) {
+    var sh = $("cm-sheet"); if (!sh) return;
+    sh.innerHTML = '<div class="cms-card"><button type="button" class="cms-rep" data-action="report" data-type="comment" data-pid="' + esc(d.pid) + '" data-cid="' + esc(d.cid) + '" data-uid="' + esc(d.uid) + '">' + SHIELD_SVG + ' Signaler ce commentaire</button><button type="button" class="cms-cancel" data-action="cm-sheet-close">Annuler</button></div>';
+    sh.classList.add("open");
+  }
+  function closeCmSheet() { var sh = $("cm-sheet"); if (sh) sh.classList.remove("open"); }
+  function setupCommentLongPress() {
+    var timer = null, sx = 0, sy = 0, fired = false;
+    document.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]"); if (!b || e.target.closest("button,a,input,form")) return;
+      fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
+      timer = setTimeout(function () { fired = true; b.classList.add("lp-on"); setTimeout(function () { b.classList.remove("lp-on"); }, 250); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} openCmSheet({ pid: b.dataset.lpPid, cid: b.dataset.lpCid, uid: b.dataset.lpUid }); }, 480);
+    }, true);
+    var cancel = function () { clearTimeout(timer); };
+    document.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel(); }, true);
+    document.addEventListener("pointerup", cancel, true); document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]")) e.preventDefault(); });
+  }
   function setupViewerSwipe() {
     var v = $("post-viewer"), x0 = 0, y0 = 0, on = false, drag = false;
     v.addEventListener("touchstart", function (e) {
@@ -2089,7 +2118,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (post.repostedBy) return "";
     var pid = esc(post.id);
     if (post.uid !== ME_ID) {
-      return '<button type="button" class="post-menu-btn" data-action="post-menu" data-pid="' + pid + '" aria-label="Options">⋯</button>' + (openMenuPid === post.id ? '<div class="post-menu"><button type="button" data-action="report" data-type="post" data-pid="' + pid + '" data-uid="' + esc(post.uid) + '">🚩 Signaler cette publication</button><button type="button" class="danger" data-action="block-user" data-uid="' + esc(post.uid) + '">🚫 Bloquer cet utilisateur</button></div>' : "");
+      return '<button type="button" class="post-menu-btn" data-action="post-menu" data-pid="' + pid + '" aria-label="Options">⋯</button>' + (openMenuPid === post.id ? '<div class="post-menu"><button type="button" data-action="report" data-type="post" data-pid="' + pid + '" data-uid="' + esc(post.uid) + '">' + SHIELD_SVG + ' Signaler cette publication</button><button type="button" class="danger" data-action="block-user" data-uid="' + esc(post.uid) + '">🚫 Bloquer cet utilisateur</button></div>' : "");
     }
     return '<button type="button" class="post-menu-btn" data-action="post-menu" data-pid="' + pid + '" aria-label="Options">⋯</button>' +
       (openMenuPid === post.id ? '<div class="post-menu"><button type="button" data-action="post-edit" data-pid="' + pid + '">✏️ Modifier</button><button type="button" data-action="post-pin" data-pid="' + pid + '">📌 ' + (post.pinned ? "Désépingler" : "Épingler") + '</button><button type="button" class="danger" data-action="post-del" data-pid="' + pid + '">🗑️ ' + (delPostArm === post.id ? "Confirmer la suppression ?" : "Supprimer") + "</button></div>" : "");
@@ -2900,9 +2929,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '"><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + "<b>" + esc(cu.name) + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '"' + (mine ? "" : ' data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"') + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + "<b>" + esc(cu.name) + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
-      (mine ? "" : '<button type="button" class="cm-btn" data-action="report" data-type="comment" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" data-uid="' + esc(c.uid) + '" aria-label="Signaler">🚩</button>') + '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
+      '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
       (mine ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + '</button><button type="button" class="cm-btn pi' + (delArm === key ? " danger" : "") + '"' + at + ' data-cact="del" aria-label="Supprimer">' + paIcon("del", delArm === key) + (delArm === key ? "Supprimer ?" : "") + "</button>" : "") +
       "</div></div>";
   }
@@ -6348,7 +6377,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     sh.addEventListener("dblclick", function (e) { e.preventDefault(); });
   }
   function setupStudio() {
-    setupFrame(); setupDraw(); setupDoubleTapFlip(); try { setupViewerSwipe(); } catch (e) {}
+    setupFrame(); setupDraw(); setupDoubleTapFlip(); try { setupViewerSwipe(); } catch (e) {} try { setupCommentLongPress(); } catch (e) {}
     (function () {
       var v = $("studio-preview-video"), vp = $("studio-vposter");
       v.addEventListener("timeupdate", function () { if (v.currentTime > 0.05 && !v.paused) { v._live = true; vp.classList.remove("on"); } });
@@ -7383,8 +7412,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "legal-open") { legalDoc = ""; goToScreen("legal"); return; }
       if (act === "legal-doc") { legalDoc = tr.dataset.d; renderLegalScreen(); $("screen-legal").scrollTop = 0; return; }
       if (act === "legal-list") { legalDoc = ""; renderLegalScreen(); return; }
+      if (act === "cm-sheet-close") { closeCmSheet(); return; }
       if (act === "report") {
-        openReport({ type: tr.dataset.type, pid: tr.dataset.pid, cid: tr.dataset.cid, uid: tr.dataset.uid, sid: tr.dataset.sid }); return;
+        closeCmSheet(); openReport({ type: tr.dataset.type, pid: tr.dataset.pid, cid: tr.dataset.cid, uid: tr.dataset.uid, sid: tr.dataset.sid }); return;
       }
       if (act === "report-reason") {
         reportDraft.reason = REASONS[parseInt(tr.dataset.i, 10)];
