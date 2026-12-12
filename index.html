@@ -1402,7 +1402,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "12/12 · 29";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "12/12 · 30";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -3720,19 +3720,25 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       next();
     });
   }
+  var mediaPending = {};
   function storeMedia_N(blob, kind) {
     if (blob.size > 250 * 1048576) return Promise.reject(new Error("big"));
     mlog((kind === "video" ? "Vidéo" : kind === "audio" ? "Audio" : "Photo") + " reçue : " + Math.round(blob.size / 1024) + " Ko, " + (blob.type || "type inconnu"));
     // vidéo iPhone (.mov) : même contenu, annoncée en MP4 pour que tous les téléphones la lisent
     if (kind === "video" && /quicktime|x-m4v/i.test(blob.type || "")) blob = new Blob([blob], { type: "video/mp4" });
     if (kind === "video" && needsTranscode(blob)) {
+      // publication immédiate avec l’original du téléphone ; la version allégée se prépare en arrière-plan et c’est elle qui part au serveur
       var orig = blob;
-      return compressVideo(blob).then(function (small) { return checkedOr(orig, small); }).then(function (small) {
-        mlog("Vidéo prête : " + Math.round(small.size / 1024) + " Ko (" + small.type + ")");
-        return storeMediaCore(small, kind);
-      }, function (e) {
-        mlog("Compression impossible : " + e.message + " → envoi de l’original");
-        return storeMediaCore(blob, kind);
+      return storeMediaCore(orig, kind).then(function (src) {
+        mediaPending[src] = compressVideo(orig).then(function (small) { return checkedOr(orig, small); }).then(function (small) {
+          if (small === orig) return src;
+          mlog("Vidéo prête : " + Math.round(small.size / 1024) + " Ko (" + small.type + ")");
+          return storeMediaCore(small, kind);
+        }, function (e) {
+          mlog("Compression impossible : " + (e && e.message) + " → envoi de l’original");
+          return src;
+        }).then(function (s2) { delete mediaPending[src]; return s2; });
+        return src;
       });
     }
     return storeMediaCore(blob, kind);
@@ -3795,16 +3801,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var srcP = kind === "video" ? videoSrc(blob) : blobToDataUrl(blob);
     return srcP.then(function (src) {
       var id = "m_" + newCid();
-      return saveMediaLocal(id, blob, kind).then(function (ok) {
-        registerMedia(id, src);
+      registerMedia(id, src);
+      // copie dans le téléphone en arrière-plan : la publication n’attend pas
+      saveMediaLocal(id, blob, kind).then(function (ok) {
         var cloudOk = false;
         if (cloud.assets && blob.size <= 20 * 1048576) {
           uploadBlob(blob).then(function (url) { state.mediaCloud = state.mediaCloud || {}; state.mediaCloud[id] = url; persistState(); mlog("Sauvegardé en ligne ✓"); }).catch(function (e) { mlog("Envoi en ligne refusé : " + (e && e.message || e)); });
           cloudOk = true;
         }
         if (!ok && !cloudOk) showBanner("Stockage indisponible : ce média disparaîtra à la fermeture.");
-        return src;
       });
+      return src;
     });
   }
   function resolveMedia(id) {
@@ -6175,10 +6182,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var srcP = kind === "video" ? videoSrc(blob) : blobToDataUrl(blob);
     return srcP.then(function (src) {
       var id = "m_" + newCid();
-      return saveMediaLocal(id, blob, kind).then(function (ok) {
-        if (!ok) showBanner("Stockage de l’appareil indisponible : ce média disparaîtra à la fermeture.");
-        registerMedia(id, src); return src;
-      });
+      registerMedia(id, src);
+      saveMediaLocal(id, blob, kind).then(function (ok) { if (!ok) showBanner("Stockage de l’appareil indisponible : ce média disparaîtra à la fermeture."); });
+      return src;
     });
   }
   function captureFrame(src, kind, t, size) {
@@ -6227,7 +6233,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     clearInterval(pubP.timer);
     if (!ok) { $("pub-ov").classList.remove("on"); return; }
     $("pub-fill").style.width = "100%"; $("pub-pct").textContent = "100 %"; $("pub-lbl").textContent = "Publié ✓";
-    setTimeout(function () { $("pub-ov").classList.remove("on"); }, 650);
+    setTimeout(function () { $("pub-ov").classList.remove("on"); }, 250);
   }
   /* contenu retiré après coup : on l'efface aussi du serveur (même s'il était en cours d'envoi) */
   function sbKill(o) {
@@ -6319,8 +6325,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ["violent", "hateful", "explicit", "shocking", "unknown"].forEach(function (k) { if (x[k] || y[k]) o[k] = true; });
       o.ai = aiLevel(x.ai, y.ai);
       return o;
-    }), modFast = Promise.race([modP, new Promise(function (ok) { setTimeout(function () { ok({ pending: true }); }, 2500); })]);
-    Promise.all([prepareMedia(), modFast, soundUploadFor(mus), prepareExtras(extras), metaP]).then(function (r) {
+    }), modFast = Promise.race([modP, new Promise(function (ok) { setTimeout(function () { ok({ pending: true }); }, 700); })]);
+    var quick = function (p, ms, dflt) { return Promise.race([p, new Promise(function (ok) { setTimeout(function () { ok(dflt); }, ms); })]); };
+    Promise.all([prepareMedia(), modFast, quick(soundUploadFor(mus), 800, null), prepareExtras(extras), quick(metaP, 600, "")]).then(function (r) {
       var res = r[0], mm = r[1] || {}, musSrc = r[2] || "", gal = r[3] || [], meta = r[4] || "";
       var aiV = aiDecl ? "yes" : meta === "yes" ? "yes" : aiLevel(meta, mm.ai), aiSrc = aiDecl ? "declared" : meta === "yes" ? "meta" : aiV ? "auto" : "";
       if (!musSrc && mus && /^(lib|orig):/.test(mus)) { var ms0 = (MUSIC_CATALOG[mus] || {}).src || ""; if (/^(https?:|music\/)/.test(ms0)) musSrc = ms0; }
@@ -6330,7 +6337,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var thumb = "", c0 = kind === "video" && ed.clips && ed.clips[0];
       // miniature tirée de la vidéo encore dans le téléphone (rapide, sans réseau) : elle part au serveur avec la publication
       var thumbP = c0 && c0.blob ? (function () { var lu = URL.createObjectURL(c0.blob); return captureFrame(lu, "video", (c0.start || 0) + 0.1, 480).then(function (t) { try { URL.revokeObjectURL(lu); } catch (e) {} return t; }); })() : Promise.resolve("");
-      return thumbP.then(function (t) { thumb = t || ""; }).then(function () {
+      return quick(thumbP, 600, "").then(function (t) { thumb = t || ""; }).then(function () {
         if (dest === "eclair") {
           state.stories.unshift({ id: "st_" + Date.now(), uid: ME_ID, createdAt: Date.now(), media: res.media, mediaType: kind, music: mus, musicTitle: musTitle, musicSrc: musSrc, muteOrig: mus && mus !== "none" ? true : (mute || undefined), musicVol: mv, draw: drw, baked: baked || undefined, caption: cap, sensitive: auto, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null, ai: aiV || undefined, aiSrc: aiSrc || undefined,
             ref: studio.ref || undefined, refUid: studio.ref && studio.refInfo ? studio.refInfo.uid : undefined, refName: studio.ref && studio.refInfo ? studio.refInfo.name : undefined, refHandle: studio.ref && studio.refInfo ? studio.refInfo.handle : undefined, refCat: studio.ref && studio.refInfo ? studio.refInfo.cat : undefined, overlayText: studio.overlayText || undefined, textStyle: studio.overlayText ? studio.textStyle : undefined, textColor: studio.overlayText ? studio.textColor : undefined, textSize: studio.overlayText ? studio.textSize : undefined, textX: studio.overlayText ? studio.textX : undefined, textY: studio.overlayText ? studio.textY : undefined });
@@ -7913,6 +7920,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function sbExt(type) { return /png/.test(type) ? "png" : /webp/.test(type) ? "webp" : /gif/.test(type) ? "gif" : /quicktime/.test(type) ? "mov" : /webm/.test(type) ? (/audio/.test(type) ? "weba" : "webm") : /mp4/.test(type) ? (/audio/.test(type) ? "m4a" : "mp4") : /mpeg/.test(type) ? "mp3" : /wav/.test(type) ? "wav" : /ogg/.test(type) ? "ogg" : /aac/.test(type) ? "aac" : "jpg"; }
   function sbUpload(src, kind) {
     if (!src || sbIsHosted(src) || /^https?:/.test(src)) return Promise.resolve(src);
+    if (mediaPending[src]) return mediaPending[src].then(function (s2) { return sbUpload(s2, kind); });
     return srcToBlob(aiDeref(src)).then(function (blob) {
       var type = (blob.type || "").split(";")[0] || (kind === "video" ? "video/mp4" : kind === "audio" ? "audio/mp4" : "image/jpeg");
       if (kind === "audio" && type.indexOf("video/") === 0) type = type.replace("video/", "audio/");
