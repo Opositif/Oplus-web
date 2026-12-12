@@ -861,7 +861,13 @@ html.native #studio-sheet.has-media .st-pre,html.native #studio-sheet.textonly .
 .st-extras{display:none;align-items:center;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 #studio-sheet.has-media.is-prisme .st-extras{display:flex}
 .st-extras .stx{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:12px;overflow:hidden;background:#111;border:2px solid rgba(255,255,255,.7)}
-.st-extras .stx.main{border-color:var(--prisme)}
+.st-extras .stx{cursor:pointer}
+.st-extras .stx.sel{border-color:var(--prisme);box-shadow:0 0 0 2px var(--prisme)}
+.st-extras .stx.main:not(.sel){border-color:rgba(255,255,255,.7)}
+#stx-view{position:absolute;inset:0;z-index:3;background:#000;display:none;align-items:center;justify-content:center}
+#stx-view.on{display:flex}
+#stx-view img,#stx-view video{max-width:100%;max-height:100%;object-fit:contain}
+#studio-sheet:not(.is-prisme) #stx-view,#studio-sheet:not(.has-media) #stx-view{display:none}
 .st-extras .stx img,.st-extras .stx video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .st-extras .stx b{position:absolute;left:3px;bottom:2px;color:#fff;font-size:10px;text-shadow:0 1px 2px #000}
 .st-extras .stx button{position:absolute;top:1px;right:1px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:10px;line-height:18px;text-align:center}
@@ -991,6 +997,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <video id="studio-live" autoplay muted playsinline></video>
   <div id="studio-frame"><img id="studio-frame-bg" alt="" /><img id="studio-preview-img" alt="" /><video id="studio-preview-video" playsinline loop muted></video><img id="studio-vposter" alt="" /><div id="studio-drag-text" class="style-classique" style="display:none;font-size:24px;color:#fff"></div><div id="studio-ovlayer" class="st-ovl"></div><svg id="st-draw" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1778"></svg></div>
   <div id="cam-add"><button type="button" class="ca-x" data-action="cam-add-close" aria-label="Fermer">✕</button><div class="ca-title">Ajouter au post</div><div class="ca-bot"><label class="ca-side" for="file-extra" aria-label="Galerie">🖼️</label><button type="button" id="ca-shutter" class="st-shutter" aria-label="Photo ou vidéo"></button><button type="button" class="ca-side" data-action="studio-flip" aria-label="Changer de caméra">🔄</button></div><div class="ca-tip" id="ca-tip">Touche : photo · Maintiens : vidéo</div></div>
+  <div id="stx-view"></div>
   <div class="cam-zoom" id="cam-zoom"></div><div id="cam-zlabel"></div>
   <button type="button" class="st-round st-torch" id="st-torch" data-action="cam-flash" aria-label="Flash">⚡</button>
   <div id="st-txt-edit"><input type="text" id="st-txt-input" maxlength="120" placeholder="Écris ici…" autocomplete="off" enterkeyhint="done" /><button type="button" data-action="st-txt-done">OK</button></div><div id="st-repost" class="sp-repost"></div><div id="st-tap-hint">Touche l’image pour écrire dessus ✍️</div>
@@ -1311,7 +1318,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "10/12 · 22";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "12/12 · 23";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -5525,7 +5532,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var CAR_MAX = 10;
   function clearExtras() {
     (studio.extra || []).forEach(function (x) { try { URL.revokeObjectURL(x.url); } catch (e) {} });
-    studio.extra = []; renderExtras();
+    studio.extra = []; stxSel = -1; var sv1 = $("stx-view"); if (sv1) { sv1.classList.remove("on"); sv1.innerHTML = ""; } renderExtras();
   }
   function addExtras(files) {
     studio.extra = studio.extra || [];
@@ -5544,13 +5551,31 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     };
     next(0);
   }
+  /* carrousel : toucher une miniature montre cette photo / vidéo en grand dans l’aperçu */
+  var stxSel = -1;
+  function showExtra(i) {
+    var ex = studio.extra || [], x = ex[i], box = $("stx-view"), pv = $("studio-preview-video");
+    if (!x) i = -1;
+    stxSel = i;
+    if (i < 0) {
+      box.classList.remove("on"); box.innerHTML = "";
+      if (studio.mediaType === "video" && pv && pv.paused && studio.url) { var pp = pv.play(); if (pp && pp.catch) pp.catch(function () {}); }
+    } else {
+      if (pv && !pv.paused) pv.pause();
+      box.innerHTML = x.kind === "video" ? '<video src="' + esc(x.url) + '" autoplay loop playsinline></video>' : '<img src="' + esc(x.url) + '" alt="">';
+      box.classList.add("on");
+      var v = box.querySelector("video"); if (v) { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { v.muted = true; v.play().catch(function () {}); }); }
+    }
+    renderExtras();
+  }
   function renderExtras() {
+    if (stxSel >= (studio.extra || []).length) { stxSel = -1; var sv0 = $("stx-view"); if (sv0) { sv0.classList.remove("on"); sv0.innerHTML = ""; } }
     var box = $("st-extras"); if (!box) return;
     var ex = studio.extra || [], tot = ex.length + 1, mainSrc = studio.url || "";
     var th = function (src, kind) { return kind === "video" ? '<video src="' + esc(src) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(src) + '" alt="">'; };
     box.innerHTML = '<span class="stx-lbl">🖼️ ' + tot + "/" + CAR_MAX + "</span>" +
-      '<div class="stx main">' + (mainSrc ? th(mainSrc, studio.mediaType) : "") + "<b>1</b></div>" +
-      ex.map(function (x, i) { return '<div class="stx">' + th(x.url, x.kind) + "<b>" + (i + 2) + '</b><button type="button" data-action="stx-del" data-i="' + i + '" aria-label="Retirer">✕</button></div>'; }).join("") +
+      '<div class="stx main' + (stxSel < 0 ? " sel" : "") + '" data-action="stx-show" data-i="-1">' + (mainSrc ? th(mainSrc, studio.mediaType) : "") + "<b>1</b></div>" +
+      ex.map(function (x, i) { return '<div class="stx' + (stxSel === i ? " sel" : "") + '" data-action="stx-show" data-i="' + i + '">' + th(x.url, x.kind) + "<b>" + (i + 2) + '</b><button type="button" data-action="stx-del" data-i="' + i + '" aria-label="Retirer">✕</button></div>'; }).join("") +
       (tot < CAR_MAX ? '<button type="button" class="stx-add" data-action="cam-add-open" aria-label="Ajouter une photo ou une vidéo">＋</button>' : "");
   }
   function moderateExtras(ex) {
@@ -6883,7 +6908,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "ai-info") { openAiInfo(tr.dataset.pid); return; }
       if (act === "ai-notai") { var pz = state.posts.filter(function (x) { return x.id === tr.dataset.pid; })[0]; if (pz && pz.uid === ME_ID && pz.ai === "maybe") { pz.ai = ""; pz.aiNo = Date.now(); persistState(); closeModal("modal-account-backdrop"); rerender(); showBanner("Étiquette retirée : tu confirmes que ce n’est pas de l’IA."); } return; }
       if (act === "mod-reset") { if (!canVerify()) return; modReset(); renderSettingsScreen(); showBanner("Compteur remis à zéro 🟢"); return; }
-      if (act === "stx-del") { var xi = +tr.dataset.i, xx = (studio.extra || [])[xi]; if (xx) { try { URL.revokeObjectURL(xx.url); } catch (e) {} studio.extra.splice(xi, 1); renderExtras(); } return; }
+      if (act === "stx-show") { showExtra(+tr.dataset.i); return; }
+      if (act === "stx-del") { var xi = +tr.dataset.i, xx = (studio.extra || [])[xi]; if (xx && xi === stxSel) showExtra(-1); else if (xx && xi < stxSel) stxSel--; if (xx) { try { URL.revokeObjectURL(xx.url); } catch (e) {} studio.extra.splice(xi, 1); renderExtras(); } return; }
       if (act === "car-nav") { var ctk = tr.parentNode.querySelector(".car-track"); if (ctk) ctk.scrollBy({ left: (+tr.dataset.d || 1) * ctk.clientWidth, behavior: "smooth" }); return; }
       if (act === "studio-ai") {
         var sc = Object.keys(AI_SCENES).map(function (k) { return AI_SCENES[k]; });
