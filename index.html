@@ -236,6 +236,7 @@ body[data-theme="dark"] .pa-ic{color:#fff}
 .cms-card{width:100%;box-sizing:border-box;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:8px}
 .cms-card button{height:52px;border-radius:14px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text);border:1px solid var(--border)}
 .cms-card .cms-rep{color:#ea580c}
+.cms-card .cms-del{color:#e11d48;display:flex;align-items:center;justify-content:center;gap:8px}
 #sb-cover{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),2px);background:var(--bg);z-index:9000;pointer-events:none}
 /* écrans de présentation (première ouverture) */
 #intro-screen{position:fixed;inset:0;z-index:210;background:#000;color:#f8fafc;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 18px)}
@@ -1234,6 +1235,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     <div>🚀 <b>Boost de visibilité</b> : ton profil et tes posts passent en premier</div>
         <div>✨ <b>×5 Positrons</b> sur chaque action positive</div>
         <div>👑 <b>Anneau doré</b> autour de ta photo de profil</div>
+        <div>✍️ <b>Verbe jusqu’à 1000 lettres</b> au lieu de 500</div>
         <div>🎛️ <b>Déplace et colore</b> tes 4 sections d’accueil (appui long)</div>
         <div>🎁 <b>Récompense quotidienne ×5</b> pendant 21 jours</div>
         <div>👻 <b>Lecture discrète</b> : lis tes messages sans afficher « Vu » à l’autre personne</div>
@@ -1402,7 +1404,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "12/12 · 30";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "13/12 · 31";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2030,6 +2032,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   // appui long sur le commentaire de quelqu’un d’autre : petit menu « Signaler »
   function openCmSheet(d) {
     var sh = $("cm-sheet"); if (!sh) return;
+    if (d.mine) { sh.innerHTML = '<div class="cms-card"><button type="button" class="cms-del" data-action="comment-act" data-cact="del" data-now="1" data-pid="' + esc(d.pid) + '" data-cid="' + esc(d.cid) + '">' + paIcon("del", false) + ' Supprimer le commentaire</button><button type="button" class="cms-cancel" data-action="cm-sheet-close">Annuler</button></div>'; sh.classList.add("open"); return; }
     sh.innerHTML = '<div class="cms-card"><button type="button" class="cms-rep" data-action="report" data-type="comment" data-pid="' + esc(d.pid) + '" data-cid="' + esc(d.cid) + '" data-uid="' + esc(d.uid) + '">' + SHIELD_SVG + ' Signaler ce commentaire</button><button type="button" class="cms-cancel" data-action="cm-sheet-close">Annuler</button></div>';
     sh.classList.add("open");
   }
@@ -2039,7 +2042,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     document.addEventListener("pointerdown", function (e) {
       var b = e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]"); if (!b || e.target.closest("button,a,input,form")) return;
       fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
-      timer = setTimeout(function () { fired = true; b.classList.add("lp-on"); setTimeout(function () { b.classList.remove("lp-on"); }, 250); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} openCmSheet({ pid: b.dataset.lpPid, cid: b.dataset.lpCid, uid: b.dataset.lpUid }); }, 480);
+      timer = setTimeout(function () { fired = true; b.classList.add("lp-on"); setTimeout(function () { b.classList.remove("lp-on"); }, 250); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} openCmSheet({ pid: b.dataset.lpPid, cid: b.dataset.lpCid, uid: b.dataset.lpUid, mine: b.dataset.lpMine === "1" }); }, 480);
     }, true);
     var cancel = function () { clearTimeout(timer); };
     document.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel(); }, true);
@@ -2125,7 +2128,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       (openMenuPid === post.id ? '<div class="post-menu"><button type="button" data-action="post-edit" data-pid="' + pid + '">✏️ Modifier</button><button type="button" data-action="post-pin" data-pid="' + pid + '">📌 ' + (post.pinned ? "Désépingler" : "Épingler") + '</button><button type="button" class="danger" data-action="post-del" data-pid="' + pid + '">🗑️ ' + (delPostArm === post.id ? "Confirmer la suppression ?" : "Supprimer") + "</button></div>" : "");
   }
   function postEditHtml(post) {
-    return '<form class="post-edit-form" data-edit-post="' + esc(post.id) + '"><textarea rows="7" maxlength="500">' + esc(post.caption || "") + '</textarea><div class="pe-row"><button type="button" class="btn-soft" data-action="post-edit-cancel" data-pid="' + esc(post.id) + '">Annuler</button><button type="submit" class="btn-dark">Enregistrer</button></div></form>';
+    return '<form class="post-edit-form" data-edit-post="' + esc(post.id) + '"><textarea rows="7" maxlength="' + (post.cat === "verbe" ? verbeMax() : 500) + '">' + esc(post.caption || "") + '</textarea><div class="pe-row"><button type="button" class="btn-soft" data-action="post-edit-cancel" data-pid="' + esc(post.id) + '">Annuler</button><button type="submit" class="btn-dark">Enregistrer</button></div></form>';
   }
   function flashClips(post) { return post.clips && post.clips.length ? post.clips : [{ url: post.media, start: 0, end: 0, speed: 1, filter: "none" }]; }
 
@@ -2930,10 +2933,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '"' + (mine ? "" : ' data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"') + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + "<b>" + esc(cu.name) + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + "<b>" + esc(cu.name) + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
       '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
-      (mine ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + '</button><button type="button" class="cm-btn pi' + (delArm === key ? " danger" : "") + '"' + at + ' data-cact="del" aria-label="Supprimer">' + paIcon("del", delArm === key) + (delArm === key ? "Supprimer ?" : "") + "</button>" : "") +
+      (mine ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
       "</div></div>";
   }
   // tri des commentaires : les plus aimés d’abord, les comptes boostés (O+ Plus) remontent, ton commentaire récent en haut
@@ -3198,6 +3201,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return ((state.dms || {})[id] || []).filter(function (m) { return m.time > cl && !hid[dmKey(m)]; });
   }
   /* O+ Plus : lecture discrète (on lit sans envoyer le « Vu ») */
+  /* O+ Plus : textes Verbe jusqu’à 1000 caractères (500 sinon) */
+  function verbeMax() { return PAID_ON && state.isPlus ? 1000 : 500; }
   function ghostRead() { return !!(PAID_ON && state.isPlus && state.ghostRead); }
   var dmHooks = { markRead: function () {}, remove: function () { return Promise.resolve(); }, clear: function () { return Promise.resolve(); } };
   function lastTime(id) { var t = dmVisible(id); return t.length ? t[t.length - 1].time : ((state.groups || {})[id] ? (state.groups[id].at || 0) : 0); }
@@ -3945,7 +3950,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par O+</h4><p>O+ ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans O+ ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
     { id: "rules", t: "Règles de la communauté et modération", h: "<p>O+ est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
     { id: "report", t: "Signalement, blocage et recours", h: "<h4>Signaler</h4><p>Utilisez 🚩 sur une publication, un commentaire, un Times, un message ou un profil. Choisissez un motif (dont « Droits d’auteur / musique ») et ajoutez des précisions. Chaque signalement est examiné ; les contenus manifestement illicites sont retirés rapidement et vous êtes informé de la décision.</p><h4>Contenus gravement illicites</h4><p>Pédocriminalité, terrorisme, haine : signalez aussi sur <b>PHAROS</b> (internet-signalement.gouv.fr). Cyberharcèlement : <b>3018</b> (gratuit, anonyme). Danger immédiat : <b>17</b> ou <b>112</b>.</p><h4>Bloquer</h4><p>Un utilisateur bloqué ne voit plus vos contenus et vous ne voyez plus les siens. Vous retrouvez et débloquez les personnes dans Réglages → Utilisateurs bloqués.</p><h4>Décisions de modération</h4><p>Quand un de vos contenus est retiré ou votre compte restreint, vous recevez une explication : ce qui est reproché, la règle concernée, si la décision a été prise automatiquement, et comment la contester.</p><h4>Recours</h4><p>Réglages → Faire un recours, gratuitement, dans les 6 mois. Votre demande est réexaminée par un humain et vous recevez une réponse motivée.</p><h4>Médiation</h4><p>En cas de désaccord persistant, vous pouvez saisir un organe de règlement extrajudiciaire des litiges certifié : <b>[ORGANE]</b>, ou le juge.</p>" },
-    { id: "plus", t: "O+ Plus, positrons et badges", h: "<h4>O+ Plus</h4><p>Abonnement de <b>1,00 € TTC par mois</b> : boost de visibilité, positrons ×5, anneau doré, lecture discrète des messages (sans afficher « Vu »). Sans engagement, résiliable à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
+    { id: "plus", t: "O+ Plus, positrons et badges", h: "<h4>O+ Plus</h4><p>Abonnement de <b>1,00 € TTC par mois</b> : boost de visibilité, positrons ×5, anneau doré, lecture discrète des messages (sans afficher « Vu »), textes Verbe jusqu’à 1000 caractères (au lieu de 500). Sans engagement, résiliable à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
     { id: "donations", t: "Dons aux associations", h: "<p>O+ n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
     { id: "ads", t: "Publicité et personnalisation", h: "<p>Les publicités sont clairement marquées <b>« Sponsorisé »</b>. Leur choix repose sur vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez, regardez et choisissez.</p><p>Vous pouvez à tout moment modifier vos centres d’intérêt, effacer le profil ou <b>désactiver la personnalisation</b> dans Réglages. Aucune donnée n’est vendue à des annonceurs. Dans cette version, les publicités sont des démonstrations sans annonceur réel.</p>" },
     { id: "minors", t: "Protection des mineurs", h: "<p>O+ est ouvert à partir de <b>13 ans</b>. La date de naissance est demandée à l’inscription. <b>Avant 15 ans</b>, l’accord d’un parent ou tuteur est obligatoire : son adresse e-mail et son autorisation sont enregistrées avec le compte. Pour les mineurs : <b>compte privé par défaut</b>, pas de publicité personnalisée, contenus sensibles floutés, signalement en un geste.</p><p>Un parent peut demander à tout moment la suppression du compte de son enfant en écrivant à <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><p>Les contenus sexuels, violents ou mettant en danger des mineurs sont interdits, supprimés et, si nécessaire, transmis aux autorités. Signalez toute situation préoccupante avec 🚩.</p><p>Besoin d’aide : <b>119</b> (Enfance en danger, 24h/24), <b>3018</b> (cyberharcèlement), <b>17</b> ou <b>112</b> en cas de danger immédiat.</p>" },
@@ -6422,6 +6427,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (fs.length > 1) { if (studio.cat === "prisme") addExtras(fs.slice(1)); else showBanner("Plusieurs photos dans un même post : seulement dans Prisme 🖼️"); }
     });
     $("file-extra").addEventListener("change", function (e) { var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ""; closeCamAdd(); if (fs.length) addExtras(fs); });
+    capInp.addEventListener("focus", function () { capInp.maxLength = studio.cat === "verbe" ? verbeMax() : 500; });
     capInp.addEventListener("input", function () {
       /* la légende reste séparée du texte écrit sur l’image */
     });
@@ -6989,7 +6995,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var verbeArea = $("verbe-textarea");
     // la zone d'écriture s'agrandit avec le texte (on voit tout le Verbe)
     var verbeGrow = function () { verbeArea.style.height = "auto"; verbeArea.style.height = Math.min(verbeArea.scrollHeight + 2, Math.round(innerHeight * 0.55)) + "px"; };
-    verbeArea.addEventListener("input", function () { var left = 500 - verbeArea.value.length; $("verbe-char-count").textContent = left; $("verbe-char-count").style.color = left < 30 ? "#e11d48" : ""; verbeGrow(); });
+    verbeArea.addEventListener("focus", function () { verbeArea.maxLength = verbeMax(); });
+    verbeArea.addEventListener("input", function () { verbeArea.maxLength = verbeMax(); var left = verbeMax() - verbeArea.value.length; $("verbe-char-count").textContent = left; $("verbe-char-count").style.color = left < 30 ? "#e11d48" : ""; verbeGrow(); });
     /* photo ou petite vidéo jointe à un Verbe */
     var verbeAtt = null;
     function verbeAttShow() {
@@ -7141,7 +7148,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var addVerbe = function (media, kind, aspect, sensitive, aiV, aiSrc) {
           state.posts.unshift({ id: vid, cat: "verbe", uid: ME_ID, createdAt: Date.now(), caption: content, media: media || null, mediaType: media ? kind : undefined, aspect: aspect || null, sensitive: !!sensitive, ai: aiV || undefined, aiSrc: aiSrc || undefined, likes: [], reposts: [], comments: [] });
           notifyMentions(content, vid, "dans un Verbe");
-          verbeArea.value = ""; $("verbe-char-count").textContent = 500; verbeArea.style.height = ""; window.__verbeAttClear();
+          verbeArea.value = ""; $("verbe-char-count").textContent = verbeMax(); verbeArea.style.height = ""; window.__verbeAttClear();
           persistState(); renderVerbeScreen(); grantPositrons(15, "Verbe publié");
         };
         if (!att) { addVerbe(); return; }
@@ -7584,6 +7591,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         } else if (ca === "del") {
           if (cm.uid !== ME_ID) return;
           var dkey = cp.id + ":" + cm.id;
+          if (tr.dataset.now) { closeCmSheet(); delArm = dkey; }
           if (delArm !== dkey) {
             delArm = dkey; clearTimeout(delArmT);
             delArmT = setTimeout(function () { delArm = ""; afterPostAction(cp.id); }, 3000);
