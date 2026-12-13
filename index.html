@@ -230,12 +230,29 @@ body[data-theme="dark"] .pa-ic{color:#fff}
 /* barre d’état iPhone : bande unie (évite le flou de Safari en haut) */
 .comment-bubble[data-lp-cid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
 .comment-bubble.lp-on{transform:scale(.97)}
-.post-menu .rp-ic,.cms-rep .rp-ic{vertical-align:-4px;color:#ea580c;margin-right:4px}
+.post-menu .rp-ic,.cms-rep .rp-ic{vertical-align:-4px;color:#dc2626;margin-right:4px}
 #cm-sheet{position:fixed;inset:0;z-index:450;display:none;align-items:flex-end;background:rgba(0,0,0,.45)}
 #cm-sheet.open{display:flex}
 .cms-card{width:100%;box-sizing:border-box;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:8px}
 .cms-card button{height:52px;border-radius:14px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text);border:1px solid var(--border)}
-.cms-card .cms-rep{color:#ea580c}
+.cms-card .cms-rep{color:#dc2626}
+.pf-other>button{white-space:nowrap;padding-left:12px!important;padding-right:12px!important}
+.gift-btn{display:inline-flex;align-items:center;justify-content:center;min-width:46px;border-radius:18px!important;background:rgba(249,115,22,.16)!important;color:#f97316!important;border:1.5px solid rgba(249,115,22,.55)!important}
+.gift-btn.on{background:#f97316!important;color:#fff!important;box-shadow:0 0 16px rgba(249,115,22,.5)}
+.gift-card{background:var(--surface);border-top-left-radius:24px;border-top-right-radius:24px;border:1px solid var(--border);gap:12px!important}
+.gift-card .g-h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;color:var(--text)}
+.gift-card .g-h svg{color:#f97316}
+.gift-card .g-step{display:flex;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:20px;padding:10px 12px}
+.gift-card .g-step button{width:52px!important;height:52px!important;border-radius:50%!important;font-size:28px!important;font-weight:900;padding:0}
+.gift-card .g-step .g-pl{background:#f97316!important;color:#fff!important;border:0!important}
+.gift-card .g-n{text-align:center;font-size:12px;color:var(--muted)}
+.gift-card .g-n b{display:block;font-size:42px;line-height:1.1;color:#f97316}
+.gift-card .g-chips{display:flex;gap:6px}
+.gift-card .g-chips button{flex:1;height:38px!important;font-size:13.5px!important}
+.gift-card .g-info{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.gift-card .g-bonus{font-size:13px;background:rgba(34,197,94,.12);color:#16a34a;border-radius:12px;padding:9px 12px}
+body:not([data-theme="light"]) .gift-card .g-bonus{color:#86efac}
+.gift-card .g-go{background:#f97316!important;color:#fff!important;border:0!important}
 .cms-card .cms-del{color:#e11d48;display:flex;align-items:center;justify-content:center;gap:8px}
 #sb-cover{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),2px);background:var(--bg);z-index:9000;pointer-events:none}
 /* écrans de présentation (première ouverture) */
@@ -1404,7 +1421,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "14/12 · 33";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "14/12 · 34";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2030,6 +2047,46 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* balayer vers la droite sur une publication ouverte : on revient en arrière (au profil, au fil…) */
   var SHIELD_SVG = '<svg class="rp-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M12 8v4.5M12 16h.01"/></svg>';
   // appui long sur le commentaire de quelqu’un d’autre : petit menu « Signaler »
+  /* ---------- Donner des positrons (caché pour l’instant : passer GIFT_ON à true pour l’activer) ---------- */
+  var GIFT_ON = !!window.OPLUS_GIFT, giftSt = { uid: "", n: 10 };
+  function giftIcon(on, sz) { return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.3 5.3 5.7.5-4.3 3.8 1.3 5.6L12 15.1 7 18l1.3-5.6L4 8.6l5.7-.5z"/><path d="M19 2.5v3M17.5 4h3" fill="none"/></svg>'; }
+  function giftBonusOf(uid, n) { return (state.giftBonus || {})[uid] === dayKey() ? 0 : Math.max(1, Math.floor(n * 0.1)); }
+  function giftRender() {
+    var sh = $("cm-sheet"); if (!sh) return;
+    var u = state.users[giftSt.uid] || {}, stock = state.positrons || 0, n = giftSt.n, b = giftBonusOf(giftSt.uid, n);
+    sh.innerHTML = '<div class="cms-card gift-card" data-action="gift-noop">' +
+      '<div class="g-h">' + giftIcon(true, 24) + " Donner des positrons à " + esc(u.name || "ce membre") + "</div>" +
+      '<div class="g-step"><button type="button" class="btn-soft" data-action="gift-step" data-d="-1" aria-label="Moins">−</button><div class="g-n"><b>' + n + '</b>positrons</div><button type="button" class="g-pl" data-action="gift-step" data-d="1" aria-label="Plus">+</button></div>' +
+      '<div class="g-chips">' + [1, 5, 10, 50].map(function (v) { return '<button type="button" class="btn-soft" data-action="gift-step" data-d="' + v + '">+' + v + "</button>"; }).join("") + '<button type="button" class="btn-soft" data-action="gift-step" data-d="max">Max</button></div>' +
+      '<div class="g-info"><span>Ton stock : <b style="color:#eab308">' + stock + ' ✨</b></span><span>Il te restera <b>' + Math.max(0, stock - n + b) + "</b></span></div>" +
+      (b ? '<div class="g-bonus">🎁 Merci de ta générosité : tu reçois <b>+' + b + " ✨</b> en retour (10 % de ton don)</div>" : '<div class="g-bonus" style="opacity:.75">🎁 Bonus déjà reçu aujourd’hui pour cette personne</div>') +
+      '<button type="button" class="g-go" data-action="gift-send"' + (n > stock || n < 1 ? " disabled" : "") + ">Donner " + n + ' ✨</button><button type="button" class="cms-cancel" data-action="cm-sheet-close">Annuler</button></div>';
+    sh.classList.add("open");
+  }
+  function openGift(uid) {
+    if (!GIFT_ON || !uid || uid === ME_ID) return;
+    var stock = state.positrons || 0;
+    if (stock < 1) { showBanner("Tu n’as pas encore de positrons à donner ✨"); return; }
+    giftSt.uid = uid; giftSt.n = Math.min(10, stock); giftRender();
+  }
+  function giftStep(d) {
+    var stock = state.positrons || 0;
+    giftSt.n = d === "max" ? stock : Math.max(1, Math.min(stock, giftSt.n + (parseInt(d, 10) || 0)));
+    giftRender();
+  }
+  function giftSend() {
+    var uid = giftSt.uid, n = giftSt.n, stock = state.positrons || 0;
+    if (!GIFT_ON || !uid || uid === ME_ID || n < 1 || n > stock) return;
+    var b = giftBonusOf(uid, n), u = state.users[uid] || {};
+    state.positrons = stock - n + b;
+    state.gifted = state.gifted || {}; state.gifted[uid] = (state.gifted[uid] || 0) + n;
+    if (b) { state.giftBonus = state.giftBonus || {}; state.giftBonus[uid] = dayKey(); }
+    state.giftsOut = state.giftsOut || []; state.giftsOut.push({ id: "g_" + newCid(), to: uid, n: n });
+    closeCmSheet(); persistState(); refreshHeader();
+    try { sbSchedulePush(); } catch (e) {}
+    try { renderProfileScreen(); } catch (e) {}
+    showBanner("✨ Tu as donné " + n + " positrons à " + (u.name || "ce membre") + (b ? " · +" + b + " ✨ pour toi, merci !" : ""));
+  }
   function openCmSheet(d) {
     var sh = $("cm-sheet"); if (!sh) return;
     if (d.mine) { sh.innerHTML = '<div class="cms-card"><button type="button" class="cms-del" data-action="comment-act" data-cact="del" data-now="1" data-pid="' + esc(d.pid) + '" data-cid="' + esc(d.cid) + '">' + paIcon("del", false) + ' Supprimer le commentaire</button><button type="button" class="cms-cancel" data-action="cm-sheet-close">Annuler</button></div>'; sh.classList.add("open"); return; }
@@ -5481,6 +5538,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var actions = isSelf
       ? '<div class="pf-acts"><div><button type="button" class="btn-soft" data-action="edit-profile-open">✏️ Nom &amp; Bio</button><button type="button" class="btn-soft" data-action="crop-photo-open">📷 Photo</button><button type="button" class="btn-soft" data-action="toggle-privacy">' + (state.isPrivate ? "🔒 Privé" : "🌐 Public") + '</button></div><div><button type="button" class="btn-soft" data-action="open-accounts">⇄ Comptes</button><button type="button" class="btn-soft" data-action="go-screen" data-target="badges">🏅 Mes badges</button></div></div>'
       : '<div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button type="button" class="btn-dark" data-action="follow-toggle" data-uid="' + esc(uid) + '">' + (isFollowing ? "Abonné ✓" : "＋ S’abonner") + '</button><button type="button" class="btn-soft" data-action="open-dm" data-uid="' + esc(uid) + '">💬 Message</button><button type="button" class="btn-soft" data-action="report" data-type="profile" data-uid="' + esc(uid) + '" aria-label="Signaler">🚩</button><button type="button" class="btn-soft" data-action="block-user" data-uid="' + esc(uid) + '" aria-label="Bloquer">🚫</button></div>';
+    if (!isSelf && GIFT_ON) actions = actions.replace('gap:8px;margin-top:8px"', 'gap:6px;margin-top:8px" class="pf-other"').replace('<button type="button" class="btn-soft" data-action="report" data-type="profile"', '<button type="button" class="btn-soft gift-btn' + ((state.gifted || {})[uid] ? " on" : "") + '" data-action="gift-open" data-uid="' + esc(uid) + '" aria-label="Donner des positrons">' + giftIcon(!!(state.gifted || {})[uid], 18) + '</button><button type="button" class="btn-soft" data-action="report" data-type="profile"');
     if (!isSelf && canVerify()) actions += '<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" class="btn-soft" data-action="verify-toggle" data-uid="' + esc(uid) + '">' + (user.verified ? "Retirer le badge officiel" : "✓ Certifier ce compte") + "</button></div>";
     var plus = isSelf
       ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (state.isPlus ? "✨ O+ Plus Actif (×5 ✨)" : "✨ O+ Plus") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" : "";
@@ -7451,6 +7509,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "legal-doc") { legalDoc = tr.dataset.d; renderLegalScreen(); $("screen-legal").scrollTop = 0; return; }
       if (act === "legal-list") { legalDoc = ""; renderLegalScreen(); return; }
       if (act === "cm-sheet-close") { closeCmSheet(); return; }
+      if (act === "gift-noop") return;
+      if (act === "gift-open") { openGift(tr.dataset.uid); return; }
+      if (act === "gift-step") { giftStep(tr.dataset.d); return; }
+      if (act === "gift-send") { giftSend(); return; }
       if (act === "report") {
         closeCmSheet(); openReport({ type: tr.dataset.type, pid: tr.dataset.pid, cid: tr.dataset.cid, uid: tr.dataset.uid, sid: tr.dataset.sid }); return;
       }
@@ -7924,7 +7986,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_KEY = "sb_publishable_ziJklUmRxUVzPwnNEJvUJg_3PfwblM3"; /* clé publique : normale dans l'appli. Jamais la clé « secret ». */
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
-  var SB_PERSONAL = ["savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
+  var SB_PERSONAL = ["gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
     "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
@@ -8154,9 +8216,26 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (state.notifs.length > 80) state.notifs.length = 80;
     }
     state.sbLastPull = Date.now();
+    if (GIFT_ON) sbPullGifts();
     sbSnap = sbTakeSnap();
     sbSave(); refreshHeader();
     try { rerender(); } catch (e) {}
+  }
+  function sbPullGifts() {
+    SB.from("gifts").select("id,giver,amount,created_at").eq("receiver", SBU).order("created_at", { ascending: false }).limit(200).then(function (r) {
+      if (!r || r.error || !r.data) return;
+      state.giftsIn = state.giftsIn || {};
+      var first = !state.giftsInInit, got = 0;
+      r.data.forEach(function (g) {
+        if (state.giftsIn[g.id]) return; state.giftsIn[g.id] = 1;
+        if (first) return; // première synchro : on ne recompte pas les anciens dons
+        got += g.amount; state.positrons = (state.positrons || 0) + g.amount;
+        var nm = (state.users[g.giver] || {}).name || "Quelqu’un";
+        state.notifs = state.notifs || []; state.notifs.unshift({ id: "n_g" + g.id, text: "✨ " + nm + " t’a donné " + g.amount + " positrons", unread: true, uid: sbLocal(g.giver), at: Date.now() });
+      });
+      state.giftsInInit = 1;
+      if (got || first) { persistState(); sbSave(); refreshHeader(); if (got) showBanner("✨ Tu as reçu " + got + " positrons !"); }
+    }, function () {});
   }
   var sbBaseSave = null;
   function sbSave() { if (sbBaseSave) sbBaseSave(); }
@@ -8305,6 +8384,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         return sbTry("profile", SB.from("profiles").update(row).eq("id", SBU)).then(function (ok) { if (ok === true && av) me.avatar = av; });
       }).catch(function () {}));
     }
+    /* dons de positrons (table gifts, supabase/v10.sql) */
+    if (GIFT_ON) (state.giftsOut || []).forEach(function (g) {
+      if (g._sending) return;
+      if (!sbIsUid(g.to)) { state.giftsOut = state.giftsOut.filter(function (x) { return x !== g; }); return; }
+      g._sending = true;
+      jobs.push(sbTry("gift:" + g.id, SB.from("gifts").insert({ id: g.id, receiver: g.to, amount: g.n })).then(function (ok) {
+        g._sending = false; if (ok === true || ok === "neg") { state.giftsOut = (state.giftsOut || []).filter(function (x) { return x !== g; }); changed = true; }
+      }));
+    });
     /* données personnelles (positrons, badges, réglages) */
     var pers = JSON.stringify(sbPersonal());
     if (pers !== snap.personal) jobs.push(sbTry("state", SB.from("user_state").upsert({ id: SBU, data: JSON.parse(pers), updated_at: new Date().toISOString() })));
