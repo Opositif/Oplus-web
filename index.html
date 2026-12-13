@@ -1404,7 +1404,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "13/12 · 32";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "14/12 · 33";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -7731,8 +7731,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (ep) {
           var ec = (ep.comments || []).filter(function (c) { return c.id === ef.dataset.editCid; })[0];
           if (ec && ec.uid === ME_ID) {
-            ec.text = ti; ec.edited = true; editingComment = "";
-            syncPostGroup(ep); persistState(); afterPostAction(ep.id); showBanner("Commentaire modifié ✓");
+            ec.text = ti; ec.edited = true; ec._ed = 1; editingComment = "";
+            syncPostGroup(ep); persistState(); try { sbSchedulePush(); } catch (er) {} afterPostAction(ep.id); showBanner("Commentaire modifié ✓");
           }
         }
         return;
@@ -8110,9 +8110,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (cid in ops) { l = l.filter(function (u) { return u !== ME_ID; }); if (ops[cid]) l.push(ME_ID); }
       return l;
     };
+    // modification de commentaire pas encore arrivée au serveur : on garde la version du téléphone
+    var edPend = {}; state.posts.forEach(function (p) { (p.comments || []).forEach(function (c) { if (c._ed) edPend[c.id] = c; }); });
     comments.forEach(function (c) {
-      var par = c.parent && cById[c.parent];
-      (byPostC[c.post_id] = byPostC[c.post_id] || []).push({ id: c.id, uid: sbLocal(c.author), text: c.body, likes: cLikes(c.id), parent: c.parent || null, replyTo: par ? name(par.author) : null, at: sbTime(c.created_at), _r: 1 });
+      var par = c.parent && cById[c.parent], pe = edPend[c.id];
+      (byPostC[c.post_id] = byPostC[c.post_id] || []).push({ id: c.id, uid: sbLocal(c.author), text: pe ? pe.text : c.body, edited: !!(pe || c.edited) || undefined, _ed: pe ? 1 : undefined, likes: cLikes(c.id), parent: c.parent || null, replyTo: par ? name(par.author) : null, at: sbTime(c.created_at), _r: 1 });
     });
     var oldById = {}; state.posts.forEach(function (p) { oldById[p.id] = p; });
     var remote = rows.map(function (row) { return sbPostFromRow(row, byPostL[row.id], byPostC[row.id], oldById[row.id]); });
@@ -8212,6 +8214,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (liked && !snap.likes[id]) jobs.push(sbTry("like:" + id, SB.from("likes").insert({ post_id: id })));
       if (!liked && snap.likes[id]) jobs.push(sbTry("unlike:" + id, SB.from("likes").delete().eq("post_id", id).eq("user_id", SBU)));
       (p.comments || []).forEach(function (c) {
+        // commentaire modifié : on envoie le nouveau texte
+        if (c.uid === ME_ID && c._r && c._ed && !c._edSending) {
+          c._edSending = true;
+          jobs.push(SB.from("comments").update({ body: c.text, edited: true }).eq("id", c.id).select("id").then(function (r) {
+            c._edSending = false;
+            if (r && r.error) { if (/edited|column/i.test(sbErrMsg(r.error))) showBanner("⚠️ Modifications de commentaires : exécute supabase/v9.sql dans Supabase."); else mlog("Commentaire modifié non envoyé : " + sbErrMsg(r.error)); return; }
+            if (r && r.data && r.data.length) { delete c._ed; changed = true; }
+            else showBanner("⚠️ Modifications de commentaires : exécute supabase/v9.sql dans Supabase.");
+          }, function () { c._edSending = false; }));
+          return;
+        }
         if (c.uid !== ME_ID || c._r || c._sending) return;
         c._sending = true;
         jobs.push(sbTry("com:" + c.id, SB.from("comments").insert({ id: c.id, post_id: id, body: c.text, parent: c.parent || null })).then(function (ok) {
