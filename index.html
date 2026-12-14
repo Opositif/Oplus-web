@@ -562,6 +562,8 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .profile-metrics button{text-align:center;color:var(--text)}
 .profile-metrics button b{display:block;font-size:16px;font-weight:900}
 .profile-metrics button span{font-size:11.5px;color:var(--muted);font-weight:700}
+.u-link{font:inherit;color:inherit;font-weight:900;padding:0;background:none;border:0;text-decoration:none}
+.cm-au{font:inherit;color:inherit;font-weight:800;padding:0;background:none;border:0}
 .people-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
 .people-main{display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0}
 .post-card{position:relative}
@@ -576,9 +578,28 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 #editor-sheet{position:fixed;inset:0;z-index:66;background:#05070c;color:#fff;display:none;flex-direction:column;max-width:520px;margin:0 auto}
 #editor-sheet.open{display:flex}
 .ed-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;flex:none}
-.ed-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+.ed-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative}
+.ed-tools{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:center;gap:8px;z-index:4}
+.ed-tool{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;background:none;border:0;padding:0}
+.ed-tool span{width:44px;height:44px;border-radius:14px;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;border:1px solid rgba(255,255,255,.15)}
+.ed-tool small{font-size:10.5px;font-weight:800;text-shadow:0 1px 4px #000}
+.ed-tool.on span{background:#facc15;color:#000;border-color:#facc15}
+.ed-hint{font-size:12.5px;color:#94a3b8;text-align:center;padding:4px 0}
+.ed-ptitle{font-size:14px;font-weight:900}
+.ed-big .ed-btn{flex:1;padding:12px;font-size:14px;text-align:center}
+.ed-btn.ok{background:#facc15;color:#000}
+.ed-more summary{font-size:13px;font-weight:800;color:#cbd5e1;padding:6px 0;cursor:pointer}
+.ed-more{display:flex;flex-direction:column;gap:8px}
+#ed-speed .ed-chip{padding:11px 14px;font-size:14px}
+.ed-range.big{height:58px}
+.ed-range.big .ed-track{top:4px;height:50px;border-radius:10px;background-size:auto 100%;background-repeat:repeat-x;background-color:#1e293b}
+.ed-range.big .ed-fill{background:transparent;border:3px solid #facc15;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.55);top:-3px;bottom:-3px;overflow:hidden}
+.ed-range.big .ed-track{overflow:hidden}
+.ed-range.big input{height:58px}
+.ed-range.big input::-webkit-slider-thumb{width:20px;height:54px;border-radius:7px;background:#facc15;border:0}
+.ed-range.big input::-moz-range-thumb{width:18px;height:52px;border-radius:7px;background:#facc15;border:0}
 .ed-stage video{height:100%;max-width:100%;object-fit:contain}
-.ed-panel{flex:none;max-height:56%;overflow-y:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#0b1020;border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:8px}
+.ed-panel{flex:none;max-height:48%;overflow-y:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#0b1020;border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:8px}
 .ed-clips,.ed-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .ed-clips::-webkit-scrollbar,.ed-row::-webkit-scrollbar{display:none}
 .ed-chip{flex:none;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;font-weight:800}
@@ -1273,61 +1294,69 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 </div></div>
 
 <div id="editor-sheet">
-  <div class="ed-top"><button type="button" class="st-round" data-action="ed-close" aria-label="Retour">←</button><b>✂️ Atelier de montage</b><button type="button" class="st-publish" style="padding:9px 18px;font-size:14px" data-action="ed-done">Terminé</button></div>
-  <div class="ed-stage" id="ed-stage"><video id="ed-video" playsinline muted></video><div id="ed-ovlayer"></div></div>
-  <div class="ed-bar"><button type="button" class="ed-btn" data-action="ed-toggle">⏯ Lecture / pause</button><span id="ed-total">Total 0:00</span></div>
-  <div id="ed-timeline" class="ed-timeline"></div>
-  <div class="ed-tabs">
-    <button type="button" class="ed-tab on" data-action="ed-tab" data-tab="clip">✂️ Clip</button>
-    <button type="button" class="ed-tab" data-action="ed-tab" data-tab="fx">🎞️ Effets</button>
-    <button type="button" class="ed-tab" data-action="ed-tab" data-tab="text">Aa Texte</button>
-    <button type="button" class="ed-tab" data-action="ed-tab" data-tab="audio">🎵 Son</button>
+  <div class="ed-top"><button type="button" class="st-round" data-action="ed-close" aria-label="Retour">✕</button><b id="ed-title">Montage</b><button type="button" class="st-publish" style="padding:9px 18px;font-size:14px" data-action="ed-done">Suivant ➜</button></div>
+  <div class="ed-stage" id="ed-stage"><video id="ed-video" playsinline muted></video><div id="ed-ovlayer"></div>
+    <div class="ed-tools" id="ed-tools"><button type="button" class="ed-tool" data-action="ed-tab" data-tab="cut"><span>✂️</span><small>Couper</small></button><button type="button" class="ed-tool" data-action="ed-tab" data-tab="text"><span>Aa</span><small>Texte</small></button><button type="button" class="ed-tool" data-action="ed-tab" data-tab="audio"><span>🎵</span><small>Son</small></button><button type="button" class="ed-tool" data-action="ed-tab" data-tab="fx"><span>✨</span><small>Filtre</small></button><button type="button" class="ed-tool" data-action="ed-tab" data-tab="speed"><span>⏱</span><small>Vitesse</small></button><button type="button" class="ed-tool" data-action="ed-tab" data-tab="clip"><span>＋</span><small>Clip</small></button></div>
   </div>
-  <div class="ed-panel">
-    <div class="ed-pane on" id="ed-pane-clip">
-      <div class="ed-clips" id="ed-clips"></div>
+  <div class="ed-bar"><button type="button" class="ed-btn" data-action="ed-toggle">⏯ Lecture</button><span id="ed-total">Total 0:00</span></div>
+  <div id="ed-timeline" class="ed-timeline"></div>
+  <div class="ed-panel" id="ed-panel">
+    <div class="ed-hint" id="ed-hint">Touche la vidéo pour lire · choisis un outil à droite</div>
+    <div class="ed-pane" id="ed-pane-cut">
+      <div class="ed-ptitle">✂️ Glisse les poignées jaunes pour garder le bon moment</div>
       <div class="ed-time"><span id="ed-t-start">0:00</span><span id="ed-t-len">Durée 0:00</span><span id="ed-t-end">0:00</span></div>
-      <div class="ed-range"><div class="ed-track"><div class="ed-fill" id="ed-fill"></div></div><input type="range" id="ed-start" min="0" max="1000" value="0" /><input type="range" id="ed-end" min="0" max="1000" value="1000" /></div>
-      <div class="ed-label">Vitesse</div>
+      <div class="ed-range big" id="ed-range"><div class="ed-track" id="ed-track"><div class="ed-fill" id="ed-fill"></div></div><input type="range" id="ed-start" min="0" max="1000" value="0" /><input type="range" id="ed-end" min="0" max="1000" value="1000" /></div>
+      <div class="ed-row ed-big"><button type="button" class="ed-btn" data-action="ed-split">✂️ Couper en deux ici</button><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
+    </div>
+    <div class="ed-pane" id="ed-pane-speed">
+      <div class="ed-ptitle">⏱ Vitesse du clip</div>
       <div class="ed-row" id="ed-speed">
         <button type="button" class="ed-chip" data-action="ed-speed" data-speed="0.25">0,25×</button><button type="button" class="ed-chip" data-action="ed-speed" data-speed="0.5">0,5×</button><button type="button" class="ed-chip" data-action="ed-speed" data-speed="1">1×</button><button type="button" class="ed-chip" data-action="ed-speed" data-speed="1.5">1,5×</button><button type="button" class="ed-chip" data-action="ed-speed" data-speed="2">2×</button><button type="button" class="ed-chip" data-action="ed-speed" data-speed="3">3×</button>
       </div>
-      <div class="ed-row">
-        <button type="button" class="ed-btn" data-action="ed-split">✂️ Couper ici</button><button type="button" class="ed-btn" data-action="ed-dup">⧉ Dupliquer</button><button type="button" class="ed-btn" data-action="ed-left">◀</button><button type="button" class="ed-btn" data-action="ed-right">▶</button><button type="button" class="ed-btn" data-action="ed-playall">▶ Tout lire</button><button type="button" class="ed-btn danger" data-action="ed-del">🗑️ Clip</button>
-      </div>
+      <div class="ed-row ed-big"><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
+    </div>
+    <div class="ed-pane" id="ed-pane-clip">
+      <div class="ed-ptitle">＋ Tes clips (touche un clip pour le choisir)</div>
+      <div class="ed-clips" id="ed-clips"></div>
+      <div class="ed-row"><button type="button" class="ed-btn" data-action="ed-left">◀ Avancer</button><button type="button" class="ed-btn" data-action="ed-right">Reculer ▶</button><button type="button" class="ed-btn" data-action="ed-dup">⧉ Dupliquer</button><button type="button" class="ed-btn" data-action="ed-playall">▶ Tout lire</button><button type="button" class="ed-btn danger" data-action="ed-del">🗑️ Supprimer</button></div>
+      <div class="ed-row ed-big"><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
     </div>
     <div class="ed-pane" id="ed-pane-fx">
-      <div class="ed-label">Filtre</div>
+      <div class="ed-ptitle">✨ Filtre</div>
       <div class="ed-row" id="ed-filters">
         <button type="button" class="ed-chip" data-action="ed-filter" data-filter="none">Normal</button><button type="button" class="ed-chip" data-action="ed-filter" data-filter="vivid">Éclat</button><button type="button" class="ed-chip" data-action="ed-filter" data-filter="bw">N&amp;B</button><button type="button" class="ed-chip" data-action="ed-filter" data-filter="warm">Chaud</button><button type="button" class="ed-chip" data-action="ed-filter" data-filter="cool">Froid</button><button type="button" class="ed-chip" data-action="ed-filter" data-filter="vintage">Vintage</button>
       </div>
-      <div class="ed-label">Réglages du clip</div>
-      <label class="ed-slide"><span>Luminosité</span><input type="range" id="ed-bri" min="50" max="150" value="100" /></label>
-      <label class="ed-slide"><span>Contraste</span><input type="range" id="ed-con" min="50" max="150" value="100" /></label>
-      <label class="ed-slide"><span>Saturation</span><input type="range" id="ed-sat" min="0" max="200" value="100" /></label>
-      <div class="ed-label">Transition à l’entrée du clip</div>
-      <div class="ed-row" id="ed-trans">
+      <details class="ed-more"><summary>Plus d’options</summary>
+        <label class="ed-slide"><span>Luminosité</span><input type="range" id="ed-bri" min="50" max="150" value="100" /></label>
+        <label class="ed-slide"><span>Contraste</span><input type="range" id="ed-con" min="50" max="150" value="100" /></label>
+        <label class="ed-slide"><span>Saturation</span><input type="range" id="ed-sat" min="0" max="200" value="100" /></label>
+        <div class="ed-label">Transition à l’entrée du clip</div>
+        <div class="ed-row" id="ed-trans">
         <button type="button" class="ed-chip" data-action="ed-trans" data-t="none">Aucune</button><button type="button" class="ed-chip" data-action="ed-trans" data-t="fade">Fondu</button><button type="button" class="ed-chip" data-action="ed-trans" data-t="slide">Glisser</button><button type="button" class="ed-chip" data-action="ed-trans" data-t="zoom">Zoom</button>
       </div>
-      <div class="ed-label">Cadrage</div>
-      <div class="ed-row" id="ed-fit">
+        <div class="ed-label">Cadrage</div>
+        <div class="ed-row" id="ed-fit">
         <button type="button" class="ed-chip" data-action="ed-fit" data-f="cover">Remplir l’écran</button><button type="button" class="ed-chip" data-action="ed-fit" data-f="contain">Vidéo entière</button>
       </div>
+      </details>
+      <div class="ed-row ed-big"><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
     </div>
     <div class="ed-pane" id="ed-pane-text">
-      <div class="ed-textrow"><input type="text" id="ed-text-in" placeholder="Écris un texte positif…" maxlength="60" /><button type="button" class="ed-btn" data-action="ed-add-text">＋ Texte</button></div>
-      <div class="ed-label">Stickers</div>
+      <div class="ed-textrow"><input type="text" id="ed-text-in" placeholder="Écris un texte positif…" maxlength="60" /><button type="button" class="ed-btn" data-action="ed-add-text">＋ Ajouter</button></div>
+      <div class="ed-label">Pince le texte avec 2 doigts pour la taille · glisse-le pour le bouger</div>
       <div class="ed-emojis" id="ed-emojis"></div>
       <div id="ed-ovctl" style="display:none;flex-direction:column;gap:8px">
         <div class="ed-label">Élément sélectionné (glisse-le sur la vidéo)</div>
         <label class="ed-slide"><span>Taille</span><input type="range" id="ed-ov-size" min="12" max="120" value="28" /></label>
         <div class="ed-row"><button type="button" class="ed-btn" data-action="ed-ov-color">🎨 Couleur</button><button type="button" class="ed-btn" data-action="ed-ov-style">🖋️ Style</button><button type="button" class="ed-btn danger" data-action="ed-ov-del">🗑️ Supprimer</button></div>
       </div>
+      <div class="ed-row ed-big"><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
     </div>
     <div class="ed-pane" id="ed-pane-audio">
       <div class="ed-row"><button type="button" class="ed-btn" id="ed-mute" data-action="ed-mute">🔊 Son d’origine</button><button type="button" class="ed-btn" data-action="ed-music">🎵 Choisir un son</button><button type="button" class="ed-btn" id="ed-vo" data-action="ed-voiceover">🎙️ Voix off</button></div>
       <div class="ms-note" style="padding:4px 2px 6px">Choisis une musique libre O+, un son original, ta voix off ou un son à toi. Le son est fusionné dans la vidéo à la publication.</div>
       <label class="ed-slide"><span>Volume de mon son</span><input type="range" id="ed-vol" min="0" max="100" value="100" /></label>
+      <div class="ed-row ed-big"><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
     </div>
   </div>
   <input type="file" id="ed-file-add" accept="video/*" class="vh" />
@@ -1427,7 +1456,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "14/12 · 35";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "14/12 · 36";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2103,7 +2132,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function setupCommentLongPress() {
     var timer = null, sx = 0, sy = 0, fired = false;
     document.addEventListener("pointerdown", function (e) {
-      var b = e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]"); if (!b || e.target.closest("button,a,input,form")) return;
+      var b = e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]"); var nb = e.target.closest("button,a,input,form"); if (!b || (nb && !nb.classList.contains("cm-au"))) return;
       fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
       timer = setTimeout(function () { fired = true; b.classList.add("lp-on"); setTimeout(function () { b.classList.remove("lp-on"); }, 250); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} openCmSheet({ pid: b.dataset.lpPid, cid: b.dataset.lpCid, uid: b.dataset.lpUid, mine: b.dataset.lpMine === "1" }); }, 480);
     }, true);
@@ -2349,7 +2378,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function openEditor() {
     if (!ed.clips.length) return;
     var sv = $("studio-preview-video"); if (sv._cp) sv._cp.stop();
-    $("editor-sheet").classList.add("open"); renderEditor(); edPlay(true);
+    ed.tab = ""; $("editor-sheet").classList.add("open"); renderEditor(); edPlay(true);
   }
   function closeEditor() { var e = $("editor-sheet"); if (!e) return; e.classList.remove("open"); var v = edVideo(); if (v._cp) v._cp.stop(); }
   function edLabels() {
@@ -2394,8 +2423,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function renderEditor() {
     var c = ed.clips[ed.sel]; if (!c) return;
-    ["clip", "fx", "text", "audio"].forEach(function (t) { $("ed-pane-" + t).classList.toggle("on", ed.tab === t); });
-    document.querySelectorAll(".ed-tab").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === ed.tab); });
+    ["cut", "speed", "clip", "fx", "text", "audio"].forEach(function (t) { $("ed-pane-" + t).classList.toggle("on", ed.tab === t); });
+    document.querySelectorAll(".ed-tool").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === ed.tab); });
+    $("ed-hint").style.display = ed.tab ? "none" : "block";
+    var tt = { cut: "✂️ Couper", speed: "⏱ Vitesse", clip: "＋ Clips", fx: "✨ Filtre", text: "Aa Texte", audio: "🎵 Son" };
+    $("ed-title").textContent = tt[ed.tab] || "Montage";
+    var trk = $("ed-track"); if (trk) trk.style.backgroundImage = c.thumb ? "url(" + c.thumb + ")" : "";
     renderTimeline();
     $("ed-clips").innerHTML = ed.clips.map(function (k, i) {
       return '<button type="button" class="ed-chip' + (i === ed.sel ? " on" : "") + '" data-action="ed-sel" data-i="' + i + '">Clip ' + (i + 1) + " · " + fmtT((k.end - k.start) / (k.speed || 1)) + "</button>";
@@ -2477,7 +2510,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       // 2e doigt pendant qu’un texte est sélectionné : on règle sa taille en pinçant
       if (Object.keys(lp).length === 2 && ed.overlays[ed.ovSel]) { lpBase = { d: lpDist(), s: ed.overlays[ed.ovSel].size || 28 }; dragI = -1; try { layer.setPointerCapture(e.pointerId); } catch (x) {} return; }
       var t = e.target.closest && e.target.closest(".ed-ov");
-      if (!t) { ed.ovSel = -1; renderEditorOverlays(); renderOvControls(); return; }
+      if (!t) {
+        // toucher la vidéo (hors texte) : lecture / pause
+        if (ed.ovSel < 0) { var evv = edVideo(); if (evv.paused) { var pp0 = evv.play(); if (pp0 && pp0.catch) pp0.catch(function () {}); } else evv.pause(); }
+        ed.ovSel = -1; renderEditorOverlays(); renderOvControls(); return;
+      }
       dragI = parseInt(t.dataset.oi, 10); ed.ovSel = dragI; renderOvControls();
       try { layer.setPointerCapture(e.pointerId); } catch (x) {}
     });
@@ -3034,7 +3071,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + "<b>" + esc(cu.name) + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
       '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
       (mine ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
@@ -3602,7 +3639,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function flashLikedBy(post) {
     var out = '<div class="fl-music">👁️ ' + (post.views || 0).toLocaleString("fr-FR") + " vues</div>";
     var fl = (post.likes || []).filter(function (id) { return id !== ME_ID && state.following.indexOf(id) > -1; });
-    if (fl.length) { var first = state.users[fl[0]] || { name: "Membre" }, others = post.likes.length - 1; out += '<div class="fl-music">❤️ Aimé par ' + esc(first.name) + (others > 0 ? " et " + others + " autre" + (others > 1 ? "s" : "") : "") + "</div>"; }
+    if (fl.length) { var first = state.users[fl[0]] || { name: "Membre" }, others = post.likes.length - 1; out += '<div class="fl-music">❤️ Aimé par <button type="button" class="u-link" data-action="open-profile" data-uid="' + esc(fl[0]) + '">' + esc(first.name) + "</button>" + (others > 0 ? " et " + others + " autre" + (others > 1 ? "s" : "") : "") + "</div>"; }
     return out;
   }
   function gridHtml(items) {
@@ -4039,7 +4076,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("people-title").textContent = "👁️ " + v.length + " vue" + (v.length > 1 ? "s" : "") + " sur ta story";
     $("people-list").innerHTML = v.length ? v.map(function (id) {
       var u = state.users[id]; if (!u) return "";
-      return '<div class="people-row"><div class="people-main">' + avatarHtml(id) + '<div><div style="font-weight:800;font-size:14px">' + esc(u.name) + vMark(id) + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(u.handle) + "</div></div></div></div>";
+      return '<div class="people-row"><button type="button" class="people-main" data-action="open-profile" data-uid="' + esc(id) + '">' + avatarHtml(id) + '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(u.name) + vMark(id) + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(u.handle) + "</div></div></button></div>";
     }).join("") : '<div style="padding:26px;text-align:center;color:var(--muted)">Personne n’a encore vu cette story.</div>';
     peopleCtx = null; openModal("modal-people-backdrop");
   }
@@ -5348,7 +5385,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var audioBtn = !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music]
       ? '<button type="button" class="audio-play-btn" data-action="post-act" data-paction="play-music" data-track="' + esc(post.music) + '">🎵 ' + esc(MUSIC_CATALOG[post.music].title) + " · Lire</button>" : "";
     var repostBadge = post.repostedBy
-      ? '<div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#15803d;background:rgba(22,163,74,.14);padding:3px 9px;border-radius:999px;margin-bottom:8px">🔁 Republié par ' + esc((state.users[post.repostedBy] || {}).name || "toi") + "</div>" : "";
+      ? '<div style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#15803d;background:rgba(22,163,74,.14);padding:3px 9px;border-radius:999px;margin-bottom:8px">🔁 Republié par <button type="button" class="u-link" data-action="open-profile" data-uid="' + esc(post.repostedBy) + '">' + esc((state.users[post.repostedBy] || {}).name || "toi") + "</button></div>" : "";
     var transBtn = loc.canToggle
       ? '<button type="button" class="translate-link" data-action="post-act" data-paction="toggle-lang" data-pid="' + esc(post.id) + '">' + (loc.showingRaw ? "🌐 Traduire" : "🌐 Traduit auto · Voir l’original") + "</button>" : "";
     var comments = full ? commentsHtml(post) : commentsPreviewHtml(post);
@@ -6671,7 +6708,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     storyBtnLabels(found);
     storyDelArm = false; $("story-del-btn").textContent = "🗑️ Supprimer";
     var u = state.users[found.uid] || { name: "Membre" };
-    $("story-player-author").innerHTML = avatarHtml(found.uid) + "<b>" + esc(u.name) + vMark(found.uid) + "</b>" + agoHtml(found, "sp-ago");
+    $("story-player-author").innerHTML = '<button type="button" data-action="open-profile" data-uid="' + esc(found.uid) + '" style="display:flex;align-items:center;gap:10px;color:#fff">' + avatarHtml(found.uid) + '<b style="pointer-events:none">' + esc(u.name) + vMark(found.uid) + "</b></button>" + agoHtml(found, "sp-ago");
     $("story-player-caption").textContent = (aiOf(found) ? (aiOf(found) === "yes" ? "🤖 Contenu IA · " : "🤖 Possiblement IA · ") : "") + (found.caption || "");
     var uidOf = function (sid) { var x = state.stories.filter(function (s) { return s.id === sid; })[0]; return x ? x.uid : ""; };
     var sa = storyIdx, sb = storyIdx;
@@ -7200,7 +7237,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
       if (act === "go-screen") { goToScreen(tr.dataset.target); return; }
       if (act === "open-my-profile") { profileCategoryTab = "all"; goToScreen("profile", { uid: ME_ID }); return; }
-      if (act === "open-profile") { closeModal("modal-people-backdrop"); homeMenu.classList.remove("open"); profileCategoryTab = "all"; goToScreen("profile", { uid: tr.dataset.uid }); return; }
+      if (act === "open-profile") { try { if ($("story-player-modal").classList.contains("open")) closeStoryPlayer(); } catch (e) {} try { closeCmSheet(); } catch (e) {} document.querySelectorAll(".modal-backdrop.open").forEach(function (m) { m.classList.remove("open"); }); closeModal("modal-people-backdrop"); homeMenu.classList.remove("open"); profileCategoryTab = "all"; goToScreen("profile", { uid: tr.dataset.uid }); return; }
       if (act === "open-dm-list") { goToScreen("dm", { peer: null }); return; }
       if (act === "clear-home-search") { homeInput.value = ""; homeClear.style.display = "none"; homeMenu.classList.remove("open"); return; }
       if (act === "quick-sub") {
@@ -7633,7 +7670,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "frame-aspect") { studio.frame.a = tr.dataset.a; studio.frame.x = 0; studio.frame.y = 0; renderFrameChips(); layoutFrame(); return; }
       if (act === "frame-reset") { studio.frame = frameDefault(); $("frame-rotf").value = 0; studio.adj = { f: "none", b: 1, c: 1, s: 1 }; syncAdjUi(); applyAdjPreview(); renderFrameChips(); layoutFrame(); return; }
       if (act === "ed-toggle") { var evv = edVideo(); if (evv.paused) { var pp0 = evv.play(); if (pp0 && pp0.catch) pp0.catch(function () {}); } else evv.pause(); return; }
-      if (act === "ed-tab") { ed.tab = tr.dataset.tab; renderEditor(); return; }
+      if (act === "ed-tab") { ed.tab = ed.tab === tr.dataset.tab ? "" : tr.dataset.tab; renderEditor(); return; }
+      if (act === "ed-tool-ok") { ed.tab = ""; ed.ovSel = -1; renderEditor(); return; }
       if (act === "ed-trans") { ed.clips[ed.sel].trans = tr.dataset.t; renderEditor(); edPlay(false); return; }
       if (act === "ed-fit") { ed.fit = tr.dataset.f; renderEditor(); edVideo().style.objectFit = ed.fit === "contain" ? "contain" : "cover"; return; }
       if (act === "ed-dup") { edDup(); return; }
