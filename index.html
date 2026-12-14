@@ -1513,7 +1513,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "14/12 · 39";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "14/12 · 40";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4576,7 +4576,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     switchTo: function (en) {
       var acc = getAccounts()[en.key];
       if (!acc) { acctForget(en.key); showBanner("Ce compte n’existe plus sur ce téléphone."); renderAccounts(); return; }
-      closeModal("modal-accounts-backdrop"); startSession(acc); goToScreen("home"); showBanner("Connecté en tant que " + (acc.name || "@" + acc.username) + " ✓");
+      closeModal("modal-accounts-backdrop"); startSession(acc); goToScreen("profile", { uid: ME_ID }); showBanner("Connecté en tant que " + (acc.name || "@" + acc.username) + " ✓");
     },
     add: function () {
       acctRemember(); try { idbPut("snap:" + state.acct.username, compactState()); } catch (e) {}
@@ -9498,7 +9498,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           sbPark(); showAuth(); $("au-tab-in").click(); try { $("au-lid").value = en.email || ""; } catch (e) {}
           return;
         }
-        return sbStart(ses, false).then(function () { goToScreen("home"); try { rerenderSoft(); } catch (e) {} showBanner("Connecté en tant que " + (state.users[ME_ID].name || "") + " ✓"); });
+        return sbStart(ses, false).then(function () { goToScreen("profile", { uid: ME_ID }); try { rerenderSoft(); } catch (e) {} showBanner("Connecté en tant que " + (state.users[ME_ID].name || "") + " ✓"); });
       }).catch(function () { showBanner("Changement impossible, réessaie."); });
     };
     acctHooks.add = function () {
