@@ -593,6 +593,22 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .tg-row small{display:block;color:#94a3b8;font-size:11.5px}
 .tg-row .avatar,.tg-row img{flex-shrink:0}
 .tg-sec{font-size:11.5px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin:8px 4px 2px}
+.comment-input-form .cm-mic{padding:0;width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text)}
+.comment-input-form .cm-mic svg{width:17px;height:17px;pointer-events:none}
+.cm-voice{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:5px 12px 5px 6px;font-weight:800;font-size:12.5px;color:var(--text);margin:4px 0 2px;vertical-align:middle}
+.cm-voice .vp{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px}
+.cm-voice .vw{display:inline-flex;gap:2px;align-items:center;height:16px}.cm-voice .vw i{width:3px;border-radius:2px;background:#a78bfa;display:block}
+.cm-voice.playing .vw i{animation:vwave .9s ease-in-out infinite alternate}.cm-voice.playing .vw i:nth-child(2n){animation-delay:.3s}
+@keyframes vwave{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+.cm-vtx{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:1px}
+#vrec-bar{position:fixed;left:0;right:0;bottom:0;z-index:150;max-width:520px;margin:0 auto;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -10px 30px rgba(0,0,0,.18);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:none}
+#vrec-bar.open{display:block}
+.vr-top{display:flex;align-items:center;gap:10px}.vr-dot{width:12px;height:12px;border-radius:50%;background:#e11d48;animation:recblink 1s infinite}
+@keyframes recblink{50%{opacity:.25}}
+.vr-time{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}.vr-max{color:var(--muted);font-size:12px;font-weight:700}
+.vr-tx{min-height:38px;max-height:90px;overflow:auto;margin:10px 0;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--muted);font-style:italic}
+.vr-row{display:flex;justify-content:space-between;gap:10px}.vr-row button{flex:1;padding:11px;border-radius:999px;font-weight:900;font-size:14px}
+.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}
 .fol-btn{background:#2563eb;color:#fff;font-weight:800;font-size:12.5px;padding:7px 15px;border-radius:10px;white-space:nowrap;flex-shrink:0;line-height:1.2}.fol-btn.on{background:var(--surface-2);color:var(--text)}.fol-btn.sm{padding:4px 10px;font-size:11.5px;border-radius:8px}.pa-wrap{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-right:38px}.pa-wrap .post-author-row{margin-bottom:0;min-width:0}.fl-auth-row{display:flex;align-items:center;gap:8px}.fl-fol{border:1.5px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:8px;text-shadow:none;background:rgba(0,0,0,.15)}.fl-fol.on{opacity:.75}
 .people-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
 .people-main{display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0}
@@ -1137,6 +1153,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     </section>
   </main>
 
+  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · vocal vérifié avant envoi</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
   <div id="tag-sheet" role="dialog" aria-label="Identifier des personnes">
     <div class="tg-top"><button type="button" data-action="tag-cancel">Annuler</button><b>Identifier des personnes</b><button type="button" class="tg-ok" data-action="tag-ok">OK ✓</button></div>
     <div class="tg-stage"><div class="tg-media" id="tg-media"></div></div>
@@ -1318,6 +1335,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         <div>✨ <b>×5 Positrons</b> sur chaque action positive</div>
         <div>👑 <b>Anneau doré</b> autour de ta photo de profil</div>
         <div>✍️ <b>Verbe jusqu’à 1000 lettres</b> au lieu de 500</div>
+        <div>🎤 <b>Vocaux dans les commentaires</b> (30 s, vérifiés avant envoi)</div>
         <div>🎛️ <b>Déplace et colore</b> tes 4 sections d’accueil (appui long)</div>
         <div>🎁 <b>Récompense quotidienne ×5</b> pendant 21 jours</div>
         <div>👻 <b>Lecture discrète</b> : lis tes messages sans afficher « Vu » à l’autre personne</div>
@@ -1494,7 +1512,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "14/12 · 37";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "14/12 · 38";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -3125,10 +3143,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + mentionize(esc(c.text)) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + [6, 12, 9, 15, 7, 13, 10, 5, 11, 8].map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + "</span>" + fmtT(c.dur || 0) + '</button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
       '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
-      (mine ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
+      (mine && !c.voice ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
       "</div></div>";
   }
   // tri des commentaires : les plus aimés d’abord, les comptes boostés (O+ Plus) remontent, ton commentaire récent en haut
@@ -3166,7 +3184,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function commentFormHtml(post) {
     var rt = replyTarget && replyTarget.pid === post.id;
     return (rt ? '<div class="reply-chip">↩ Réponse à <b>' + esc(replyTarget.name) + '</b> <button type="button" data-action="reply-cancel">✕</button></div>' : "") +
-      '<form class="comment-input-form" data-comment-pid="' + esc(post.id) + '"><input type="text" placeholder="' + (rt ? "Ta réponse (+5 ✨)…" : "Ajouter un commentaire positif (+5 ✨)…") + '" required /><button type="submit">Envoyer</button></form>';
+      '<form class="comment-input-form" data-comment-pid="' + esc(post.id) + '"><input type="text" placeholder="' + (rt ? "Ta réponse (+5 ✨)…" : "Ajouter un commentaire positif (+5 ✨)…") + '" required />' + (PAID_ON ? '<button type="button" class="cm-mic" data-action="vc-start" data-pid="' + esc(post.id) + '" aria-label="Commentaire vocal (O+ Plus)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' : "") + '<button type="submit">Envoyer</button></form>';
   }
   function likedByLine(post) {
     var likes = post.likes || [], total = likes.length; if (!total) return "";
@@ -4123,6 +4141,77 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var pop = document.createElement("div"); pop.className = "positron-toast"; pop.textContent = "+" + pts.toLocaleString("fr-FR") + " ✨ · Don vérifié 💝";
       document.body.appendChild(pop); setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 2400);
     }).catch(function () { showBanner("Analyse impossible, réessaie."); });
+  }
+  /* ---------- Commentaires vocaux (O+ Plus) : 30 s max, transcrits par le téléphone, vérifiés comme un texte ---------- */
+  var vc = null, vcAudio = null;
+  function vcSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function vcStart(pid) {
+    if (!PAID_ON) return;
+    if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+ Plus."); openModal("modal-plus-backdrop"); return; }
+    if (vc) return;
+    var SR = vcSR();
+    if (!SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { showBanner("Micro indisponible sur cet appareil."); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      var mt = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); })[0] || "";
+      var rec = mt ? new MediaRecorder(st, { mimeType: mt }) : new MediaRecorder(st);
+      vc = { pid: pid, st: st, rec: rec, chunks: [], t0: Date.now(), fin: "", tmp: "", send: false, sr: null, srDone: !SR };
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) vc.chunks.push(e.data); };
+      rec.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); vc.recDone = true; vcFinish(); };
+      rec.start();
+      if (SR) {
+        try {
+          var r = new SR(); vc.sr = r; r.lang = "fr-FR"; r.continuous = true; r.interimResults = true;
+          r.onresult = function (e) { if (!vc) return; var f = "", t = ""; for (var i = 0; i < e.results.length; i++) { if (e.results[i].isFinal) f += e.results[i][0].transcript + " "; else t += e.results[i][0].transcript; } vc.fin = f; vc.tmp = t; $("vr-tx").textContent = (f + t).trim() || "…"; };
+          r.onend = function () { if (vc) { vc.srDone = true; vcFinish(); } };
+          r.onerror = function () { if (vc) { vc.srDone = true; vcFinish(); } };
+          r.start();
+        } catch (e) { vc.srDone = true; }
+      }
+      $("vr-tx").textContent = "Parle, ton texte s’écrit ici…";
+      $("vrec-bar").classList.add("open");
+      clearInterval(vcStart._t); vcStart._t = setInterval(function () {
+        if (!vc) { clearInterval(vcStart._t); return; }
+        var sec = Math.floor((Date.now() - vc.t0) / 1000); $("vr-time").textContent = fmtT(sec);
+        if (sec >= 30) vcStop(true);
+      }, 250);
+    }).catch(function () { showBanner("Autorise le micro dans les réglages du téléphone pour enregistrer un vocal."); });
+  }
+  function vcStop(send) {
+    if (!vc || vc.stopping) return;
+    vc.stopping = true; vc.send = send; vc.dur = Math.min(30, Math.round((Date.now() - vc.t0) / 1000));
+    clearInterval(vcStart._t); $("vrec-bar").classList.remove("open");
+    try { if (vc.rec.state !== "inactive") vc.rec.stop(); } catch (e) { vc.recDone = true; }
+    try { if (vc.sr) vc.sr.stop(); } catch (e) { vc.srDone = true; }
+    var me = vc; setTimeout(function () { if (vc === me) { me.srDone = true; me.recDone = true; vcFinish(); } }, 2500);
+    if (!send) { var x = vc; vc = null; try { x.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} try { if (x.sr) x.sr.abort(); } catch (e) {} }
+  }
+  function vcFinish() {
+    if (!vc || !vc.stopping || !vc.recDone || !vc.srDone) return;
+    var x = vc; vc = null;
+    if (!x.send) return;
+    var tx = (window.__vcFakeTx || (x.fin + " " + x.tmp)).replace(/\s+/g, " ").trim().slice(0, 1000);
+    if (x.dur < 1) { showBanner("Vocal trop court."); return; }
+    if (tx.length < 2) { showBanner("🎤 Vocal non envoyé : on n’a pas compris les mots. Parle plus distinctement, près du micro."); return; }
+    var ck = guardText(tx); if (!ck.ok) { showBanner("🛡️ Vocal refusé : " + ck.msg); return; }
+    var po = state.posts.filter(function (p) { return p.id === x.pid; })[0]; if (!po) return;
+    var b = new Blob(x.chunks, { type: (x.rec.mimeType || "audio/webm").split(";")[0] });
+    if (b.size > 5 * 1048576) { showBanner("Vocal trop lourd."); return; }
+    storeMedia(b, "audio").then(function (src) {
+      var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; if (par) openReplies[par.cid] = true;
+      po.comments.push({ id: newCid(), uid: ME_ID, text: tx, voice: src, dur: x.dur, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null;
+      syncPostGroup(po); persistState(); afterPostAction(po.id); rewardOnce("comment:" + po.id, 5, "Commentaire");
+      showBanner("🎤 Vocal publié");
+    }).catch(function () { showBanner("Envoi du vocal impossible."); });
+  }
+  function vcPlay(btn) {
+    var src = btn.dataset.src;
+    if (vcAudio && vcAudio._btn === btn && !vcAudio.paused) { vcAudio.pause(); return; }
+    if (vcAudio) { try { vcAudio.pause(); } catch (e) {} }
+    var a = new Audio(src); a._btn = btn; vcAudio = a;
+    var set = function (on) { btn.classList.toggle("playing", on); btn.querySelector(".vp").textContent = on ? "❚❚" : "▶"; };
+    a.onplay = function () { set(true); }; a.onpause = a.onended = function () { set(false); };
+    a.play().catch(function () { set(false); showBanner("Lecture impossible."); });
   }
   /* ---------- Identifier des personnes sur une photo ou une vidéo ---------- */
   var TAG_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.6-4.6 4.1-7.2 8.5-7.2s7.9 2.6 8.5 7.2z"/></svg>';
@@ -7658,6 +7747,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         return;
       }
       if (act === "open-people") { openPeople(tr.dataset.kind, tr.dataset.uid); return; }
+      if (act === "vc-start") { vcStart(tr.dataset.pid); return; }
+      if (act === "vc-stop") { vcStop(true); return; }
+      if (act === "vc-cancel") { vcStop(false); return; }
+      if (act === "vc-play") { vcPlay(tr); return; }
       if (act === "tag-toggle") { var tw = tr.closest(".post-media-wrap"); if (tw) tw.classList.toggle("tags-on"); return; }
       if (act === "tag-rm") { removeTag(tr.dataset.pid, tr.dataset.uid); openMenuPid = ""; if ($("modal-people-backdrop").classList.contains("open") && /identifiées/.test($("people-title").textContent)) openTagList(tr.dataset.pid); rerenderSoft(); return; }
       if (act === "tag-list") { openTagList(tr.dataset.pid); return; }
@@ -8562,7 +8655,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var edPend = {}; state.posts.forEach(function (p) { (p.comments || []).forEach(function (c) { if (c._ed) edPend[c.id] = c; }); });
     comments.forEach(function (c) {
       var par = c.parent && cById[c.parent], pe = edPend[c.id];
-      (byPostC[c.post_id] = byPostC[c.post_id] || []).push({ id: c.id, uid: sbLocal(c.author), text: pe ? pe.text : c.body, edited: !!(pe || c.edited) || undefined, _ed: pe ? 1 : undefined, likes: cLikes(c.id), parent: c.parent || null, replyTo: par ? name(par.author) : null, at: sbTime(c.created_at), _r: 1 });
+      (byPostC[c.post_id] = byPostC[c.post_id] || []).push({ id: c.id, uid: sbLocal(c.author), text: pe ? pe.text : c.body, edited: !!(pe || c.edited) || undefined, _ed: pe ? 1 : undefined, likes: cLikes(c.id), parent: c.parent || null, replyTo: par ? name(par.author) : null, at: sbTime(c.created_at), voice: c.voice || undefined, dur: c.voice_dur || undefined, _r: 1 });
     });
     var oldById = {}; state.posts.forEach(function (p) { oldById[p.id] = p; });
     var remote = rows.map(function (row) { return sbPostFromRow(row, byPostL[row.id], byPostC[row.id], oldById[row.id]); });
@@ -8742,7 +8835,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         }
         if (c.uid !== ME_ID || c._r || c._sending) return;
         c._sending = true;
-        jobs.push(sbTry("com:" + c.id, SB.from("comments").insert({ id: c.id, post_id: id, body: c.text, parent: c.parent || null })).then(function (ok) {
+        jobs.push(sbTry("com:" + c.id, (c.voice ? sbUpload(c.voice, "audio").then(function (u) { c.voice = u; return SB.from("comments").insert({ id: c.id, post_id: id, body: c.text, parent: c.parent || null, voice: u, voice_dur: c.dur || 0 }); }) : SB.from("comments").insert({ id: c.id, post_id: id, body: c.text, parent: c.parent || null }))).then(function (ok) {
           c._sending = false;
           if (ok === true) c._r = 1; else if (ok === "neg") p.comments = p.comments.filter(function (x) { return x !== c; });
           changed = true;
