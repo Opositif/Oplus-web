@@ -610,6 +610,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .vr-row{display:flex;justify-content:space-between;gap:10px}.vr-row button{flex:1;padding:11px;border-radius:999px;font-weight:900;font-size:14px}
 .vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}
 .fol-btn{background:#2563eb;color:#fff;font-weight:800;font-size:12.5px;padding:7px 15px;border-radius:10px;white-space:nowrap;flex-shrink:0;line-height:1.2}.fol-btn.on{background:var(--surface-2);color:var(--text)}.fol-btn.sm{padding:4px 10px;font-size:11.5px;border-radius:8px}.pa-wrap{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-right:38px}.pa-wrap .post-author-row{margin-bottom:0;min-width:0}.fl-auth-row{display:flex;align-items:center;gap:8px}.fl-fol{border:1.5px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:8px;text-shadow:none;background:rgba(0,0,0,.15)}.fl-fol.on{opacity:.75}
+.people-row{padding-left:6px!important;padding-right:2px}.liked-by .u-link{font:inherit;color:inherit;padding:0;background:none}.liked-by .lb-av{padding:2px;flex-shrink:0}
 .people-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
 .people-main{display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0}
 .post-card{position:relative}
@@ -1512,7 +1513,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "14/12 · 38";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "14/12 · 39";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -3191,7 +3192,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var fl = likes.filter(function (id) { return id !== ME_ID && state.following.indexOf(id) > -1; });
     if (fl.length) {
       var first = state.users[fl[0]] || { name: "Membre" }, others = total - 1;
-      return '<div class="liked-by"><span class="lb-av">' + avatarHtml(fl[0]) + "</span><span>Aimé par <b>" + esc(first.name) + "</b>" + (others > 0 ? ' et <button type="button" class="u-link" data-action="open-likers" data-pid="' + esc(post.id) + '"><b>' + others + " autre" + (others > 1 ? "s" : "") + "</b></button>" : "") + "</span></div>";
+      return '<div class="liked-by"><button type="button" class="lb-av" data-action="open-profile" data-uid="' + esc(fl[0]) + '">' + avatarHtml(fl[0]) + '</button><span>Aimé par <button type="button" class="u-link" data-action="open-profile" data-uid="' + esc(fl[0]) + '"><b>' + esc(first.name) + "</b></button>" + (others > 0 ? ' et <button type="button" class="u-link" data-action="open-likers" data-pid="' + esc(post.id) + '"><b>' + others + " autre" + (others > 1 ? "s" : "") + "</b></button>" : "") + "</span></div>";
     }
     if (total === 1 && likes[0] === ME_ID) return '<div class="liked-by"><span>Aimé par <b>toi</b></span></div>';
     return '<div class="liked-by"><button type="button" class="u-link" data-action="open-likers" data-pid="' + esc(post.id) + '"><b>' + total + "</b> J’aime</button></div>";
@@ -7440,6 +7441,25 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.35) { if (dx > 0) openStudioSheet("prisme", false); else goToScreen("dm", { peer: null }); }
       else if (dy < -70 && Math.abs(dy) > Math.abs(dx) * 1.35 && homeEl.scrollHeight - homeEl.clientHeight - homeEl.scrollTop < 6 && !(e.target.closest && e.target.closest("#home-search-results"))) goToScreen("fil");
     }, { passive: true });
+    /* profil : balayer vers la droite pour revenir là où on était */
+    var prEl = $("screen-profile"), px0 = 0, py0 = 0, pOn = false, pDx = 0;
+    prEl.addEventListener("touchstart", function (e) {
+      var t = e.touches && e.touches[0]; pOn = false; pDx = 0; if (!t || e.touches.length > 1) return;
+      if (e.target.closest && e.target.closest("input,textarea,.sugg-row,.car-track,.profile-tabs,[data-noswipe]")) return;
+      px0 = t.clientX; py0 = t.clientY; pOn = true;
+    }, { passive: true });
+    prEl.addEventListener("touchmove", function (e) {
+      if (!pOn) return; var t = e.touches[0], dx = t.clientX - px0, dy = t.clientY - py0;
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { pOn = false; prEl.style.transform = ""; return; }
+      if (dx > 10 && dx > Math.abs(dy) * 1.3) { pDx = dx; prEl.style.transition = "none"; prEl.style.transform = "translateX(" + Math.min(dx * 0.6, 160) + "px)"; }
+    }, { passive: true });
+    var prEnd = function () {
+      if (!pOn) return; pOn = false;
+      prEl.style.transition = "transform .18s ease"; prEl.style.transform = "";
+      setTimeout(function () { prEl.style.transition = ""; }, 200);
+      if (pDx > 80) goBack();
+    };
+    prEl.addEventListener("touchend", prEnd, { passive: true }); prEl.addEventListener("touchcancel", function () { pOn = false; prEl.style.transform = ""; }, { passive: true });
     var filEl = $("screen-fil"), fy0 = 0, fTop = false;
     filEl.addEventListener("touchstart", function (e) { if (e.touches && e.touches[0]) { fy0 = e.touches[0].clientY; fTop = filEl.scrollTop <= 0; } }, { passive: true });
     filEl.addEventListener("touchend", function (e) { if (!fTop || !e.changedTouches || !e.changedTouches[0]) return; if (e.changedTouches[0].clientY - fy0 > 110 && filEl.scrollTop <= 0) goToScreen("home"); }, { passive: true });
@@ -8994,7 +9014,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   verifyHooks.refuse = function (rid) { return SB.rpc("oplus_refuse_verify", { req: +rid }).then(function (r) { if (r.error) throw r.error; }); };
   }
   function sbStart(session, fresh) {
-    SBU = session.user.id; SBMAIL = session.user.email || "";
+    SBU = session.user.id; SBMAIL = session.user.email || ""; try { if (SB.auth.startAutoRefresh) SB.auth.startAutoRefresh(); } catch (e) {}
     setTimeout(sbLoadVerified, 1500);
     var meta = session.user.user_metadata || {};
     var switched = state.sbUid !== SBU;
@@ -9107,7 +9127,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var sbLocalLogout = null;
   function sbLogout() {
     clearInterval(sbPullT); sbPush();
-    SB.auth.signOut().catch(function () {}).then(function () { SBU = null; sbSnap = null; if (sbLocalLogout) sbLocalLogout(); });
+    try { var me0 = SBU; acctSaveList(acctList().map(function (x) { if (x.key === me0) delete x.rt; return x; })); } catch (e) {}
+    SB.auth.signOut({ scope: "local" }).catch(function () {}).then(function () { SBU = null; sbSnap = null; if (sbLocalLogout) sbLocalLogout(); });
   }
   function sbBoot() {
     try { $("au-lid").placeholder = "Adresse e-mail"; } catch (e) {}
@@ -9457,7 +9478,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
     // plusieurs comptes : on garde le jeton de chaque compte pour passer de l’un à l’autre sans mot de passe
     acctHooks.current = function () { return SBU || ""; };
-    SB.auth.onAuthStateChange(function (ev, ses) { if (ses && ses.user && ses.user.id === SBU && ses.refresh_token) acctRemember({ rt: ses.refresh_token, email: ses.user.email || "" }); });
+    /* chaque nouveau jeton est rangé sur SON compte (même pendant un changement de compte) */
+    var sbTokenFor = function (uid, rt, mail) { var l = acctList(), hit = false; l.forEach(function (x) { if (x.key === uid) { x.rt = rt; if (mail) x.email = mail; hit = true; } }); if (hit) acctSaveList(l); };
+    SB.auth.onAuthStateChange(function (ev, ses) {
+      if (!ses || !ses.user || !ses.refresh_token) return;
+      if (ses.user.id === SBU) acctRemember({ rt: ses.refresh_token, email: ses.user.email || "" }); else sbTokenFor(ses.user.id, ses.refresh_token, ses.user.email || "");
+    });
+    /* quitter un compte sans le déconnecter du serveur (sinon il faudrait retaper le mot de passe) */
+    var sbPark = function () { try { if (SB.auth.stopAutoRefresh) SB.auth.stopAutoRefresh(); } catch (e) {} SBU = null; sbSnap = null; state.session = null; sbSave(); };
     var sbKeepToken = function () { return SB.auth.getSession().then(function (r) { var ses = r && r.data && r.data.session; if (ses && SBU) acctRemember({ rt: ses.refresh_token, email: ses.user.email || "" }); }).catch(function () {}); };
     acctHooks.switchTo = function (en) {
       closeModal("modal-accounts-backdrop"); showBanner("Changement de compte…");
@@ -9467,7 +9495,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (!ses) {
           acctSaveList(acctList().map(function (x) { if (x.key === en.key) delete x.rt; return x; }));
           showBanner("Reconnecte-toi une fois à ce compte (" + (en.email || en.handle) + ").");
-          return SB.auth.signOut({ scope: "local" }).catch(function () {}).then(function () { SBU = null; sbSnap = null; state.session = null; sbSave(); showAuth(); $("au-tab-in").click(); try { $("au-lid").value = en.email || ""; } catch (e) {} });
+          sbPark(); showAuth(); $("au-tab-in").click(); try { $("au-lid").value = en.email || ""; } catch (e) {}
+          return;
         }
         return sbStart(ses, false).then(function () { goToScreen("home"); try { rerenderSoft(); } catch (e) {} showBanner("Connecté en tant que " + (state.users[ME_ID].name || "") + " ✓"); });
       }).catch(function () { showBanner("Changement impossible, réessaie."); });
@@ -9475,8 +9504,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     acctHooks.add = function () {
       closeModal("modal-accounts-backdrop");
       clearInterval(sbPullT); try { sbPush(); } catch (e) {}
-      sbKeepToken().then(function () { return SB.auth.signOut({ scope: "local" }).catch(function () {}); }).then(function () {
-        SBU = null; sbSnap = null; state.session = null; sbSave(); showAuth(); $("au-tab-up").click();
+      sbKeepToken().then(function () {
+        sbPark(); showAuth(); $("au-tab-up").click();
         showBanner("Crée ou connecte ton autre compte. Tu pourras revenir en un appui.");
       });
     };
