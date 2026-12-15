@@ -233,7 +233,11 @@ body[data-theme="dark"] .eclair-new-btn{background:#16181c!important;border:1px 
 
 .mention{color:#2563eb;font-weight:800;background:none;padding:0;border:0;font:inherit;cursor:pointer}
 #auth-screen{position:fixed;inset:0;z-index:200;background:#000;color:#fff;display:none;overflow-y:auto;padding:28px 22px}
-#auth-screen.open{display:block}
+#auth-screen.open{display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+#auth-screen.open::before,#auth-screen.open::after{content:"";flex:1 0 0}#auth-screen>*{flex-shrink:0}
+.pw-wrap{position:relative;display:block}.pw-wrap>input{padding-right:48px!important;margin-bottom:0!important;margin-top:0!important}
+.pw-eye{position:absolute;right:6px;top:0;height:100%;width:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer;padding:0}
+.pw-eye svg{width:22px;height:22px;pointer-events:none}.pw-eye.on{opacity:1}
 /* barre d’état iPhone : bande unie (évite le flou de Safari en haut) */
 .comment-bubble[data-lp-cid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
 .comment-bubble.lp-on{transform:scale(.97)}
@@ -1515,7 +1519,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "15/12 · 42";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "15/12 · 43";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4404,6 +4408,30 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   var RESERVED = ["admin", "oplus", "support", "moderation", "moderateur", "official", "officiel", "positif", "anthropic", "claude"];
   function authErr(m) { var e = $("au-err"); e.textContent = m; e.style.display = m ? "block" : "none"; }
+  /* petit œil pour afficher / cacher un mot de passe (tous les champs mot de passe de l’appli) */
+  var PW_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var PW_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function pwEyes() {
+    var list = document.querySelectorAll('input[type="password"]:not([data-eye])');
+    for (var i = 0; i < list.length; i++) {
+      var inp = list[i]; inp.setAttribute("data-eye", "1");
+      var w = document.createElement("span"); w.className = "pw-wrap";
+      try { var cs = getComputedStyle(inp); w.style.marginBottom = cs.marginBottom; w.style.marginTop = cs.marginTop; } catch (e) {}
+      inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+      var b = document.createElement("button"); b.type = "button"; b.className = "pw-eye"; b.setAttribute("aria-label", "Afficher le mot de passe"); b.innerHTML = PW_EYE;
+      w.appendChild(b);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".pw-eye"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var inp = b.parentNode.querySelector("input"); if (!inp) return;
+    var show = inp.type === "password"; inp.type = show ? "text" : "password";
+    b.innerHTML = show ? PW_EYE_OFF : PW_EYE; b.classList.toggle("on", show);
+    b.setAttribute("aria-label", show ? "Cacher le mot de passe" : "Afficher le mot de passe");
+  }, true);
+  try { var pwT = 0; new MutationObserver(function () { if (pwT) return; pwT = requestAnimationFrame(function () { pwT = 0; pwEyes(); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  pwEyes();
   function showAuth() { $("auth-screen").classList.add("open"); authErr(""); if (!introSeen()) openIntro(); }
   /* ---------- Écrans de présentation (première ouverture) ---------- */
   var INTRO_KEY = "oplus_intro_v1";
@@ -9081,15 +9109,20 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function sbLogin() {
     var id = $("au-lid").value.trim().toLowerCase(), pw = $("au-lpw").value;
-    if (id.indexOf("@") < 1) return authErr("Connecte-toi avec ton adresse e-mail.");
+    if (!id || !pw) return authErr("Écris ton nom d’utilisateur (ou ton e-mail) et ton mot de passe.");
     authErr("Connexion…");
-    SB.auth.signInWithPassword({ email: id, password: pw }).then(function (res) {
+    var byHandle = id.indexOf("@") < 1;
+    (byHandle ? SB.rpc("login_email", { h: id.replace(/^@/, ""), pw: pw }).then(function (r) {
+      if (r.error) { var m = sbErrMsg(r.error); throw { ui: /essais/i.test(m) ? "Trop d’essais. Attends 15 minutes ou connecte-toi avec ton e-mail." : /login_email|function|schema cache/i.test(m) ? "La connexion par nom d’utilisateur n’est pas encore activée sur le serveur. Utilise ton adresse e-mail pour l’instant." : "Connexion impossible : " + m }; }
+      if (!r.data) throw { ui: "Nom d’utilisateur ou mot de passe incorrect." };
+      return r.data;
+    }) : Promise.resolve(id)).then(function (mail) { return SB.auth.signInWithPassword({ email: mail, password: pw }); }).then(function (res) {
       if (res.error) {
         var m = sbErrMsg(res.error);
         return authErr(/confirm/i.test(m) ? "Confirme d’abord ton adresse e-mail (lien reçu par e-mail)." : /invalid/i.test(m) ? "E-mail ou mot de passe incorrect." : "Connexion impossible : " + m);
       }
       authErr(""); sbStart(res.data.session, false);
-    }).catch(function (e) { authErr("Serveur injoignable. Vérifie ta connexion internet. (" + sbErrMsg(e) + ")"); });
+    }).catch(function (e) { if (e && e.ui) return authErr(e.ui); authErr("Serveur injoignable. Vérifie ta connexion internet. (" + sbErrMsg(e) + ")"); });
   }
   function sbCheckPw(acc, pw) {
     return SB.auth.signInWithPassword({ email: SBMAIL, password: pw }).then(function (r) { return !r.error; }).catch(function () { return false; });
@@ -9136,7 +9169,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     SB.auth.signOut({ scope: "local" }).catch(function () {}).then(function () { SBU = null; sbSnap = null; if (sbLocalLogout) sbLocalLogout(); });
   }
   function sbBoot() {
-    try { $("au-lid").placeholder = "Adresse e-mail"; } catch (e) {}
+    try { $("au-lid").placeholder = "Nom d’utilisateur ou e-mail"; } catch (e) {}
     SB.auth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
       if (s) sbStart(s, false);
