@@ -706,6 +706,30 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 /* ===== Anneaux : or, bulles de stories ===== */
 .pf-ring.gold{background:conic-gradient(#f5c542,#fff3b0,#d89b1d,#fff3b0,#f5c542);box-shadow:0 0 14px rgba(245,197,66,.55)}
 .avatar-circle.gold{box-shadow:0 0 0 2.5px #f5c542,0 0 10px rgba(245,197,66,.7)}
+.avatar-circle.dia{box-shadow:0 0 0 2.5px #e2e8f0,0 0 10px rgba(255,255,255,.75)}
+.pf-ring.dia{background:conic-gradient(from 20deg,#f8fafc,#94a3b8,#ffffff,#cbd5e1,#64748b,#f8fafc,#e2e8f0,#94a3b8,#f8fafc);box-shadow:0 0 16px rgba(255,255,255,.4);position:relative}
+.pf-ring.dia::after{content:"✦";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;color:#fff;font-size:14px;line-height:14px;text-align:center;text-shadow:0 0 8px #fff;animation:diaOrbit 6s linear infinite;pointer-events:none}
+@keyframes diaOrbit{from{transform:rotate(0deg) translateY(calc(-50% - 50px)) rotate(0deg)}to{transform:rotate(360deg) translateY(calc(-50% - 50px)) rotate(-360deg)}}
+.pf-ring.dia.inner::after,.sb-ring .pf-ring.dia::after{display:none}
+.pf-ring .pf-ring.dia.inner{margin:0;padding:3px;display:block;animation:none;box-shadow:0 0 0 2px var(--surface)}
+.pf-ring .pf-ring.dia.inner .profile-photo-lg{border-width:2px}
+.plus-card{max-height:92vh;overflow-y:auto}
+.pl-tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:14px;margin:2px 0 12px}
+.pl-tabs button{flex:1;padding:9px;border-radius:11px;font-weight:900;font-size:14px;color:var(--muted)}.pl-tabs button.on{background:var(--text);color:var(--bg)}
+.pl-head{text-align:center}.pl-head h3{font-size:26px;font-weight:900;margin:4px 0 0}.pl-head p{font-size:13px;color:var(--muted);margin:2px 0 10px}.pl-head p b{color:var(--text);font-size:19px}
+.pl-av{width:66px;height:66px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;padding:4px}
+.pl-av span{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#334155,#64748b);border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:22px}
+.pl-gift{border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}.pl-gift b{display:block;font-size:14px}.pl-gift small{color:var(--muted)}
+.pl-list{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:4px 12px;margin-bottom:12px}
+.pl-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.3}.pl-row:last-child{border:0}.pl-row i{font-style:normal;width:20px;flex:none;text-align:center}.pl-row small{display:block;color:var(--muted);font-size:11.5px}
+.pl-inc{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:7px 0 3px}
+.pl-cta{width:100%;padding:14px;border-radius:15px;font-weight:900;font-size:15px}.pl-cta[disabled]{opacity:.6}
+.pa.sl,.fl-act.sl{color:#f5b70a!important}.pa.sl svg,.fl-act.sl svg{fill:#f5b70a;stroke:#f5b70a}
+.sl-n{font-size:11px;font-weight:900;color:#f5b70a;margin-left:2px}
+.sl-pop{position:fixed;left:50%;top:45%;font-size:96px;transform:translate(-50%,-50%) scale(.2);opacity:0;z-index:9999;pointer-events:none;animation:slPop .9s ease-out forwards;filter:drop-shadow(0 0 24px rgba(245,183,10,.8))}
+@keyframes slPop{30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.pf-grid.pf-reorder .pf-cell{animation:pfWig .28s ease-in-out infinite alternate}.pf-grid.pf-reorder .pf-cell.pf-drag{animation:none;transform:scale(1.08);z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:.92;outline:2px solid #f5c542}
+@keyframes pfWig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
 .boost-tag{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#92400e;background:linear-gradient(135deg,#fde68a,#f59e0b);padding:1px 7px;border-radius:999px}
 .st-bubble{position:relative;flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;scroll-snap-align:start}
 .sb-ring.pf-ring{margin:0;padding:3px}
@@ -1336,21 +1360,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" data-action="close-modal" data-modal="modal-share-backdrop" class="btn-soft">Fermer</button></div>
 </div></div>
 
-<div id="modal-plus-backdrop" class="modal-backdrop"><div class="modal-card">
-  <div style="text-align:center"><div style="font-size:32px">✨</div><h3 style="font-size:20px;font-weight:900">Abonnement O+</h3><p style="font-size:13px;color:var(--muted);margin:6px 0 12px">0,99 € par mois · sans engagement</p></div>
-  <div style="background:var(--surface-2);border-radius:16px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
-    <div>💎 <b>100 000 Positrons offerts</b> dès ton premier abonnement (une seule fois)</div>
-    <div>🚀 <b>Boost de visibilité</b> : ton profil et tes posts passent en premier</div>
-        <div>✨ <b>×5 Positrons</b> sur chaque action positive</div>
-        <div>👑 <b>Anneau doré</b> autour de ta photo de profil</div>
-        <div>✍️ <b>Verbe jusqu’à 1000 lettres</b> au lieu de 500</div>
-        <div>🎤 <b>Vocaux dans les commentaires</b> (30 s, vérifiés avant envoi)</div>
-        <div>🎛️ <b>Déplace et colore</b> tes 4 sections d’accueil (appui long)</div>
-        <div>🎁 <b>Récompense quotidienne ×5</b> pendant 21 jours</div>
-        <div>👻 <b>Lecture discrète</b> : lis tes messages sans afficher « Vu » à l’autre personne</div>
-  </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button type="button" data-action="close-modal" data-modal="modal-plus-backdrop" class="btn-soft">Fermer</button><button type="button" data-action="activate-plus" class="plus-cta-btn" style="font-size:13px;padding:10px 16px">S’abonner · 0,99 €/mois</button></div>
-</div></div>
+<div id="modal-plus-backdrop" class="modal-backdrop"><div class="modal-card plus-card" id="plus-modal-body"></div></div>
 
 <div id="modal-account-backdrop" class="modal-backdrop"><div class="modal-card">
   <button type="button" class="modal-back" data-action="close-modal" data-modal="modal-account-backdrop" aria-label="Retour">←</button>
@@ -1521,7 +1531,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "15/12 · 46";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "15/12 · 47";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2100,7 +2110,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
   }
   function migrateState() {
-    if (!PAID_ON) state.isPlus = false; // abonnement en pause : aucun avantage payant actif
+    if (!PAID_ON) { state.isPlus = false; state.plusTier = 0; } // abonnement en pause : aucun avantage payant actif
+    if (PAID_ON && state.isPlus && !state.plusTier) state.plusTier = 1;
+    try { plusPayout(); } catch (e) {}
     // photo de profil : copie de secours gardée sur le téléphone
     try { var meU = state.users && state.users[ME_ID], la = localStorage.getItem("oplus_avatar_" + ((state.acct && state.acct.username) || ME_ID)); if (meU && la && (!meU.avatar || String(meU.avatar).indexOf(MPH) === 0 || /_blob\//.test(meU.avatar))) meU.avatar = la; } catch (e) {}
     registerMySounds();
@@ -3364,6 +3376,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var seen = (state.seenP || {})[p.id]; if (seen && p.uid !== ME_ID) sc -= 22 * Math.min(3, seen); // déjà vu : laisse la place au nouveau
     if ((p.likes || []).indexOf(ME_ID) > -1) sc -= 8;
     if (isPlusUser(p.uid)) sc += 200;
+    sc += slBoost(p);
     sc += rankJitter(String(p.id)) * 9;                                             // un peu de découverte
     return sc;
   }
@@ -3429,13 +3442,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return '<article class="post-card ad-card"><div class="ad-tag">Sponsorisé</div><div class="ad-body" style="background:linear-gradient(135deg,' + ad.c[0] + "," + ad.c[1] + ')"><span class="ad-emoji">' + ad.e + "</span><div><b>" + esc(ad.brand) + "</b><p>" + esc(ad.text) + '</p></div></div><div class="ad-foot"><span>🎯 Ciblé : ' + tag + '</span><button type="button" data-action="ad-info" data-ad="' + ad.id + '">Pourquoi cette pub ?</button><button type="button" class="btn-dark" style="padding:7px 12px;font-size:12px" data-action="ad-click" data-ad="' + ad.id + '">En savoir plus</button></div></article>';
   }
   function withAds(list, fn) {
-    if (!ADS_ON) return list.map(fn).join("");
+    if (!ADS_ON || plusTier() >= 2) return list.map(fn).join("");
     var out = [];
     list.forEach(function (p, i) { out.push(fn(p)); if ((i + 1) % 4 === 0) out.push(adCardHtml(pickAd(i))); });
     return out.join("");
   }
   function withAdsFlash(list) {
-    if (!ADS_ON) return list.map(flashItemHtml).join("");
+    if (!ADS_ON || plusTier() >= 2) return list.map(flashItemHtml).join("");
     var out = [];
     list.forEach(function (p, i) {
       out.push(flashItemHtml(p));
@@ -3505,7 +3518,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   /* O+ : lecture discrète (on lit sans envoyer le « Vu ») */
   /* O+ : textes Verbe jusqu’à 1000 caractères (500 sinon) */
-  function verbeMax() { return PAID_ON && state.isPlus ? 1000 : 500; }
+  function verbeMax() { var t = plusTier(); return t >= 2 ? 5000 : t >= 1 ? 1000 : 500; }
   function ghostRead() { return !!(PAID_ON && state.isPlus && state.ghostRead); }
   var dmHooks = { markRead: function () {}, remove: function () { return Promise.resolve(); }, clear: function () { return Promise.resolve(); } };
   function lastTime(id) { var t = dmVisible(id); return t.length ? t[t.length - 1].time : ((state.groups || {})[id] ? (state.groups[id].at || 0) : 0); }
@@ -4240,7 +4253,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function vcSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   function vcStart(pid) {
     if (!PAID_ON) return;
-    if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openModal("modal-plus-backdrop"); return; }
+    if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openPlusModal(1); return; }
     if (vc) return;
     var SR = vcSR();
     if (!SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
@@ -4449,7 +4462,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par Opositif</h4><p>Opositif ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans Opositif ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
     { id: "rules", t: "Règles de la communauté et modération", h: "<p>Opositif est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
     { id: "report", t: "Signalement, blocage et recours", h: "<h4>Signaler</h4><p>Utilisez 🚩 sur une publication, un commentaire, un Times, un message ou un profil. Choisissez un motif (dont « Droits d’auteur / musique ») et ajoutez des précisions. Chaque signalement est examiné ; les contenus manifestement illicites sont retirés rapidement et vous êtes informé de la décision.</p><h4>Contenus gravement illicites</h4><p>Pédocriminalité, terrorisme, haine : signalez aussi sur <b>PHAROS</b> (internet-signalement.gouv.fr). Cyberharcèlement : <b>3018</b> (gratuit, anonyme). Danger immédiat : <b>17</b> ou <b>112</b>.</p><h4>Bloquer</h4><p>Un utilisateur bloqué ne voit plus vos contenus et vous ne voyez plus les siens. Vous retrouvez et débloquez les personnes dans Réglages → Utilisateurs bloqués.</p><h4>Décisions de modération</h4><p>Quand un de vos contenus est retiré ou votre compte restreint, vous recevez une explication : ce qui est reproché, la règle concernée, si la décision a été prise automatiquement, et comment la contester.</p><h4>Recours</h4><p>Réglages → Faire un recours, gratuitement, dans les 6 mois. Votre demande est réexaminée par un humain et vous recevez une réponse motivée.</p><h4>Médiation</h4><p>En cas de désaccord persistant, vous pouvez saisir un organe de règlement extrajudiciaire des litiges certifié : <b>[ORGANE]</b>, ou le juge.</p>" },
-    { id: "plus", t: "O+, positrons et badges", h: "<h4>O+</h4><p>Abonnement de <b>0,99 € TTC par mois</b> : 100 000 positrons offerts une seule fois au premier abonnement, boost de visibilité, positrons ×5, anneau doré, lecture discrète des messages (sans afficher « Vu »), textes Verbe jusqu’à 1000 caractères (au lieu de 500), commentaires vocaux, sections d’accueil déplaçables et colorables. Sans engagement, résiliable à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
+    { id: "plus", t: "O+, O++, positrons et badges", h: "<h4>O+ et O++</h4><p><b>O+</b> : abonnement de <b>0,99 € TTC par mois</b> : 8 334 positrons versés chaque mois (100 000 par an), boost de visibilité, positrons ×5, récompense quotidienne ×5, anneau doré, commentaires vocaux, réorganisation du profil, sections d’accueil colorables, lecture discrète des messages, textes Verbe jusqu’à 1 000 caractères.</p><p><b>O++</b> : abonnement de <b>4,99 € TTC par mois</b> : tout O+, plus 83 334 positrons versés chaque mois (1 000 000 par an), anneau diamant, super likes (un par publication, qui mettent la publication en avant pendant 48 h), vidéos jusqu’à 10 minutes (Prisme) et 1 minute (Flash), textes Verbe jusqu’à 5 000 caractères, positrons ×10, aucune publicité, idées comptées double, signalements traités en priorité (la décision de modération reste la même pour tous).</p><p>Sans engagement, résiliables à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
     { id: "donations", t: "Dons aux associations", h: "<p>Opositif n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
     { id: "ads", t: "Publicité et personnalisation", h: "<p>Les publicités sont clairement marquées <b>« Sponsorisé »</b>. Leur choix repose sur vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez, regardez et choisissez.</p><p>Vous pouvez à tout moment modifier vos centres d’intérêt, effacer le profil ou <b>désactiver la personnalisation</b> dans Réglages. Aucune donnée n’est vendue à des annonceurs. Dans cette version, les publicités sont des démonstrations sans annonceur réel.</p>" },
     { id: "minors", t: "Protection des mineurs", h: "<p>Opositif est ouvert à partir de <b>13 ans</b>. La date de naissance est demandée à l’inscription. <b>Avant 15 ans</b>, l’accord d’un parent ou tuteur est obligatoire : son adresse e-mail et son autorisation sont enregistrées avec le compte. Pour les mineurs : <b>compte privé par défaut</b>, pas de publicité personnalisée, contenus sensibles floutés, signalement en un geste.</p><p>Un parent peut demander à tout moment la suppression du compte de son enfant en écrivant à <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><p>Les contenus sexuels, violents ou mettant en danger des mineurs sont interdits, supprimés et, si nécessaire, transmis aux autorités. Signalez toute situation préoccupante avec 🚩.</p><p>Besoin d’aide : <b>119</b> (Enfance en danger, 24h/24), <b>3018</b> (cyberharcèlement), <b>17</b> ou <b>112</b> en cas de danger immédiat.</p>" },
@@ -4584,28 +4597,39 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       showBanner(on ? "✓ Compte certifié" : "Certification retirée");
     }).catch(function (e) { showBanner("Impossible : " + ((e && e.message) || "erreur")); });
   }
+  var VR_NETS = [["instagram", "Instagram", "https://www.instagram.com/"], ["tiktok", "TikTok", "https://www.tiktok.com/@"], ["youtube", "YouTube", "https://www.youtube.com/@"], ["x", "X", "https://x.com/"], ["site", "Site web", ""]];
+  var VR_CATS = [["createur", "🎨 Créateur·rice"], ["perso", "⭐ Personnalité"], ["marque", "🏢 Marque / entreprise"], ["asso", "💚 Association"], ["media", "📰 Média"]];
   function openVerifyRequest() {
     var me = state.users[ME_ID], rq = state.verifyReq || {};
     if (me.verified) { showBanner("✓ Ton compte est déjà certifié"); return; }
-    if (!rq.code) { rq = state.verifyReq = { code: "OPLUS-" + Math.random().toString(36).slice(2, 6).toUpperCase(), status: "" }; persistState(); }
-    var waiting = rq.status === "waiting";
-    $("acc-modal-body").innerHTML = '<div style="display:flex;justify-content:center;font-size:46px;margin-top:4px">' + VBADGE + '</div><h3 style="font-size:18px;font-weight:900;text-align:center;margin:4px 0 8px">Demander la certification</h3>' +
-      '<p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px">Le badge ✓ montre qu’un compte appartient bien à la personne, la marque ou la structure qu’il représente. Il est accordé par l’équipe Opositif, gratuitement.</p>' +
+    if (!rq.code) { rq = state.verifyReq = { code: "OPOSITIF-" + Math.random().toString(36).slice(2, 6).toUpperCase(), status: "" }; persistState(); }
+    var waiting = rq.status === "waiting", cat = rq.cat || "";
+    $("acc-modal-body").innerHTML = '<div style="display:flex;justify-content:center;font-size:46px;margin-top:4px">' + VBADGE + '</div><h3 style="font-size:18px;font-weight:900;text-align:center;margin:4px 0 6px">Demander la certification</h3>' +
+      '<p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px;text-align:center">Gratuit. Le badge ✓ montre que le compte est bien le vrai.</p>' +
       (waiting ? '<div class="mod-card" style="margin:0 0 10px">⏳ Demande envoyée le ' + new Date(rq.at).toLocaleDateString("fr-FR") + ". On te prévient dès qu’elle est examinée.</div>" : "") +
-      '<div style="font-size:13px;line-height:1.55;margin-bottom:10px"><b>1.</b> Ajoute ce code dans la bio de ton compte sur un autre réseau (Instagram, TikTok, X, YouTube…) :<div style="font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;margin:8px 0;padding:8px;border-radius:12px;background:var(--surface-2)">' + esc(rq.code) + "</div><b>2.</b> Colle le lien de ce compte ci-dessous et envoie.<br><b>3.</b> On vérifie que le code est bien là. Tu pourras l’enlever ensuite.</div>" +
-      '<input id="vr-link" type="url" placeholder="https://www.instagram.com/tonpseudo" value="' + esc(rq.link || "") + '" autocapitalize="none" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);margin-bottom:8px">' +
-      '<textarea id="vr-note" rows="2" placeholder="Qui es-tu ? (facultatif : artiste, marque, association…)" style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);resize:none;margin-bottom:10px">' + esc(rq.note || "") + "</textarea>" +
-      '<button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="verify-send">' + (waiting ? "Mettre à jour ma demande" : "Envoyer ma demande") + "</button>";
+      '<div style="font-size:13px;font-weight:800;margin-bottom:6px">1. Tu es…</div><div id="vr-cats" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">' +
+      VR_CATS.map(function (c) { return '<button type="button" class="ms-cat' + (cat === c[0] ? " on" : "") + '" data-action="vr-cat" data-c="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>" +
+      '<div style="font-size:13px;font-weight:800;margin-bottom:6px">2. Ton compte officiel ailleurs</div><div id="vr-nets" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
+      VR_NETS.map(function (n) { return '<button type="button" class="ms-cat' + ((rq.net || "") === n[0] ? " on" : "") + '" data-action="vr-net" data-n="' + n[0] + '">' + n[1] + "</button>"; }).join("") + "</div>" +
+      '<input id="vr-link" type="text" inputmode="url" placeholder="@tonpseudo (ou colle un lien)" value="' + esc(rq.link || "") + '" autocapitalize="none" autocomplete="off" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);margin-bottom:12px">' +
+      '<button type="button" class="btn-dark" style="width:100%;padding:13px" data-action="verify-send">' + (waiting ? "Mettre à jour ma demande" : "Envoyer ma demande") + "</button>" +
+      '<p style="font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px">C’est tout ✓ L’équipe Opositif t’enverra un petit message sur ce compte pour confirmer que c’est bien toi. Rien à ajouter dans ta bio.</p>';
     accErr(""); openModal("modal-account-backdrop");
   }
   function sendVerifyRequest() {
-    var link = ($("vr-link").value || "").trim(), note = ($("vr-note").value || "").trim(), me = state.users[ME_ID], rq = state.verifyReq;
-    if (!/^https:\/\/[^\s]{4,}$/.test(link)) { accErr("Colle le lien complet de ton compte (il commence par https://)."); return; }
-    var g = guardText(note); if (!g.ok) { accErr(g.msg); return; }
-    var r = { id: "vr_" + Date.now().toString(36), uid: ME_ID, name: me.name, handle: me.handle, link: link.slice(0, 300), note: note.slice(0, 500), code: rq.code, at: Date.now(), status: "waiting" };
+    var raw = ($("vr-link").value || "").trim(), me = state.users[ME_ID], rq = state.verifyReq, cat = rq.cat || "";
+    if (!cat) { accErr("Choisis ce qui te correspond (créateur, marque…)."); return; }
+    if (raw.length < 3) { accErr("Indique ton compte officiel sur un autre réseau ou ton site."); return; }
+    var net = (VR_NETS.filter(function (n) { return n[0] === rq.net; })[0] || null), link = "";
+    if (/^https?:\/\//i.test(raw)) link = raw.replace(/^http:/i, "https:");
+    else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(raw) && raw.indexOf("@") < 0) link = "https://" + raw;
+    else if (/^@?[A-Za-z0-9._-]{2,40}$/.test(raw)) { if (!net || !net[2]) { accErr("Choisis le réseau de ce compte (Instagram, TikTok…)."); return; } link = net[2] + raw.replace(/^@/, ""); }
+    if (!link) { accErr("Écris ton @pseudo (ex. @lea.martin) ou colle le lien de ton compte."); return; }
+    var lbl = (VR_CATS.filter(function (c) { return c[0] === cat; })[0] || ["", ""])[1];
+    var r = { id: "vr_" + Date.now().toString(36), uid: ME_ID, name: me.name, handle: me.handle, link: link.slice(0, 300), note: lbl, code: rq.code, at: Date.now(), status: "waiting" };
     verifyHooks.request(r).then(function () {
       rq.link = r.link; rq.note = r.note; rq.at = r.at; rq.status = "waiting"; persistState();
-      closeModal("modal-account-backdrop"); showBanner("Demande envoyée ✓ On vérifie et on te prévient.");
+      closeModal("modal-account-backdrop"); showBanner("Demande envoyée ✓ On te prévient très vite.");
     }).catch(function (e) { accErr("Envoi impossible : " + ((e && e.message) || "erreur")); });
   }
   function renderVerifyAdmin() {
@@ -4617,10 +4641,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       box.innerHTML = '<div class="mod-card" style="margin-top:0;margin-bottom:12px"><b><span class="vmark" style="margin:0 4px 0 0">' + VBADGE + "</span>Comptes officiels (" + L.length + " demande" + (L.length > 1 ? "s" : "") + ")</b>" +
         '<div class="adm-row">Mon compte ' + esc(me.handle || "") + " : " + (me.verified ? "<b>certifié ✓</b>" : "non certifié") + '<div class="actions"><button type="button" class="btn-soft" data-action="verify-toggle" data-uid="' + ME_ID + '">' + (me.verified ? "Retirer le badge" : "✓ Certifier mon compte") + "</button></div></div>" +
         (L.length ? L.map(function (x) {
-          return '<div class="adm-row"><b>' + esc(x.name || "") + "</b> " + esc(x.handle || "") + '<div style="margin-top:3px">Code attendu : <b>' + esc(x.code) + '</b></div><div style="word-break:break-all"><a href="' + (/^https:\/\//.test(x.link) ? esc(x.link) : "#") + '" target="_blank" rel="noopener noreferrer">' + esc(x.link) + "</a></div>" + (x.note ? "<i>" + esc(x.note) + "</i>" : "") +
+          return '<div class="adm-row"><b>' + esc(x.name || "") + "</b> " + esc(x.handle || "") + '<div style="word-break:break-all;margin-top:3px">' + (/^https:\/\//.test(x.link) ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">' + esc(x.link) + "</a>" : "Compte : <b>" + esc(x.link) + "</b>") + '</div><div style="margin-top:3px">Code à lui envoyer en message : <b>' + esc(x.code) + "</b></div>" + (x.note ? "<i>" + esc(x.note) + "</i>" : "") +
             '<div style="color:var(--muted)">' + new Date(x.at).toLocaleString("fr-FR") + '</div><div class="actions"><button type="button" class="btn-soft" data-action="verify-accept" data-uid="' + esc(x.uid) + '">✓ Certifier</button><button type="button" class="btn-soft" data-action="verify-refuse" data-rid="' + esc(String(x.id)) + '">❌ Refuser</button></div></div>';
         }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:6px">Aucune demande en attente.</div>') +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">Vérifie que le code est bien dans la bio du compte indiqué, et que ce compte est le vrai (badge sur l’autre réseau, nombre d’abonnés, ancienneté). Pour certifier n’importe quel compte, ouvre son profil.</div></div>';
+        '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">Envoie le code en message privé au compte indiqué (depuis le compte officiel Opositif sur ce réseau). Quand la personne te renvoie ce code dans ses messages Opositif, c’est bien elle : certifie. Vérifie aussi que ce compte est le vrai (abonnés, ancienneté). Pour certifier n’importe quel compte, ouvre son profil.</div></div>';
     }).catch(function (e) { box.innerHTML = '<div class="mod-card">Demandes de certification indisponibles : ' + esc((e && e.message) || "erreur") + "</div>"; });
   }
   /* nom et pseudo : gardés aussi dans le compte, sinon ils reviendraient à l’ancien à la reconnexion */
@@ -4878,7 +4902,119 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var FORMATS = [["videos", "🎬 Vidéos"], ["photos", "🖼️ Photos"], ["textes", "✍️ Textes courts"]];
   var GOALS = [["inspirer", "S’inspirer"], ["partager", "Partager"], ["decouvrir", "Découvrir"], ["discuter", "Discuter"], ["apprendre", "Apprendre"]];
   function isAi(uid) { return String(uid).indexOf("ai_") === 0; }
-  function isPlusUser(uid) { return uid === ME_ID ? !!state.isPlus : !!(state.users[uid] || {}).plus; }
+  /* ---------- Abonnements : O+ (0,99 €) et O++ (4,99 €) — cachés tant que PAID_ON est faux ---------- */
+  var PLUS_MONTHLY = [0, 8334, 83334], PLUS_NAMES = ["", "O+", "O++"];
+  function plusTier() { return PAID_ON ? (state.plusTier || (state.isPlus ? 1 : 0)) : 0; }
+  function userTier(uid) { if (uid === ME_ID) return plusTier(); var u = state.users[uid] || {}; return u.plusTier || (u.plus ? 1 : 0); }
+  function plusMult() { var t = plusTier(); return t >= 2 ? 10 : t >= 1 ? 5 : 1; }
+  function ringCls(uid) { var t = userTier(uid); return t >= 2 ? "dia" : t >= 1 ? "gold" : ""; }
+  function isPlusUser(uid) { return userTier(uid) >= 1; }
+  // positrons versés chaque mois, comme un salaire (le 1er versement à l’abonnement, puis tous les mois)
+  function plusPayout() {
+    var t = plusTier(); if (!t || !state.plusSince) return;
+    var months = Math.floor((Date.now() - state.plusSince) / (30.4375 * 86400000)) + 1, paid = state.plusPaidN || 0, add = 0;
+    while (paid < months && paid < (state.plusPaidN || 0) + 24) { add += PLUS_MONTHLY[t]; paid++; }
+    if (!add) return;
+    state.plusPaidN = paid; state.positrons = (state.positrons || 0) + add;
+    state.notifs = state.notifs || []; state.notifs.unshift({ id: "n_pay" + Date.now(), text: "💎 " + PLUS_NAMES[t] + " : +" + add.toLocaleString("fr-FR") + " positrons versés ce mois-ci", unread: true });
+    try { persistState(); refreshHeader(); } catch (e) {}
+  }
+  var plusTab = 1;
+  function openPlusModal(t) { plusTab = t || Math.max(1, plusTier()); renderPlusModal(); openModal("modal-plus-backdrop"); }
+  function renderPlusModal() {
+    var t = plusTab, cur = plusTier(), me = state.users[ME_ID] || {}, ini = esc((me.name || "O").charAt(0).toUpperCase());
+    var row = function (ic, b, sm) { return '<div class="pl-row"><i>' + ic + "</i><div><b>" + b + "</b>" + (sm ? "<small>" + sm + "</small>" : "") + "</div></div>"; };
+    var body = t === 1
+      ? '<div class="pl-head"><div class="pl-av" style="background:conic-gradient(#fde68a,#f59e0b,#fff7c2,#d97706,#fde68a)"><span>' + ini + '</span></div><h3>O+</h3><p><b>0,99 €</b> / mois · sans engagement</p></div>' +
+        '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(234,179,8,.06));border:1px solid rgba(245,158,11,.4)"><span style="font-size:26px">💎</span><div><b>100 000 positrons par an</b><small>8 334 versés chaque mois, comme un salaire</small></div></div>' +
+        '<div class="pl-list">' + row("🎤", "Vocaux dans les commentaires", "30 s, vérifiés avant envoi : une première sur un réseau social") + row("👑", "Anneau doré autour de ta photo") + row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") +
+        row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
+        row("🎛️", "Colore tes sections", "et toute l’appli suit ta couleur") + row("👻", "Lecture discrète", "lis tes messages sans afficher « Vu »") + row("✍️", "Verbe jusqu’à 1 000 lettres") + "</div>"
+      : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
+        '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">💎</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
+        '<div class="pl-list"><div class="pl-inc">✓ Tout ce qu’il y a dans O+, et en plus :</div>' + row("💠", "Anneau Diamant animé", "argent poli, une étoile fait le tour de ta photo") +
+        row("💛", "Super likes", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
+        row("✨", "×10 positrons sur chaque action positive") + row("🚫", "Zéro publicité") + row("🗳️", "Ta voix compte plus", "tes idées pour l’avenir d’Opositif comptent double") + row("🛡️", "Signalements prioritaires", "traités en premier par la modération") + "</div>";
+    var cta = cur === t ? '<button type="button" class="pl-cta btn-soft" disabled>✓ Ton abonnement actuel</button>'
+      : cur > t ? '<button type="button" class="pl-cta btn-soft" disabled>Inclus dans ton O++</button>'
+      : '<button type="button" class="pl-cta" data-action="activate-plus" data-tier="' + t + '" style="' + (t === 1 ? "background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#1c1300" : "background:linear-gradient(90deg,#e2e8f0,#fff,#cbd5e1);color:#0b1020") + '">' + (cur ? "Passer à O++ · 4,99 €/mois" : "S’abonner · " + (t === 1 ? "0,99" : "4,99") + " €/mois") + "</button>";
+    $("plus-modal-body").innerHTML = '<button type="button" class="modal-back" data-action="close-modal" data-modal="modal-plus-backdrop" aria-label="Retour">←</button>' +
+      '<div class="pl-tabs"><button type="button" class="' + (t === 1 ? "on" : "") + '" data-action="plus-tab" data-t="1">O+</button><button type="button" class="' + (t === 2 ? "on" : "") + '" data-action="plus-tab" data-t="2">O++</button></div>' +
+      body + cta + '<p style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px">Résiliable à tout moment depuis ton compte App Store / Google Play.</p>';
+  }
+  /* ---------- Super likes (O++) : appui long sur le cœur. 1 par personne et par publication, jamais sur soi.
+     Chaque super like booste la publication dans « Pour toi » pendant 48 h ; chaque nouveau super like compte un peu moins que le précédent. */
+  function slBoost(p) {
+    var L = p.sl || []; if (!L.length) return 0;
+    var now = Date.now(), b = 0;
+    L.slice().sort(function (a, c) { return a.t - c.t; }).forEach(function (x, k) { var age = (now - x.t) / 3600000; if (age < 48) b += 30 / (1 + k * 0.6) * (1 - age / 48); });
+    return Math.min(120, b);
+  }
+  function hasSL(p) { return (p.sl || []).some(function (x) { return x.u === ME_ID; }); }
+  function superLike(pid) {
+    if (!PAID_ON) return false;
+    var post = state.posts.find(function (x) { return x.id === pid; }); if (!post) return false;
+    if (post.uid === ME_ID) { showBanner("💛 Tu ne peux pas super liker ta propre publication."); return true; }
+    if (plusTier() < 2) { showBanner("💛 Les super likes sont réservés à O++."); openPlusModal(2); return true; }
+    if (hasSL(post)) { showBanner("💛 Tu as déjà mis un super like ici."); return true; }
+    post.sl = post.sl || []; post.sl.push({ u: ME_ID, t: Date.now() });
+    if ((post.likes || []).indexOf(ME_ID) < 0) { post.likes = post.likes || []; post.likes.push(ME_ID); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
+    learnFrom(post, 5); state.slDirty = state.slDirty || {}; state.slDirty[post.id] = 1;
+    try { notifyUser(post.uid, "💛 " + ((state.users[ME_ID] || {}).name || "Quelqu’un") + " a mis un super like à ta publication : elle est mise en avant !", post.id); } catch (e) {}
+    var pop = document.createElement("div"); pop.className = "sl-pop"; pop.textContent = "💛"; document.body.appendChild(pop); setTimeout(function () { pop.remove(); }, 1000);
+    try { if (navigator.vibrate) navigator.vibrate([20, 40, 30]); } catch (e) {}
+    persistState(); rerender(); return true;
+  }
+  function setupSuperLikePress() {
+    var timer = null, sx = 0, sy = 0, fired = false;
+    document.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest && e.target.closest('[data-paction="like"][data-pid]'); if (!b || !PAID_ON) return;
+      fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
+      timer = setTimeout(function () { fired = superLike(b.dataset.pid); }, 480);
+    }, true);
+    var cancel = function () { clearTimeout(timer); };
+    document.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel(); }, true);
+    document.addEventListener("pointerup", cancel, true); document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener("contextmenu", function (e) { if (PAID_ON && e.target.closest && e.target.closest('[data-paction="like"]')) e.preventDefault(); });
+  }
+  /* ---------- Réorganiser son profil (O+) : appui long sur une publication, puis glisser ---------- */
+  function profileOrderOf(uid) { if (userTier(uid) < 1) return null; var o = uid === ME_ID ? state.pOrder : (state.users[uid] || {}).pOrder; return o && o.length ? o : null; }
+  function setupProfileReorder() {
+    var timer = null, sx = 0, sy = 0, fired = false, drag = null;
+    function pt(e) { var t = e.touches && e.touches[0] || e.changedTouches && e.changedTouches[0] || e; return { x: t.clientX, y: t.clientY }; }
+    function start(e) {
+      var c = e.target.closest && e.target.closest("#screen-profile .pf-grid .pf-cell"); if (!c || !PAID_ON) return;
+      if (viewedProfileId !== ME_ID || profileCategoryTab !== "all") return;
+      var q = pt(e); sx = q.x; sy = q.y; fired = false; clearTimeout(timer);
+      timer = setTimeout(function () {
+        fired = true;
+        if (plusTier() < 1) { showBanner("🧩 Réorganiser ton profil : réservé à O+"); openPlusModal(1); return; }
+        drag = c; c.parentNode.classList.add("pf-reorder"); c.classList.add("pf-drag");
+        try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {}
+        showBanner("🧩 Glisse pour déplacer, puis lâche");
+      }, 450);
+    }
+    function move(e) {
+      var q = pt(e);
+      if (!drag) { if (Math.abs(q.x - sx) > 10 || Math.abs(q.y - sy) > 10) clearTimeout(timer); return; }
+      if (e.cancelable) e.preventDefault();
+      var el = document.elementFromPoint(q.x, q.y), t = el && el.closest && el.closest(".pf-cell");
+      if (!t || t === drag || t.parentNode !== drag.parentNode) return;
+      var cells = Array.prototype.slice.call(drag.parentNode.children), a = cells.indexOf(drag), b = cells.indexOf(t);
+      drag.parentNode.insertBefore(drag, a < b ? t.nextSibling : t);
+    }
+    function end() {
+      clearTimeout(timer); if (!drag) return;
+      var g = drag.parentNode; drag.classList.remove("pf-drag"); g.classList.remove("pf-reorder");
+      state.pOrder = Array.prototype.map.call(g.children, function (c) { return c.dataset.pid || c.dataset.sid || ""; }).filter(Boolean);
+      state.pOrderDirty = 1; drag = null; persistState(); showBanner("Ordre de ton profil enregistré ✓");
+    }
+    document.addEventListener("touchstart", start, { capture: true, passive: true }); document.addEventListener("mousedown", start, true);
+    document.addEventListener("touchmove", move, { capture: true, passive: false }); document.addEventListener("mousemove", move, true);
+    document.addEventListener("touchend", end, true); document.addEventListener("touchcancel", end, true); document.addEventListener("mouseup", end, true);
+    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  }
   function isBlocked(uid) { return (state.blocked || []).indexOf(uid) > -1; }
   function startOnboarding() { if (!state.session) { showAuth(); return; } if (!state.consent) openConsent(); else if (!state.onboarded) openInterests(); }
   function openConsent() { $("cs-age").checked = false; $("cs-cgu").checked = false; $("cs-pers").checked = false; $("cs-pers-row").style.display = state.ageInfo && state.ageInfo.minor ? "none" : ""; openModal("modal-consent-backdrop"); }
@@ -4929,7 +5065,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
     return cards ? '<div class="sugg"><div class="sugg-title">💡 Suggestions pour toi</div><div class="sugg-row">' + cards + "</div></div>" : "";
   }
-  function maxVideoSec() { return (studio.cat === "flash" || studio.cat === "eclair") ? 10 : studio.cat === "verbe" ? 30 : 60; }
+  function maxVideoSec() { var big = plusTier() >= 2; return studio.cat === "eclair" ? 10 : studio.cat === "flash" ? (big ? 60 : 10) : studio.cat === "verbe" ? 30 : (big ? 600 : 60); }
   
 
   /* ---------- Signalement, blocage, recours, idées, modération stricte ---------- */
@@ -5244,7 +5380,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       holdT = setTimeout(function () {
         suppressClick = true; setTimeout(function () { suppressClick = false; }, 600);
         if (!PAID_ON) return; // personnalisation réservée à O+, en pause avec les paiements
-        if (!state.isPlus) { showBanner("✨ Réservé à O+ : déplace et colore tes sections."); openModal("modal-plus-backdrop"); return; }
+        if (!state.isPlus) { showBanner("✨ Réservé à O+ : déplace et colore tes sections."); openPlusModal(); return; }
         homeEdit = true; dragKey = t.dataset.tile; renderHomeTiles(); showBanner("Glisse pour réorganiser · touche pour colorer");
       }, 480);
     });
@@ -5281,14 +5417,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     L.streak = (L.last === dayKey(y)) ? (L.streak || 0) + 1 : 1; L.last = today;
     var pts = loginReward(L.streak);
     grantPositrons(pts, "Jour " + L.streak + " de connexion");
-    persistState(); openLoginModal(pts * (state.isPlus ? 5 : 1));
+    persistState(); openLoginModal(pts * plusMult());
   }
   function openLoginModal(gain) {
     var L = state.login || { streak: 0 }, cur = L.streak || 0, cells = "";
     for (var d = 1; d <= 21; d++) cells += '<div class="lg-cell' + (d < cur ? " done" : d === cur ? " today" : "") + '"><b>' + d + "</b>✨" + loginReward(d) + "</div>";
     $("login-body").innerHTML = '<div style="text-align:center;font-size:34px">🎁</div><h3 style="text-align:center;font-size:18px;font-weight:900">Récompense de connexion</h3>' +
       '<p style="text-align:center;font-size:13.5px;margin:4px 0">' + (gain ? "<b>+" + gain.toLocaleString("fr-FR") + " ✨</b> ajoutés · " : "") + "Série : <b>" + cur + " jour" + (cur > 1 ? "s" : "") + "</b></p>" +
-      '<div class="lg-grid">' + cells + '</div><p style="font-size:12px;color:var(--muted);line-height:1.45">Reviens chaque jour : la récompense augmente jusqu’au jour 21 (150 ✨), puis reste à 150 ✨ chaque jour. Si tu rates un jour, la série repart à 0.' + (!PAID_ON ? "" : state.isPlus ? " ✨ O+ : récompense ×5 !" : " Avec O+ : ×5.") + '</p><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="close-modal" data-modal="modal-login-backdrop">Super !</button>';
+      '<div class="lg-grid">' + cells + '</div><p style="font-size:12px;color:var(--muted);line-height:1.45">Reviens chaque jour : la récompense augmente jusqu’au jour 21 (150 ✨), puis reste à 150 ✨ chaque jour. Si tu rates un jour, la série repart à 0.' + (!PAID_ON ? "" : plusTier() ? " ✨ " + PLUS_NAMES[plusTier()] + " : récompense ×" + plusMult() + " !" : " Avec O+ : ×5, avec O++ : ×10.") + '</p><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="close-modal" data-modal="modal-login-backdrop">Super !</button>';
     openModal("modal-login-backdrop");
   }
 
@@ -5608,7 +5744,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 2300);
   }
   function grantPositrons(base, reason) {
-    var earned = base * (state.isPlus ? 5 : 1);
+    var earned = base * plusMult();
     state.positrons = (state.positrons || 0) + earned;
     persistState(); refreshHeader();
     var pop = document.createElement("div");
@@ -5619,7 +5755,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   
   function hasLiveStory(uid) { var t = Date.now() - 86400000; return (state.stories || []).some(function (s) { return s.uid === uid && s.createdAt > t; }); }
   function avatarHtml(uid) {
-    return '<div class="avatar-circle' + (uid === ME_ID && state.isPlus ? " gold" : "") + (hasLiveStory(uid) ? " story" : "") + '">' + avatarInner(uid) + "</div>";
+    return '<div class="avatar-circle' + (uid === ME_ID && plusTier() ? " " + ringCls(uid) : "") + (hasLiveStory(uid) ? " story" : "") + '">' + avatarInner(uid) + "</div>";
   }
   /* messages non lus : pastille sur « Messages » de l’accueil (pas dans la cloche) */
   function dmUnread(pid) {
@@ -5723,7 +5859,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function actionBtns(post, liked, reposted) {
     checkAllActs(post);
-    return '<button type="button" class="post-action-btn pa' + (liked ? " liked" : "") + '" data-action="post-act" data-paction="like" data-pid="' + esc(post.id) + '" aria-label="J’aime">' + paIcon("like", liked) + (post.likes || []).length + "</button>" +
+    return '<button type="button" class="post-action-btn pa' + (liked ? " liked" : "") + (hasSL(post) ? " sl" : "") + '" data-action="post-act" data-paction="like" data-pid="' + esc(post.id) + '" aria-label="J’aime">' + paIcon("like", liked) + (post.likes || []).length + ((post.sl || []).length ? '<span class="sl-n">💛' + post.sl.length + "</span>" : "") + "</button>" +
       '<button type="button" class="post-action-btn pa" data-action="open-post" data-pid="' + esc(post.id) + '" aria-label="Commenter">' + paIcon("cm", myCommented(post)) + (post.comments || []).length + "</button>" +
       '<button type="button" class="post-action-btn pa' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + esc(post.id) + '" aria-label="Republier">' + paIcon("rp", reposted) + (post.reposts || []).length + "</button>" +
       '<button type="button" class="post-action-btn pa" data-action="post-act" data-paction="share" data-pid="' + esc(post.id) + '" aria-label="Partager">' + paIcon("sh", isShared(post)) + "Partager</button>" +
@@ -5814,7 +5950,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function flashActionsHtml(post) {
     var liked = (post.likes || []).indexOf(ME_ID) > -1, reposted = (post.reposts || []).indexOf(ME_ID) > -1, pid = esc(post.id);
     checkAllActs(post);
-    return '<button type="button" class="fl-act' + (liked ? " liked" : "") + '" data-action="post-act" data-paction="like" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("like", liked) + "</span>" + (post.likes || []).length + "</button>" +
+    return '<button type="button" class="fl-act' + (liked ? " liked" : "") + (hasSL(post) ? " sl" : "") + '" data-action="post-act" data-paction="like" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("like", liked) + "</span>" + (post.likes || []).length + ((post.sl || []).length ? '<span class="sl-n">💛' + post.sl.length + "</span>" : "") + "</button>" +
       '<button type="button" class="fl-act" data-action="open-post" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("cm", myCommented(post)) + '</span>' + (post.comments || []).length + "</button>" +
       '<button type="button" class="fl-act' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("rp", reposted) + '</span>' + (post.reposts || []).length + "</button>" +
       '<button type="button" class="fl-act" data-action="post-act" data-paction="share" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("sh", isShared(post)) + '</span>Partager</button>' +
@@ -5929,8 +6065,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var bubble = function (u) {
       var arr = map[u], user = state.users[u] || { name: "Membre" };
       var unseen = arr.some(function (s) { return !(state.seenStories || {})[s.id]; });
-      var ring = unseen ? "has" : "seen", gold = isPlusUser(u);
-      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(arr[0].id) + '"><span class="pf-ring sb-ring ' + ring + '">' + (gold ? '<span class="pf-ring gold inner">' : "") + '<span class="sb-av">' + avatarInner(u) + "</span>" + (gold ? "</span>" : "") + '</span><span class="sb-name">' + esc(u === ME_ID ? "Ta story" : String(user.name).split(" ")[0]) + "</span>" +
+      var ring = unseen ? "has" : "seen", gold = ringCls(u);
+      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(arr[0].id) + '"><span class="pf-ring sb-ring ' + ring + '">' + (gold ? '<span class="pf-ring ' + gold + ' inner">' : "") + '<span class="sb-av">' + avatarInner(u) + "</span>" + (gold ? "</span>" : "") + '</span><span class="sb-name">' + esc(u === ME_ID ? "Ta story" : String(user.name).split(" ")[0]) + "</span>" +
         (arr.length > 1 ? '<span class="sb-count">' + arr.length + "</span>" : "") + "</button>";
     };
     $("eclair-content").innerHTML =
@@ -5989,8 +6125,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var bub = uids.map(function (u) {
       var arr = state.stories.filter(function (x) { return x.uid === u && eclairOrder.indexOf(x.id) > -1; });
       var unseen = arr.some(function (x) { return !(state.seenStories || {})[x.id]; }), user = state.users[u] || { name: "Membre" };
-      var ring = unseen ? "has" : "seen", gold = isPlusUser(u);
-      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(seenU[u]) + '"><span class="pf-ring sb-ring ' + ring + '">' + (gold ? '<span class="pf-ring gold inner">' : "") + '<span class="sb-av">' + avatarInner(u) + "</span>" + (gold ? "</span>" : "") + '</span><span class="sb-name">' + esc(u === ME_ID ? "Ton Times" : String(user.name).split(" ")[0]) + "</span></button>";
+      var ring = unseen ? "has" : "seen", gold = ringCls(u);
+      return '<button type="button" class="st-bubble" data-action="open-story" data-sid="' + esc(seenU[u]) + '"><span class="pf-ring sb-ring ' + ring + '">' + (gold ? '<span class="pf-ring ' + gold + ' inner">' : "") + '<span class="sb-av">' + avatarInner(u) + "</span>" + (gold ? "</span>" : "") + '</span><span class="sb-name">' + esc(u === ME_ID ? "Ton Times" : String(user.name).split(" ")[0]) + "</span></button>";
     }).join("");
     var add = seenU[ME_ID] ? "" : '<button type="button" class="st-bubble fil-add" data-action="open-studio-locked" data-cat="eclair"><span class="pf-ring sb-ring none"><span class="sb-av">＋</span></span><span class="sb-name">Ton Times</span></button>';
     $("fil-times").innerHTML = add + bub;
@@ -6037,13 +6173,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var userPosts = state.posts.filter(function (p) { return p.uid === uid || p.repostedBy === uid; });
     var userStories = state.stories.filter(function (s) { return s.uid === uid && (s.saved || s.createdAt > Date.now() - 86400000); }).map(function (s) { return { kind: "story", id: s.id, cat: "eclair", media: s.media, mediaType: s.mediaType, caption: s.caption, createdAt: s.createdAt, pinned: !!s.pinned, thumb: s.thumb || "", sensitive: !!(s.sensitive && !state.revealedMap[s.id]) }; });
     var allItems = userPosts.map(function (p) { return { kind: "post", id: p.id, cat: p.cat, media: p.media, mediaType: p.mediaType, caption: p.caption, createdAt: p.createdAt, repost: !!p.repostedBy, pinned: !!p.pinned, thumb: p.thumb || "", multi: !!(p.gallery && p.gallery.length), sensitive: !!(p.sensitive && !state.revealedMap[p.id]) }; }).concat(userStories).sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt; });
+    var pOrd = profileOrderOf(uid);
+    if (pOrd) { var pIx = {}; pOrd.forEach(function (id, i) { pIx[id] = i; }); allItems.sort(function (a, b) { var ia = a.id in pIx ? pIx[a.id] : -1, ib = b.id in pIx ? pIx[b.id] : -1; return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (ia < 0 && ib < 0 ? b.createdAt - a.createdAt : ia < 0 ? -1 : ib < 0 ? 1 : ia - ib); }); }
     var filtered = profileCategoryTab === "all" ? allItems : allItems.filter(function (p) { return p.cat === profileCategoryTab; });
     var avatarContent = user.avatar ? '<img src="' + esc(user.avatar) + '" alt="">' : esc((user.name || "O").charAt(0).toUpperCase());
     var actSt = state.stories.filter(function (s) { return s.uid === uid && s.createdAt > Date.now() - 86400000; });
     var unseenSt = actSt.some(function (s) { return !(state.seenStories || {})[s.id]; });
-    var pGold = isPlusUser(uid), inner = '<div class="profile-photo-lg">' + avatarContent + "</div>";
-    if (actSt.length && pGold) inner = '<span class="pf-ring gold inner">' + inner + "</span>";
-    var photoHtml = '<button type="button" class="pf-ring' + (actSt.length ? ((unseenSt || isSelf) ? " has" : " seen") : (pGold ? " gold" : " none")) + '"' + (actSt.length ? ' data-action="open-user-stories" data-uid="' + esc(uid) + '" aria-label="Voir la story"' : "") + ">" + inner + "</button>";
+    var pGold = ringCls(uid), inner = '<div class="profile-photo-lg">' + avatarContent + "</div>";
+    if (actSt.length && pGold) inner = '<span class="pf-ring ' + pGold + ' inner">' + inner + "</span>";
+    var photoHtml = '<button type="button" class="pf-ring' + (actSt.length ? ((unseenSt || isSelf) ? " has" : " seen") : (pGold ? " " + pGold : " none")) + '"' + (actSt.length ? ' data-action="open-user-stories" data-uid="' + esc(uid) + '" aria-label="Voir la story"' : "") + ">" + inner + "</button>";
     var tabs = [["all","Tout (" + allItems.length + ")"],["verbe","✍️ Verbe"],["flash","🎬 Flash"],["eclair","⏳ Times"],["prisme","🖼️ Prisme"]];
     if (isSelf) {
       tabs.push(["saved", "🔖 Enregistrés"]);
@@ -6058,7 +6196,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!isSelf && GIFT_ON) actions = actions.replace('gap:8px;margin-top:8px"', 'gap:6px;margin-top:8px" class="pf-other"').replace('<button type="button" class="btn-soft" data-action="report" data-type="profile"', '<button type="button" class="btn-soft gift-btn' + ((state.gifted || {})[uid] ? " on" : "") + '" data-action="gift-open" data-uid="' + esc(uid) + '" aria-label="Donner des positrons">' + giftIcon(!!(state.gifted || {})[uid], 18) + '</button><button type="button" class="btn-soft" data-action="report" data-type="profile"');
     if (!isSelf && canVerify()) actions += '<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" class="btn-soft" data-action="verify-toggle" data-uid="' + esc(uid) + '">' + (user.verified ? "Retirer le badge officiel" : "✓ Certifier ce compte") + "</button></div>";
     var plus = isSelf
-      ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (state.isPlus ? "✨ O+ actif (×5 ✨)" : "✨ O+") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" : "";
+      ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (plusTier() ? "✨ " + PLUS_NAMES[plusTier()] + " actif (×" + plusMult() + " ✨)" : "✨ O+ et O++") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" : "";
     var locked = !isSelf && user.isPrivate && !isFollowing;
     $("profile-content").innerHTML =
       '<div class="profile-header-card">' + photoHtml +
@@ -6143,7 +6281,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     s.classList.toggle("is-prisme", studio.cat === "prisme");
     var fg = $("file-gallery"); if (fg) fg.multiple = studio.cat === "prisme";
     renderExtras();
-    var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · 10 s maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo 1 min maximum";
+    var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · " + (plusTier() >= 2 ? "1 min" : "10 s") + " maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo " + (plusTier() >= 2 ? "10 min" : "1 min") + " maximum";
     $("studio-cam-msg").innerHTML = window.OPLUS_WEB ? "📷 Opositif n’a pas accès à l’appareil photo.<br>👉 Quand Safari le demande, appuie sur <b>Autoriser</b>. Sinon : <b>Réglages</b> du téléphone → <b>Safari</b> → <b>Appareil photo</b> et <b>Micro</b> → <b>Autoriser</b>, puis reviens ici.<br>Ou importe depuis ta galerie avec 🖼️." : window.OPLUS_NATIVE ? "📷 Opositif n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>Opositif</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : "📷 La caméra intégrée est bloquée par l’app dans laquelle Opositif est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre Opositif dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'>🔍 Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
     $("studio-cam-msg").style.display = (!has && !textOnly && camMode === "file") ? "block" : "none";
     s0.classList.toggle("camfile", camMode === "file");
@@ -6978,7 +7116,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     sh.addEventListener("dblclick", function (e) { e.preventDefault(); });
   }
   function setupStudio() {
-    setupFrame(); setupDraw(); setupDoubleTapFlip(); try { setupViewerSwipe(); } catch (e) {} try { setupCommentLongPress(); } catch (e) {}
+    setupFrame(); setupDraw(); setupDoubleTapFlip(); try { setupViewerSwipe(); } catch (e) {} try { setupCommentLongPress(); } catch (e) {} try { setupSuperLikePress(); } catch (e) {} try { setupProfileReorder(); } catch (e) {}
     (function () {
       var v = $("studio-preview-video"), vp = $("studio-vposter");
       v.addEventListener("timeupdate", function () { if (v.currentTime > 0.05 && !v.paused) { v._live = true; vp.classList.remove("on"); } });
@@ -7806,6 +7944,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "vmark-info") { showBanner("✓ Compte officiel : son identité a été vérifiée par l’équipe Opositif."); return; }
       if (act === "verify-open") { openVerifyRequest(); return; }
       if (act === "verify-send") { sendVerifyRequest(); return; }
+      if (act === "vr-net") { var vn = state.verifyReq = state.verifyReq || {}; vn.net = tr.dataset.n; document.querySelectorAll('#vr-nets .ms-cat').forEach(function (b) { b.classList.toggle("on", b.dataset.n === vn.net); }); var vi = $("vr-link"); if (vi) vi.placeholder = vn.net === "site" ? "monsite.fr" : "@tonpseudo"; return; }
+      if (act === "vr-cat") { var vq = state.verifyReq = state.verifyReq || {}; vq.cat = tr.dataset.c; document.querySelectorAll('#vr-cats .ms-cat').forEach(function (b) { b.classList.toggle("on", b.dataset.c === vq.cat); }); return; }
       if (act === "verify-toggle") { if (!canVerify()) return; var vu = tr.dataset.uid; setVerified(vu, !(state.users[vu] || {}).verified); return; }
       if (act === "verify-accept") { if (canVerify()) setVerified(tr.dataset.uid, true); return; }
       if (act === "verify-refuse") { if (!canVerify()) return; verifyHooks.refuse(tr.dataset.rid).then(function () { persistState(); renderVerifyAdmin(); showBanner("Demande refusée"); }); return; }
@@ -7863,15 +8003,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         state.showOriginalMap = {}; state.revealedMap = {}; state.positrons = 60; state.isPlus = false; state.isPrivate = false; state.lastBonusDate = "";
         seedDefaultState(); migrateState(); persistState(); refreshHeader(); renderSettingsScreen(); showBanner("Application réinitialisée ✓"); return;
       }
-      if (act === "open-plus-modal") { openModal("modal-plus-backdrop"); return; }
+      if (act === "open-plus-modal") { openPlusModal(); return; }
       if (act === "activate-plus") {
         if (payBlocked()) return;
-        state.isPlus = true;
-        if (!state.plusGift) { state.plusGift = 1; state.positrons = (state.positrons || 0) + 100000; } /* cadeau de bienvenue O+ : une seule fois par compte */
-        persistState(); closeModal("modal-plus-backdrop");
-        if (activeScreen === "profile") renderProfileScreen(); if (activeScreen === "settings") renderSettingsScreen();
-        showBanner("O+ activé ✨ +100 000 positrons offerts !"); return;
+        var nt = parseInt(tr.dataset.tier, 10) === 2 ? 2 : 1;
+        if (plusTier() !== nt) { state.plusSince = Date.now(); state.plusPaidN = 0; }
+        state.isPlus = true; state.plusTier = nt; plusPayout();
+        persistState(); closeModal("modal-plus-backdrop"); refreshHeader();
+        try { rerender(); } catch (e) {}
+        showBanner(PLUS_NAMES[nt] + " activé ✨ +" + PLUS_MONTHLY[nt].toLocaleString("fr-FR") + " positrons ce mois-ci !"); return;
       }
+      if (act === "plus-tab") { plusTab = parseInt(tr.dataset.t, 10) || 1; renderPlusModal(); return; }
       if (act === "less-like") {
         var lp = state.posts.find(function (x) { return x.id === tr.dataset.pid; });
         if (lp) { learnFrom(lp, -10); state.seenP = state.seenP || {}; state.seenP[lp.id] = 3; }
@@ -8267,7 +8409,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (!post) return;
         if (pa === "like") {
           var li = post.likes.indexOf(ME_ID);
-          if (li > -1) { post.likes.splice(li, 1); learnFrom(post, -2); } else { post.likes.push(ME_ID); learnFrom(post, 3); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
+          if (li > -1) { post.likes.splice(li, 1); learnFrom(post, -2); if (hasSL(post)) { post.sl = post.sl.filter(function (x) { return x.u !== ME_ID; }); state.slDirty = state.slDirty || {}; state.slDirty[post.id] = 1; } } else { post.likes.push(ME_ID); learnFrom(post, 3); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
           syncPostGroup(post); persistState(); afterPostAction(pid); return;
         }
         if (pa === "save") { toggleSave(post); afterPostAction(pid); return; }
@@ -8566,7 +8708,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_KEY = "sb_publishable_ziJklUmRxUVzPwnNEJvUJg_3PfwblM3"; /* clé publique : normale dans l'appli. Jamais la clé « secret ». */
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
-  var SB_PERSONAL = ["affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
+  var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
     "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
@@ -8708,7 +8850,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var cids = flat(m[2]).map(function (c) { return c.id; });
           // likes des commentaires (table ajoutée par v6.sql ; si elle n’existe pas encore, on garde ceux du téléphone)
           var clP = cids.length ? Promise.all(sbChunks(cids, 150).map(function (c) { return q(SB.from("comment_likes").select("comment_id,user_id").in("comment_id", c)); })).then(flat).catch(function () { return null; }) : Promise.resolve([]);
-          return clP.then(function (cl) { sbMerge(profs, rows, flat(m[1]), flat(m[2]), r[3], follows, r[4], r[5], since, cl); sbPullTags(ids, since); });
+          return clP.then(function (cl) { sbMerge(profs, rows, flat(m[1]), flat(m[2]), r[3], follows, r[4], r[5], since, cl); sbPullTags(ids, since); sbPullSL(ids); });
         });
       });
     }).catch(function (e) { if (!quiet) showBanner("Serveur injoignable : tu vois la dernière version enregistrée."); mlog("Serveur : " + sbErrMsg(e)); });
@@ -8967,6 +9109,18 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (/post_tags|relation|does not exist|schema cache/i.test(m) && !sbTagWarned) { sbTagWarned = 1; showBanner("⚙️ Identifications : colle le code supabase/v12.sql dans Supabase (SQL Editor)."); }
       }).then(function () { delete sbTagBusy[pid]; }));
     });
+    if (PAID_ON) {
+      Object.keys(state.slDirty || {}).forEach(function (pid) {
+        var sp = state.posts.find(function (x) { return x.id === pid; }); if (!sp || !sp._r) { delete state.slDirty[pid]; return; }
+        var mine = hasSL(sp);
+        jobs.push((mine ? SB.from("post_superlikes").upsert({ post_id: pid }, { onConflict: "post_id,author", ignoreDuplicates: true }) : SB.from("post_superlikes").delete().eq("post_id", pid).eq("author", SBU))
+          .then(function (r) { if (r && r.error) throw r.error; delete state.slDirty[pid]; changed = true; }).catch(function (e) { mlog("Super like non envoyé : " + sbErrMsg(e)); }));
+      });
+      if (state.pOrderDirty && plusTier() >= 1) {
+        var po = (state.pOrder || []).filter(function (id) { return /^[\w-]{1,64}$/.test(id); }).slice(0, 500);
+        jobs.push(SB.from("profiles").update({ profile_order: po }).eq("id", SBU).then(function (r) { if (r && r.error) throw r.error; state.pOrderDirty = 0; changed = true; }).catch(function (e) { mlog("Ordre du profil non envoyé : " + sbErrMsg(e)); }));
+      }
+    }
     var presentSt = {}; (state.stories || []).forEach(function (st) { presentSt[st.id] = 1; });
     Object.keys(snap.stories || {}).forEach(function (id) { if (!presentSt[id]) jobs.push(sbTry("delst:" + id, SB.from("stories").delete().eq("id", id))); });
     /* j'aime et commentaires sur les publications du serveur */
@@ -9101,6 +9255,36 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
   }
   setInterval(function () { if (SBU) sbLoadVerified(); }, 300000);
+  /* abonnements O+/O++ (supabase/v15.sql) : paliers, ordre des profils, super likes. Seulement quand les paiements sont activés. */
+  function sbLoadPlus() {
+    if (!SB || !PAID_ON) return;
+    SB.from("profiles").select("id,plus_tier,profile_order").gt("plus_tier", 0).limit(5000).then(function (r) {
+      if (r.error) return;
+      var on = {}; (r.data || []).forEach(function (x) { on[x.id] = x; });
+      Object.keys(state.users).forEach(function (id) {
+        var real = id === ME_ID ? SBU : id, x = on[real], u = state.users[id];
+        if (id === ME_ID) { if (x && x.plus_tier > (state.plusTier || 0)) state.plusTier = x.plus_tier; return; }
+        u.plusTier = x ? x.plus_tier : 0; u.pOrder = x && x.profile_order ? x.profile_order : null;
+      });
+      try { rerenderSoft(); } catch (e) {}
+    });
+  }
+  function sbPullSL(ids) {
+    if (!SB || !PAID_ON || !ids.length) return;
+    Promise.all(sbChunks(ids, 150).map(function (c) { return SB.from("post_superlikes").select("id,post_id,author,created_at").in("post_id", c).then(function (r) { if (r.error) throw r.error; return r.data || []; }); })).then(function (rs) {
+      var all = [].concat.apply([], rs), by = {};
+      all.forEach(function (x) { (by[x.post_id] = by[x.post_id] || []).push({ u: sbLocal(x.author), t: sbTime(x.created_at), id: x.id }); });
+      state.slSeen = state.slSeen || {}; var first = !state.slSeenInit, fresh = [];
+      state.posts.forEach(function (p) {
+        if (ids.indexOf(p.id) < 0 || (state.slDirty || {})[p.id]) return;
+        p.sl = by[p.id] || [];
+        if (p.uid === ME_ID) p.sl.forEach(function (x) { if (state.slSeen[x.id]) return; state.slSeen[x.id] = 1; if (first || x.u === ME_ID) return; var n = { id: "n_sl" + x.id, text: "💛 " + ((state.users[x.u] || {}).name || "Quelqu’un") + " a mis un super like à ta publication : elle est mise en avant !", unread: true, pid: p.id, at: Date.now() }; state.notifs.unshift(n); fresh.push(n); });
+      });
+      state.slSeenInit = 1;
+      if (fresh.length) { notifToast(fresh[0], fresh.length); refreshHeader(); }
+      persistState(); try { rerenderSoft(); } catch (e) {}
+    }).catch(function (e) { mlog("Super likes : " + sbErrMsg(e)); });
+  }
   if (SB_ON) {
   verifyHooks.set = function (uid, on) {
     return SB.rpc("oplus_set_verified", { target: uid === ME_ID ? SBU : uid, on_: on }).then(function (r) { if (r.error) throw r.error; });
@@ -9148,7 +9332,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function sbStart(session, fresh) {
     SBU = session.user.id; SBMAIL = session.user.email || ""; try { if (SB.auth.startAutoRefresh) SB.auth.startAutoRefresh(); } catch (e) {}
-    setTimeout(sbLoadVerified, 1500);
+    setTimeout(sbLoadVerified, 1500); setTimeout(sbLoadPlus, 1800);
     var meta = session.user.user_metadata || {};
     var switched = state.sbUid !== SBU;
     if (switched) {
@@ -9342,12 +9526,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     box.innerHTML = '<div class="mod-card">Chargement des signalements…</div>';
     var card = function (t, body) { return '<div class="mod-card" style="margin-top:0;margin-bottom:12px"><b>' + t + "</b>" + body + "</div>"; };
     Promise.all([
-      SB.from("reports").select("*").eq("status", "ouvert").order("created_at", { ascending: false }).limit(40),
+      (PAID_ON ? SB.from("reports").select("*").eq("status", "ouvert").order("prio", { ascending: false }).order("created_at", { ascending: false }).limit(40) : SB.from("reports").select("*").eq("status", "ouvert").order("created_at", { ascending: false }).limit(40)),
       SB.from("mod_log").select("*").order("created_at", { ascending: false }).limit(30),
       SB.from("feedback").select("*").order("created_at", { ascending: false }).limit(60)
     ]).then(function (res) {
       var reps = (res[0].data || []), logs = (res[1].data || []), fbOk = !res[2].error, fb = res[2].data || [];
-      var apps = fb.filter(function (x) { return x.kind === "appeal"; }), ideas = fb.filter(function (x) { return x.kind === "idea"; });
+      var apps = fb.filter(function (x) { return x.kind === "appeal"; }), ideas = fb.filter(function (x) { return x.kind === "idea"; }).sort(function (a, b) { return (b.weight || 1) - (a.weight || 1); });
       var fbAuthors = {}; fb.forEach(function (x) { fbAuthors[x.author] = 1; });
       var miss = Object.keys(fbAuthors).filter(function (id) { return !state.users[sbLocal(id)]; });
       var profP = miss.length ? SB.from("profiles").select("id,handle,name").in("id", miss.slice(0, 150)).then(function (r) { ((r && r.data) || []).forEach(function (p) { var id = sbLocal(p.id); state.users[id] = Object.assign(state.users[id] || { id: id, bio: "" }, { name: p.name, handle: "@" + p.handle }); }); }).catch(function () {}) : null;
@@ -9358,7 +9542,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         };
         box.innerHTML = card("🚩 Signalements à traiter (" + reps.length + ")", reps.length ? reps.map(function (r) {
           var t = r._t || {};
-          return '<div class="adm-row"><b>' + esc(r.reason) + "</b> · " + esc(r.target_type) + (r.details ? " — " + esc(r.details) : "") +
+          return '<div class="adm-row">' + (r.prio ? '<span class="st-pill-wait">⚡ Prioritaire (O++)</span> ' : "") + "<b>" + esc(r.reason) + "</b> · " + esc(r.target_type) + (r.details ? " — " + esc(r.details) : "") +
             '<div style="color:var(--muted)">' + new Date(r.created_at).toLocaleString("fr-FR") + (t.handle ? " · auteur : @" + esc(t.handle) + " (" + (t.reports_against || 0) + " sanction(s) passée(s))" : "") + "</div>" +
             (t.gone ? '<div style="color:var(--muted)">Contenu déjà supprimé.</div>' : '<div style="margin-top:4px">' + esc(t.text || "") + "</div>" + media(t)) +
             '<div class="actions" style="flex-wrap:wrap">' +
@@ -9376,7 +9560,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucun recours.</div>') +
           card("💡 Boîte à idées (" + ideas.length + ")", ideas.length ? ideas.map(function (x) {
             var u = state.users[sbLocal(x.author)];
-            return '<div class="adm-row' + (x.status === "lu" ? '" style="opacity:.6' : "") + '">' + esc(x.body) + '<div style="color:var(--muted)">' + (u ? esc(u.name) + " " + esc(u.handle || "") + " · " : "") + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
+            return '<div class="adm-row' + (x.status === "lu" ? '" style="opacity:.6' : "") + '">' + (x.weight > 1 ? '<span class="st-pill-wait">×' + x.weight + " O++</span> " : "") + esc(x.body) + '<div style="color:var(--muted)">' + (u ? esc(u.name) + " " + esc(u.handle || "") + " · " : "") + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
               (x.status === "nouveau" ? '<div class="actions"><button type="button" class="btn-soft" data-action="sba-fb" data-id="' + x.id + '" data-st="lu">✓ Marquer comme lue</button></div>' : "") + "</div>";
           }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucune idée pour l’instant.</div>')) +
           card("🤖 Décisions récentes (IA et modérateurs)", logs.length ? logs.map(function (x) {
