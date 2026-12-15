@@ -233,8 +233,19 @@ body[data-theme="dark"] .eclair-new-btn{background:#16181c!important;border:1px 
 
 .mention{color:#2563eb;font-weight:800;background:none;padding:0;border:0;font:inherit;cursor:pointer}
 #auth-screen{position:fixed;inset:0;z-index:200;background:#000;color:#fff;display:none;overflow-y:auto;padding:28px 22px}
-#auth-screen.open{display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+#auth-screen.open{display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + min(24px,2.5dvh));padding-bottom:calc(env(safe-area-inset-bottom,0px) + min(24px,2.5dvh))}
 #auth-screen.open::before,#auth-screen.open::after{content:"";flex:1 0 0}#auth-screen>*{flex-shrink:0}
+/* page de connexion : écran bloqué, sans barres de défilement, tout tient dans l'écran */
+html:has(#auth-screen.open),html:has(#auth-screen.open) body{overflow:hidden!important;height:100%;overscroll-behavior:none}
+#auth-screen{overflow-x:hidden;overscroll-behavior:none;scrollbar-width:none;-ms-overflow-style:none;width:100%;max-width:100vw;box-sizing:border-box}
+#auth-screen::-webkit-scrollbar{display:none;width:0;height:0}
+#auth-screen .au-soc-t,#auth-screen .au-soc,#auth-screen .au-soc-n{display:none!important}
+@media (max-height:640px){#auth-screen .au-full{width:calc(13dvh * 1.055);height:13dvh}#auth-screen .au-sub{margin-bottom:8px}#auth-screen .au-tabs{margin-bottom:8px}#auth-screen input.au{margin-bottom:7px}#auth-screen input.au[type="date"]{height:42px}}
+@media (max-height:620px){#auth-screen .au-sub{display:none}#auth-screen .au-full{width:calc(11dvh * 1.055);height:11dvh;margin-bottom:6px}#auth-screen input.au{padding:9px 14px;margin-bottom:6px}#auth-screen .au-tabs button{padding:8px}#auth-screen .au-go{padding:11px}#auth-screen .au-lbl{margin:0 2px 2px}}
+#auth-screen *{box-sizing:border-box;max-width:100%}
+#auth-screen .au-full{width:min(210px,calc(19dvh * 1.055));height:min(199px,19dvh)}
+#auth-screen input.au[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;width:100%;height:48px;line-height:20px;text-align:left}
+#auth-screen input.au[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
 .pw-wrap{position:relative;display:block}.pw-wrap>input{padding-right:48px!important;margin-bottom:0!important;margin-top:0!important}
 .pw-eye{position:absolute;right:6px;top:0;height:100%;width:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer;padding:0}
 .pw-eye svg{width:22px;height:22px;pointer-events:none}.pw-eye.on{opacity:1}
@@ -304,11 +315,11 @@ body:not([data-theme="light"]) .gift-card .g-bonus{color:#86efac}
 .int-full .int-count{text-align:center;font-size:13.5px;font-weight:700;color:#94a3b8;margin:22px 0 10px}
 #auth-screen .au-logo{text-align:center;margin-top:6px;line-height:0}
 /* le « O » du logo est à gauche de l’image (la croix dépasse à droite) : on décale pour que le O soit bien au centre, aligné avec la phrase */
-#auth-screen .au-sub{text-align:center;opacity:.8;font-size:13.5px;margin:4px 0 20px}
+#auth-screen .au-sub{text-align:center;opacity:.8;font-size:13.5px;margin:4px 0 min(20px,2dvh)}
 #auth-screen .au-tabs{display:flex;background:rgba(255,255,255,.12);border-radius:14px;padding:4px;margin-bottom:14px}
 #auth-screen .au-tabs button{flex:1;padding:10px;border-radius:11px;font-weight:800;color:#fff;font-size:14px}
 #auth-screen .au-tabs button.on{background:#fff;color:#1e3a8a}
-#auth-screen input.au{width:100%;padding:13px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:15px;margin-bottom:10px}
+#auth-screen input.au{width:100%;padding:min(13px,1.45dvh) 14px;border-radius:13px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:15px;margin-bottom:10px}
 #auth-screen input.au::placeholder{color:rgba(255,255,255,.55)}
 #auth-screen .au-link{display:block;margin:10px auto 0;background:none;border:0;color:inherit;opacity:.8;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
 .sb-only{display:none!important}.sb-on .sb-only{display:block!important}
@@ -1458,7 +1469,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 <label class="in-chk"><input type="checkbox" id="in-accept" checked>Je m’engage à respecter le contrat Opositif</label></section>
 </div>
 <div class="in-foot"><button type="button" class="in-go" id="in-go" data-action="intro-next">Commencer</button><button type="button" class="in-alt" id="in-alt" data-action="intro-login">J’ai déjà un compte</button></div></div>
-<div id="auth-screen"><div class="au-logo"><span class="oplus-full" style="width:210px;height:199px" role="img" aria-label="O POSITIF"></span></div><div class="au-sub">Le réseau social positif</div>
+<div id="auth-screen"><div class="au-logo"><span class="oplus-full au-full" role="img" aria-label="O POSITIF"></span></div><div class="au-sub">Le réseau social positif</div>
 <div class="au-tabs"><button type="button" id="au-tab-up" class="on" data-action="auth-tab" data-t="up">Inscription</button><button type="button" id="au-tab-in" data-action="auth-tab" data-t="in">Connexion</button></div>
 <div class="au-err" id="au-err"></div>
 <div id="au-up"><input class="au" id="au-name" placeholder="Nom affiché (ex. Léa Martin)" maxlength="30" autocomplete="name"><input class="au" id="au-user" placeholder="Nom d’utilisateur unique (ex. lea.martin)" maxlength="20" autocapitalize="none" autocomplete="username"><input class="au" id="au-mail" type="email" placeholder="Adresse e-mail" autocomplete="email"><input class="au" id="au-pass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password"><input class="au" id="au-pass2" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password"><label for="au-birth" class="au-lbl">Date de naissance</label><input class="au" id="au-birth" type="date" min="1900-01-01" autocomplete="bday"><div id="au-parent" style="display:none"><small class="au-lbl">Tu as moins de 15 ans : l’accord d’un parent ou tuteur est obligatoire.</small><input class="au" id="au-pmail" type="email" placeholder="E-mail d’un parent ou tuteur" autocomplete="off"><label class="chk au-chk"><input type="checkbox" id="au-pok"><span>Mon parent ou tuteur a lu les règles d’Opositif et m’autorise à m’inscrire.</span></label></div><button type="button" class="au-go" data-action="auth-signup">Créer mon compte</button></div>
@@ -1540,7 +1551,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "15/12 · 49";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "15/12 · 50";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
