@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="O+" />
+<meta name="apple-mobile-web-app-title" content="Opositif" />
 <meta name="theme-color" content="#000000" />
 
-<title>O+ (POSITIF) — Positif ou Neutre</title>
+<title>Opositif — Positif ou Neutre</title>
 <style>
 :root{--bg:#fff;--surface:#fff;--surface-2:#f1f3f6;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--verbe:#16a34a;--flash:#e11d48;--eclair:#eab308;--prisme:#2563eb;--header-h:58px;--shadow:0 8px 22px rgba(15,23,42,.08)}
-body[data-theme="dark"]{--bg:#000;--surface:#101114;--surface-2:#1b1d22;--text:#f8fafc;--muted:#94a3b8;--border:#263149;--shadow:0 10px 26px rgba(0,0,0,.55)}
+body[data-theme="dark"]{--bg:#000;--surface:#000;--surface-2:#16181c;--text:#e7e9ea;--muted:#8b98a5;--border:#2f3336;--shadow:0 10px 26px rgba(0,0,0,.55)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
 button,a,select,input[type=range],[data-action]{cursor:pointer}
@@ -130,6 +130,8 @@ body[data-theme="dark"] .pa-ic{color:#fff}
 .flash-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 38%,rgba(0,0,0,.88));pointer-events:none}
 .flash-top-bar,.flash-bottom-bar{position:relative;z-index:3;padding:14px}
 #screen-eclair{background:linear-gradient(180deg,#eab308 0%,#facc15 36%,var(--bg) 100%)}
+body[data-theme="dark"] #screen-eclair{background:#000!important}
+body[data-theme="dark"] .eclair-new-btn{background:#16181c!important;border:1px solid #2f3336!important}
 .eclair-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .eclair-new-btn{width:100%;background:#0f172a;color:#fff;border-radius:20px;padding:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:12px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
 .snap-section-title{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:900;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.45);margin:10px 2px 8px}
@@ -1049,7 +1051,7 @@ body.flash-full #top-bar,body.flash-full #floating-home-btn,body.flash-full #flo
 body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px;margin:0 auto}
 </style>
 </head>
-<body>
+<body data-theme="dark">
 <div id="app-shell">
   <header id="top-bar">
     <div class="top-left-group">
@@ -1057,8 +1059,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       <button type="button" id="btn-open-settings" class="top-icon-btn" data-action="go-screen" data-target="settings" aria-label="Paramètres">⚙️</button>
       <button type="button" id="btn-donate" class="top-icon-btn" data-action="go-screen" data-target="donate" aria-label="Dons">💝</button>
     </div>
-    <button type="button" id="btn-logo-home" data-action="go-screen" data-target="home" style="position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 5px);transform:translateX(-50%);display:flex;align-items:center;padding:0;z-index:31" aria-label="Accueil O+">
-      <span class="oplus-mark" style="width:40px;height:40px;display:block" role="img" aria-label="O+"></span>
+    <button type="button" id="btn-logo-home" data-action="go-screen" data-target="home" style="position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 5px);transform:translateX(-50%);display:flex;align-items:center;padding:0;z-index:31" aria-label="Accueil Opositif">
+      <span class="oplus-mark" style="width:40px;height:40px;display:block" role="img" aria-label="Opositif"></span>
     </button>
     <div class="top-right-group">
       
@@ -1244,7 +1246,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   <div id="music-sheet">
     <div class="ms-head"><b>🎵 Sons</b><button type="button" id="song-voice-btn" class="ms-cat" style="margin-left:8px" data-action="song-voice">🎤 Voix : oui</button><label class="ms-import" id="ms-import-btn" for="file-audio">📁 Importer mon son</label><button type="button" class="st-round" style="width:34px;height:34px;font-size:15px" data-action="studio-close-music">←</button></div>
-    <div class="ms-note">Musiques libres offertes par O+ (Kevin MacLeod, licence CC BY 4.0, crédit affiché automatiquement), <b>sons originaux</b> des autres Flash, ou <b>ton propre son</b> : ta voix, ta composition, ou un son libre dont tu respectes la licence.</div>
+    <div class="ms-note">Musiques libres offertes par Opositif (Kevin MacLeod, licence CC BY 4.0, crédit affiché automatiquement), <b>sons originaux</b> des autres Flash, ou <b>ton propre son</b> : ta voix, ta composition, ou un son libre dont tu respectes la licence.</div>
     <label class="ms-rights"><input type="checkbox" id="ms-rights" /> <span>Je certifie détenir les droits (ou l’autorisation) pour chaque son que j’importe et publie. Je sais qu’un son qui ne m’appartient pas peut être retiré et entraîner des sanctions (voir CGU, art. Droits d’auteur).</span></label>
     <div id="music-cats" class="ms-cats"></div>
     <div id="music-list" class="ms-list"></div>
@@ -1330,7 +1332,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 </div></div>
 
 <div id="modal-plus-backdrop" class="modal-backdrop"><div class="modal-card">
-  <div style="text-align:center"><div style="font-size:32px">✨</div><h3 style="font-size:20px;font-weight:900">O+ Plus</h3><p style="font-size:13px;color:var(--muted);margin:6px 0 12px">1,00 € par mois · sans engagement</p></div>
+  <div style="text-align:center"><div style="font-size:32px">✨</div><h3 style="font-size:20px;font-weight:900">Opositif Plus</h3><p style="font-size:13px;color:var(--muted);margin:6px 0 12px">1,00 € par mois · sans engagement</p></div>
   <div style="background:var(--surface-2);border-radius:16px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
     <div>🚀 <b>Boost de visibilité</b> : ton profil et tes posts passent en premier</div>
         <div>✨ <b>×5 Positrons</b> sur chaque action positive</div>
@@ -1411,7 +1413,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     </div>
     <div class="ed-pane" id="ed-pane-audio">
       <div class="ed-row"><button type="button" class="ed-btn" id="ed-mute" data-action="ed-mute">🔊 Son d’origine</button><button type="button" class="ed-btn" data-action="ed-music">🎵 Choisir un son</button><button type="button" class="ed-btn" id="ed-vo" data-action="ed-voiceover">🎙️ Voix off</button></div>
-      <div class="ms-note" style="padding:4px 2px 6px">Choisis une musique libre O+, un son original, ta voix off ou un son à toi. Le son est fusionné dans la vidéo à la publication.</div>
+      <div class="ms-note" style="padding:4px 2px 6px">Choisis une musique libre Opositif, un son original, ta voix off ou un son à toi. Le son est fusionné dans la vidéo à la publication.</div>
       <label class="ed-slide"><span>Volume de mon son</span><input type="range" id="ed-vol" min="0" max="100" value="100" /></label>
       <div class="ed-row ed-big"><button type="button" class="ed-btn ok" data-action="ed-tool-ok">OK ✓</button></div>
     </div>
@@ -1421,28 +1423,28 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 </div>
 
 <div id="sb-cover"></div><div id="cm-sheet" data-action="cm-sheet-close"></div>
-<div id="intro-screen" role="dialog" aria-label="Présentation d’O+"><div class="in-top"><div class="in-dots"><i class="on"></i><i></i><i></i></div><button type="button" class="in-skip" data-action="intro-skip">Passer</button></div>
+<div id="intro-screen" role="dialog" aria-label="Présentation d’Opositif"><div class="in-top"><div class="in-dots"><i class="on"></i><i></i><i></i></div><button type="button" class="in-skip" data-action="intro-skip">Passer</button></div>
 <div class="in-track" id="in-track">
 <section class="in-slide"><div class="in-hero"><span class="oplus-full" style="width:220px;height:209px" role="img" aria-label="O POSITIF"></span><div style="display:flex;flex-direction:column;gap:12px"><h1>Le réseau social<br>positif</h1><p>Ici, chaque publication fait du bien. Pas de haine, pas de moqueries : que du positif ou du neutre.</p></div><div class="in-bars"><i style="background:linear-gradient(90deg,#15803d,#22c55e)"></i><i style="background:linear-gradient(90deg,#be123c,#f43f5e)"></i><i style="background:linear-gradient(90deg,#ef9f00,#ffd625)"></i><i style="background:linear-gradient(90deg,#0a4adf,#20a2fb)"></i></div></div></section>
 <section class="in-slide"><div style="display:flex;flex-direction:column;gap:8px"><h1>4 espaces, 4 façons<br>de partager</h1><p>Des mots sur Verbe, des vidéos sur Flash, tes moments du jour sur Times et tes photos sur Prisme.</p></div>
 <div class="in-grid"><div class="in-tile" style="background:linear-gradient(160deg,#088c3a,#1fd261)"><b>✍️</b><span>Verbe</span><small>Hashtags et tendances</small></div><div class="in-tile" style="background:linear-gradient(160deg,#bf1111,#fd5664)"><b>🎬</b><span>Flash</span><small>Vidéos verticales courtes</small></div><div class="in-tile" style="background:linear-gradient(160deg,#ef9f00,#ffd625)"><b>⏳</b><span>Times</span><small>Stories 24 h</small></div><div class="in-tile" style="background:linear-gradient(160deg,#0a4adf,#20a2fb)"><b>🖼️</b><span>Prisme</span><small>Photos et vidéos</small></div><span class="in-t">T</span></div></section>
-<section class="in-slide"><span class="oplus-mark" style="width:84px;height:84px;display:block;flex:none;align-self:center" role="img" aria-label="O+"></span><div style="display:flex;flex-direction:column;gap:8px"><h1>Le contrat O+</h1><p>Trois règles simples. La modération veille, mais c’est toi qui fais l’ambiance.</p></div>
+<section class="in-slide"><span class="oplus-mark" style="width:84px;height:84px;display:block;flex:none;align-self:center" role="img" aria-label="Opositif"></span><div style="display:flex;flex-direction:column;gap:8px"><h1>Le contrat Opositif</h1><p>Trois règles simples. La modération veille, mais c’est toi qui fais l’ambiance.</p></div>
 <div class="in-rules" id="in-rules"></div>
-<label class="in-chk"><input type="checkbox" id="in-accept" checked>Je m’engage à respecter le contrat O+</label></section>
+<label class="in-chk"><input type="checkbox" id="in-accept" checked>Je m’engage à respecter le contrat Opositif</label></section>
 </div>
 <div class="in-foot"><button type="button" class="in-go" id="in-go" data-action="intro-next">Commencer</button><button type="button" class="in-alt" id="in-alt" data-action="intro-login">J’ai déjà un compte</button></div></div>
 <div id="auth-screen"><div class="au-logo"><span class="oplus-full" style="width:210px;height:199px" role="img" aria-label="O POSITIF"></span></div><div class="au-sub">Le réseau social positif</div>
 <div class="au-tabs"><button type="button" id="au-tab-up" class="on" data-action="auth-tab" data-t="up">Inscription</button><button type="button" id="au-tab-in" data-action="auth-tab" data-t="in">Connexion</button></div>
 <div class="au-err" id="au-err"></div>
-<div id="au-up"><input class="au" id="au-name" placeholder="Nom affiché (ex. Léa Martin)" maxlength="30" autocomplete="name"><input class="au" id="au-user" placeholder="Nom d’utilisateur unique (ex. lea.martin)" maxlength="20" autocapitalize="none" autocomplete="username"><input class="au" id="au-mail" type="email" placeholder="Adresse e-mail" autocomplete="email"><input class="au" id="au-pass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password"><input class="au" id="au-pass2" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password"><label for="au-birth" class="au-lbl">Date de naissance</label><input class="au" id="au-birth" type="date" min="1900-01-01" autocomplete="bday"><div id="au-parent" style="display:none"><small class="au-lbl">Tu as moins de 15 ans : l’accord d’un parent ou tuteur est obligatoire.</small><input class="au" id="au-pmail" type="email" placeholder="E-mail d’un parent ou tuteur" autocomplete="off"><label class="chk au-chk"><input type="checkbox" id="au-pok"><span>Mon parent ou tuteur a lu les règles d’O+ et m’autorise à m’inscrire.</span></label></div><button type="button" class="au-go" data-action="auth-signup">Créer mon compte</button></div>
+<div id="au-up"><input class="au" id="au-name" placeholder="Nom affiché (ex. Léa Martin)" maxlength="30" autocomplete="name"><input class="au" id="au-user" placeholder="Nom d’utilisateur unique (ex. lea.martin)" maxlength="20" autocapitalize="none" autocomplete="username"><input class="au" id="au-mail" type="email" placeholder="Adresse e-mail" autocomplete="email"><input class="au" id="au-pass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password"><input class="au" id="au-pass2" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password"><label for="au-birth" class="au-lbl">Date de naissance</label><input class="au" id="au-birth" type="date" min="1900-01-01" autocomplete="bday"><div id="au-parent" style="display:none"><small class="au-lbl">Tu as moins de 15 ans : l’accord d’un parent ou tuteur est obligatoire.</small><input class="au" id="au-pmail" type="email" placeholder="E-mail d’un parent ou tuteur" autocomplete="off"><label class="chk au-chk"><input type="checkbox" id="au-pok"><span>Mon parent ou tuteur a lu les règles d’Opositif et m’autorise à m’inscrire.</span></label></div><button type="button" class="au-go" data-action="auth-signup">Créer mon compte</button></div>
 <div id="au-in" style="display:none"><input class="au" id="au-lid" placeholder="Nom d’utilisateur ou e-mail" autocapitalize="none" autocomplete="username"><input class="au" id="au-lpw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button type="button" class="au-go" data-action="auth-login">Se connecter</button><button type="button" class="au-link sb-only" data-action="sb-forgot">Mot de passe oublié ?</button></div><div id="au-reset" style="display:none"></div>
 <div class="au-soc-t" style="text-align:center;margin:16px 0 4px;font-size:12px;opacity:.7">ou continuer avec</div>
 <div class="au-soc"><button type="button" data-action="auth-social">Apple</button><button type="button" data-action="auth-social">Google</button><button type="button" data-action="auth-social">Instagram</button></div>
 <small class="au-soc-n">La connexion via Apple / Google / Instagram sera activée avec le serveur de la version App Store / Play Store. Une fois inscrit(e), tu restes connecté(e) automatiquement.</small>
 </div>
 <div id="modal-consent-backdrop" class="modal-backdrop"><div class="modal-card nomback">
-  <div style="text-align:center;font-size:34px">🔒</div><h3 style="text-align:center;font-size:19px;font-weight:900;margin:4px 0 8px">Bienvenue sur O+</h3>
-  <p style="font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:8px">O+ est un espace 100 % positif ou neutre. Avant de commencer, merci de confirmer :</p>
+  <div style="text-align:center;font-size:34px">🔒</div><h3 style="text-align:center;font-size:19px;font-weight:900;margin:4px 0 8px">Bienvenue sur Opositif</h3>
+  <p style="font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:8px">Opositif est un espace 100 % positif ou neutre. Avant de commencer, merci de confirmer :</p>
   <label class="chk"><input type="checkbox" id="cs-age" /><span>Les informations données à l’inscription (<b>date de naissance</b> et, avant 15 ans, <b>accord d’un parent</b>) sont exactes.</span></label>
   <label class="chk"><input type="checkbox" id="cs-cgu" /><span>J’accepte les <b>Conditions d’utilisation</b> et la <b>Politique de confidentialité</b> (consultables à tout moment dans Réglages → Informations légales).</span></label>
   <label class="chk" id="cs-pers-row"><input type="checkbox" id="cs-pers" /><span>J’ai 18 ans ou plus et j’accepte des <b>suggestions personnalisées</b> : mon fil est classé selon mes centres d’intérêt (facultatif, modifiable à tout moment).</span></label>
@@ -1468,7 +1470,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     <button type="button" class="shop-offer hot" data-action="buy-positrons" data-pack="10000"><span class="so-tag">−30 %</span><div class="so-main"><b>10 000 ✨</b></div><div class="so-price"><s>10,00 €</s><b>7,00 €</b></div></button>
     <button type="button" class="shop-offer best" data-action="buy-positrons" data-pack="100000"><span class="so-tag">−50 %</span><div class="so-main"><b>100 000 ✨</b><small>Meilleure offre</small></div><div class="so-price"><s>100,00 €</s><b>50,00 €</b></div></button>
   </div>
-  <div class="shop-why"><b>✨ À quoi servent les positrons ?</b><ul><li>🏅 <b>Acheter des badges</b> de personnages uniques et les faire évoluer</li><li>🗂️ <b>Les collectionner</b> et exposer ta collection sur ton profil</li><li>🌱 Tu en gagnes aussi en étant positif : publier, partager, être actif…<span class="paid-only"> et <b>×5 avec O+ Plus</b></span></li></ul></div>
+  <div class="shop-why"><b>✨ À quoi servent les positrons ?</b><ul><li>🏅 <b>Acheter des badges</b> de personnages uniques et les faire évoluer</li><li>🗂️ <b>Les collectionner</b> et exposer ta collection sur ton profil</li><li>🌱 Tu en gagnes aussi en étant positif : publier, partager, être actif…<span class="paid-only"> et <b>×5 avec Opositif Plus</b></span></li></ul></div>
   <p style="font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center">Paiement simulé pour l’instant (démo) : aucun débit réel.</p>
   <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px"><button type="button" data-action="go-screen" data-target="badges" class="btn-soft">🏅 Badges</button><button type="button" data-action="close-modal" data-modal="modal-shop-backdrop" class="btn-soft">Fermer</button></div>
 </div></div>
@@ -1508,12 +1510,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   "use strict";
   var STORAGE_KEY = "oplus_positif_state_v6";
   var ME_ID = "user_me";
-  /* PAIEMENTS EN PAUSE : abonnement O+ Plus et achat de positrons cachés (tout le code est gardé).
+  /* PAIEMENTS EN PAUSE : abonnement Opositif Plus et achat de positrons cachés (tout le code est gardé).
      Pour les remettre, au moment de la micro-entreprise : passer PAID_ON à true (ou window.OPLUS_IAP = true dans l’appli native). */
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "14/12 · 41";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "15/12 · 42";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -1580,7 +1582,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     rnb: [[0,4,7,11],[5,9,12,16],[2,5,9,12],[7,11,14,17]]
   };
   // [id, titre, catégorie, bpm, tonique MIDI, progression, onde, batterie(0-5), motif]
-  /* Bibliothèque O+ : musiques de Kevin MacLeod (incompetech.com), licence Creative Commons Attribution 4.0.
+  /* Bibliothèque Opositif : musiques de Kevin MacLeod (incompetech.com), licence Creative Commons Attribution 4.0.
      Utilisation libre, y compris commerciale, à condition de citer l’auteur (crédit affiché partout où la musique apparaît). */
   var LIB_CREDIT = "Kevin MacLeod (incompetech.com) · CC BY 4.0";
   var TRACKS = [["lib:carefree","Carefree","Joyeux"],["lib:monkeys","Monkeys Spinning Monkeys","Joyeux"],["lib:fluffing-duck","Fluffing a Duck","Joyeux"],["lib:happy-alley","Happy Alley","Joyeux"],["lib:life-of-riley","Life of Riley","Joyeux"],["lib:merry-go","Merry Go","Joyeux"],["lib:hyperfun","Hyperfun","Joyeux"],["lib:pixel-polka","Pixel Peeker Polka","Joyeux"],["lib:easy-lemon","Easy Lemon","Chill"],["lib:inspired","Inspired","Chill"],["lib:dreamer","Dreamer","Chill"],["lib:wholesome","Wholesome","Chill"],["lib:bossa-antigua","Bossa Antigua","Chill"],["lib:daily-beetle","Daily Beetle","Chill"],["lib:funkorama","Funkorama","Groove"],["lib:feelin-good","Feelin Good","Groove"],["lib:elevator","Local Forecast","Groove"],["lib:overcast","Overcast","Groove"],["lib:upbeat-forever","Upbeat Forever","Groove"],["lib:wallpaper","Wallpaper","Groove"],["lib:itty-bitty","Itty Bitty 8 Bit","Rétro"]];
@@ -1800,7 +1802,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   /* ---------- État ---------- */
   var state = {
-    theme: "auto", users: {}, posts: [], stories: [], following: [], followers: [], dms: {}, notifs: [],
+    theme: "dark", users: {}, posts: [], stories: [], following: [], followers: [], dms: {}, notifs: [],
     positrons: 60, isPlus: false, isPrivate: false, blurSensitive: true, lang: "auto",
     showOriginalMap: {}, revealedMap: {}, lastBonusDate: ""
   };
@@ -1835,7 +1837,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       { id:"st_solal", uid:"ai_solal", createdAt:t-1900000, media:AI_SCENES.foret, mediaType:"image", music:"aube", caption:"Sous les frondaisons dorées 🎶" }
     ];
     state.dms = {
-      ai_elena: [{ from:"ai_elena", text:"Bienvenue sur O+ ! Ravi de partager des instants positifs avec toi ✨", time:t-3600000 }],
+      ai_elena: [{ from:"ai_elena", text:"Bienvenue sur Opositif ! Ravi de partager des instants positifs avec toi ✨", time:t-3600000 }],
       ai_leo: [{ from:"ai_leo", text:"Salut ! Bonne journée pleine de douceur et de café chaud ☕", time:t-5200000 }]
     };
     state.notifs = [
@@ -1843,7 +1845,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       { id:"n_2", text:"Solal Forêt a aimé l'une de tes publications ❤️ (+3 ✨)", unread:true }
     ];
     purgeAiAccounts();
-    state.notifs = [{ id: "n_1", text: "Bienvenue sur O+ ✨ Publie ton premier moment positif !", unread: true }];
+    state.notifs = [{ id: "n_1", text: "Bienvenue sur Opositif ✨ Publie ton premier moment positif !", unread: true }];
   }
 
   /* ---------- Sauvegarde automatique (locale + cloud) ---------- */
@@ -2613,7 +2615,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   /* ---------- Analyse par Claude (texte et médias) ---------- */
   var samplePromise = null, aiTextCache = {}, mediaTok = 0;
-  var NEG_MSG = "Règle O+ : contenu négatif refusé (insulte, violence, critique ou négativité).";
+  var NEG_MSG = "Règle Opositif : contenu négatif refusé (insulte, violence, critique ou négativité).";
   function getSample() {
     if (samplePromise) return samplePromise;
     if (!(window.claude && window.claude.use)) return Promise.resolve(null);
@@ -2682,10 +2684,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var post = state.posts.filter(function (x) { return x.id === pid; })[0] || state.stories.filter(function (x) { return x.id === pid; })[0];
     if (!post) return; var a = aiOf(post);
     var why = a === "yes" ? (post.aiSrc === "meta" ? "Le fichier contient la signature d’un outil d’intelligence artificielle." : isAi(post.uid) ? "Ce compte publie des contenus créés par IA." : "L’auteur a indiqué que ce contenu a été créé ou modifié avec une IA.")
-      : "L’analyse automatique d’O+ pense que ce média a <b>peut-être</b> été créé par une IA. Ce n’est pas une certitude, ni une faute.";
+      : "L’analyse automatique d’Opositif pense que ce média a <b>peut-être</b> été créé par une IA. Ce n’est pas une certitude, ni une faute.";
     $("acc-modal-body").innerHTML = '<div style="text-align:center;font-size:40px">🤖</div><h3 style="font-size:18px;font-weight:900;text-align:center;margin:4px 0 8px">' + (a === "yes" ? "Contenu IA" : "Possiblement IA") + "</h3>" +
       '<p style="font-size:13.5px;line-height:1.5;text-align:center">' + why + "</p>" +
-      '<p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">O+ signale les images et vidéos créées par intelligence artificielle pour que chacun sache ce qui est réel.</p>' +
+      '<p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">Opositif signale les images et vidéos créées par intelligence artificielle pour que chacun sache ce qui est réel.</p>' +
       (a === "maybe" && post.uid === ME_ID && pid.indexOf("st_") !== 0 ? '<button type="button" class="btn-soft" style="width:100%;margin-top:12px" data-action="ai-notai" data-pid="' + esc(pid) + '">Ce n’est pas de l’IA : retirer l’étiquette</button>' : "") +
       '<button type="button" class="btn-dark" style="width:100%;margin-top:8px" data-action="close-modal" data-modal="modal-account-backdrop">OK</button>';
     openModal("modal-account-backdrop");
@@ -2819,7 +2821,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "cristalis", name: "Cristalis", rar: 2, price: 18000, pal: ["#67e8f9", "#7c3aed"], stages: ["Cristalis", "Cristalis Prisme", "Cristalis Infini"], lore: "Cristal vivant qui transforme chaque rayon de lumière en arc-en-ciel." },
     { id: "phenix", name: "Phénix Solaire", rar: 3, price: 60000, pal: ["#fbbf24", "#dc2626"], stages: ["Phénix Solaire", "Phénix Éclatant", "Phénix Immortel"], lore: "Il renaît à chaque sourire. Un seul phénix pour toute une communauté." },
     { id: "leviathan", name: "Léviathan Étoilé", rar: 3, price: 90000, pal: ["#818cf8", "#312e81"], stages: ["Léviathan Étoilé", "Léviathan Cosmique", "Léviathan des Songes"], lore: "Baleine des constellations, elle nage entre les étoiles en chantant des berceuses." },
-    { id: "omega", name: "Oméga, Gardien du Positif", rar: 4, price: 250000, pal: ["#a78bfa", "#ec4899"], stages: ["Oméga", "Oméga Prime", "Oméga Absolu"], lore: "Le gardien ultime d'O+. Dix exemplaires existent, pas un de plus." }
+    { id: "omega", name: "Oméga, Gardien du Positif", rar: 4, price: 250000, pal: ["#a78bfa", "#ec4899"], stages: ["Oméga", "Oméga Prime", "Oméga Absolu"], lore: "Le gardien ultime d'Opositif. Dix exemplaires existent, pas un de plus." }
   ];
   var BY = {}; BADGES.forEach(function (b) { BY[b.id] = b; });
   var svgSeq = 0;
@@ -3126,10 +3128,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "hibou", name: "Hibou Lunaire", rar: 2, price: 45000, series: "gardiens", pal: ["#c4b5fd", "#4c1d95"], stages: ["Hibou Lunaire", "Hibou Astral", "Hibou des Constellations"], lore: "Gardien des nuits calmes. Son anneau de lune guide les messages jusqu’à bon port." },
     { id: "loup", name: "Loup Boréal", rar: 3, price: 80000, series: "gardiens", pal: ["#7dd3fc", "#334155"], stages: ["Loup Boréal", "Loup Polaire", "Loup Aurore Éternelle"], lore: "Né sous les aurores du nord, il protège la meute de ceux qui partagent des ondes positives." },
     { id: "lion", name: "Lion Solaire", rar: 3, price: 110000, series: "gardiens", pal: ["#fde047", "#b45309"], stages: ["Lion Solaire", "Lion Couronné", "Lion Soleil Levant"], lore: "Sa crinière est un soleil. Quand il rugit, c’est un éclat de rire qui traverse la savane." },
-    { id: "ours", name: "Positron l’Ours", rar: 3, price: 160000, series: "gardiens", photo: 1, pal: ["#f59e0b", "#1d4ed8"], stages: ["Positron l’Ours", "Positron Prime", "Positron l’Invincible"], lore: "Le guide officiel d’O+. Son anneau lumineux contient une réserve infinie de bonnes ondes. Le plus accueillant des gardiens." },
-    { id: "dragon", name: "Dragon Prisme", rar: 4, price: 220000, series: "gardiens", pal: ["#22d3ee", "#a855f7"], stages: ["Dragon Prisme", "Dragon Arc-en-ciel", "Dragon Spectre Infini"], lore: "Ses écailles décomposent la lumière en mille émotions positives. Dix exemplaires seulement dans tout O+." },
+    { id: "ours", name: "Positron l’Ours", rar: 3, price: 160000, series: "gardiens", photo: 1, pal: ["#f59e0b", "#1d4ed8"], stages: ["Positron l’Ours", "Positron Prime", "Positron l’Invincible"], lore: "Le guide officiel d’Opositif. Son anneau lumineux contient une réserve infinie de bonnes ondes. Le plus accueillant des gardiens." },
+    { id: "dragon", name: "Dragon Prisme", rar: 4, price: 220000, series: "gardiens", pal: ["#22d3ee", "#a855f7"], stages: ["Dragon Prisme", "Dragon Arc-en-ciel", "Dragon Spectre Infini"], lore: "Ses écailles décomposent la lumière en mille émotions positives. Dix exemplaires seulement dans tout Opositif." },
     { id: "tigre", name: "Aïko le Tigre Blanc", rar: 4, price: 350000, series: "gardiens", photo: 1, pal: ["#bae6fd", "#38bdf8"], stages: ["Aïko", "Aïko Protecteur", "Aïko Gardien Cristal"], lore: "Protecteur numérique des communautés bienveillantes. Son anneau de cristal repousse toute négativité." },
-    { id: "kitsune", name: "Kitsune Astral", rar: 4, price: 500000, series: "gardiens", pal: ["#c4b5fd", "#6d28d9"], stages: ["Kitsune Astral", "Kitsune aux Neuf Lueurs", "Kitsune Cosmique"], lore: "Le plus rare des gardiens : trois queues de lumière et un anneau cosmique. Posséder Kitsune, c’est rejoindre l’élite d’O+." }
+    { id: "kitsune", name: "Kitsune Astral", rar: 4, price: 500000, series: "gardiens", pal: ["#c4b5fd", "#6d28d9"], stages: ["Kitsune Astral", "Kitsune aux Neuf Lueurs", "Kitsune Cosmique"], lore: "Le plus rare des gardiens : trois queues de lumière et un anneau cosmique. Posséder Kitsune, c’est rejoindre l’élite d’Opositif." }
   );
   BADGES.forEach(function (b) { BY[b.id] = b; });
 
@@ -3150,7 +3152,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       (mine && !c.voice ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
       "</div></div>";
   }
-  // tri des commentaires : les plus aimés d’abord, les comptes boostés (O+ Plus) remontent, ton commentaire récent en haut
+  // tri des commentaires : les plus aimés d’abord, les comptes boostés (Opositif Plus) remontent, ton commentaire récent en haut
   function commentScore(c) {
     var s0 = (c.likes || []).length + (isPlusUser(c.uid) ? 3 : 0);
     if (c.uid === ME_ID && Date.now() - (c.time || c.createdAt || 0) < 600000) s0 += 1000;
@@ -3185,7 +3187,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function commentFormHtml(post) {
     var rt = replyTarget && replyTarget.pid === post.id;
     return (rt ? '<div class="reply-chip">↩ Réponse à <b>' + esc(replyTarget.name) + '</b> <button type="button" data-action="reply-cancel">✕</button></div>' : "") +
-      '<form class="comment-input-form" data-comment-pid="' + esc(post.id) + '"><input type="text" placeholder="' + (rt ? "Ta réponse (+5 ✨)…" : "Ajouter un commentaire positif (+5 ✨)…") + '" required />' + (PAID_ON ? '<button type="button" class="cm-mic" data-action="vc-start" data-pid="' + esc(post.id) + '" aria-label="Commentaire vocal (O+ Plus)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' : "") + '<button type="submit">Envoyer</button></form>';
+      '<form class="comment-input-form" data-comment-pid="' + esc(post.id) + '"><input type="text" placeholder="' + (rt ? "Ta réponse (+5 ✨)…" : "Ajouter un commentaire positif (+5 ✨)…") + '" required />' + (PAID_ON ? '<button type="button" class="cm-mic" data-action="vc-start" data-pid="' + esc(post.id) + '" aria-label="Commentaire vocal (Opositif Plus)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' : "") + '<button type="submit">Envoyer</button></form>';
   }
   function likedByLine(post) {
     var likes = post.likes || [], total = likes.length; if (!total) return "";
@@ -3323,7 +3325,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "a16", t: "cosmos", brand: "Étoile Filante", text: "Télescope pour débutants : observe Saturne depuis ton balcon.", e: "🔭", c: ["#4c1d95", "#1e1b4b"] },
     { id: "a17", t: "cafe", brand: "Torréfacteur du Coin", text: "Café en grains fraîchement torréfié, livré en 48 h.", e: "☕", c: ["#92400e", "#451a03"] },
     { id: "a18", t: "lecture", brand: "Page Neuve", text: "Abonnement livres : un roman par mois, sélectionné pour toi.", e: "📚", c: ["#0d9488", "#134e4a"] },
-    { id: "a19", t: "general", brand: "O+ Plus", text: "Boost de visibilité, positrons ×5 et anneau doré : 1 €/mois.", e: "✨", c: ["#a855f7", "#f59e0b"] },
+    { id: "a19", t: "general", brand: "Opositif Plus", text: "Boost de visibilité, positrons ×5 et anneau doré : 1 €/mois.", e: "✨", c: ["#a855f7", "#f59e0b"] },
     { id: "a20", t: "general", brand: "Cœur d’Or", text: "Soutiens une association : fais un don sur son site officiel.", e: "💝", c: ["#ec4899", "#f43f5e"] }
   ];
   function pickAd(seed) {
@@ -3411,8 +3413,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var cl = (state.dmCleared || {})[id] || 0, hid = state.dmHidden || {};
     return ((state.dms || {})[id] || []).filter(function (m) { return m.time > cl && !hid[dmKey(m)]; });
   }
-  /* O+ Plus : lecture discrète (on lit sans envoyer le « Vu ») */
-  /* O+ Plus : textes Verbe jusqu’à 1000 caractères (500 sinon) */
+  /* Opositif Plus : lecture discrète (on lit sans envoyer le « Vu ») */
+  /* Opositif Plus : textes Verbe jusqu’à 1000 caractères (500 sinon) */
   function verbeMax() { return PAID_ON && state.isPlus ? 1000 : 500; }
   function ghostRead() { return !!(PAID_ON && state.isPlus && state.ghostRead); }
   var dmHooks = { markRead: function () {}, remove: function () { return Promise.resolve(); }, clear: function () { return Promise.resolve(); } };
@@ -4143,12 +4145,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       document.body.appendChild(pop); setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 2400);
     }).catch(function () { showBanner("Analyse impossible, réessaie."); });
   }
-  /* ---------- Commentaires vocaux (O+ Plus) : 30 s max, transcrits par le téléphone, vérifiés comme un texte ---------- */
+  /* ---------- Commentaires vocaux (Opositif Plus) : 30 s max, transcrits par le téléphone, vérifiés comme un texte ---------- */
   var vc = null, vcAudio = null;
   function vcSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   function vcStart(pid) {
     if (!PAID_ON) return;
-    if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+ Plus."); openModal("modal-plus-backdrop"); return; }
+    if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à Opositif Plus."); openModal("modal-plus-backdrop"); return; }
     if (vc) return;
     var SR = vcSR();
     if (!SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
@@ -4350,26 +4352,26 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
 
   var LEGAL = [
-    { id: "mentions", t: "Mentions légales", h: "<h4>Éditeur du service</h4><p>O+ (POSITIF) est édité par <b>[PRÉNOM NOM]</b>, personne physique, [adresse postale]. Si l’activité est exercée en entreprise : [forme juridique, par ex. micro-entreprise], SIRET <b>[NUMÉRO]</b>. Directeur de la publication : <b>[PRÉNOM NOM]</b>. Contact : <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><h4>Hébergement</h4><p>Les données et contenus sont hébergés par <b>Supabase, Inc.</b> ([ADRESSE POSTALE DE SUPABASE, à recopier depuis supabase.com/privacy] ; supabase.com), sur des serveurs situés dans l’Union européenne (Irlande). Les applications mobiles sont distribuées par l’App Store (Apple) et Google Play (Google), qui n’hébergent pas les contenus des utilisateurs.</p><h4>Propriété intellectuelle</h4><p>La marque O+, le logo, l’interface, les textes et les badges illustrés sont protégés. Toute reproduction sans autorisation est interdite. Les contenus publiés par les utilisateurs restent la propriété de leurs auteurs. <b>O+ ne fournit aucune musique ni aucun catalogue sonore.</b></p><h4>Point de contact unique</h4><p>Pour les utilisateurs et les autorités (règlement européen sur les services numériques, art. 11 et 12) : <b>[ADRESSE E-MAIL DE CONTACT]</b>. Langues acceptées : français, anglais.</p><h4>Signalement de contenus illicites</h4><p>Tout contenu peut être signalé depuis l’application (bouton 🚩) ou par e-mail à <b>[ADRESSE E-MAIL DE CONTACT]</b>, en précisant l’adresse du contenu et le motif (art. 6 de la loi pour la confiance dans l’économie numérique). Pour les contenus pédocriminels, terroristes ou haineux, vous pouvez aussi utiliser la plateforme officielle <b>PHAROS</b> : internet-signalement.gouv.fr.</p>" },
-    { id: "cgu", t: "Conditions générales d’utilisation", h: "<p><i>Dernière mise à jour : 5 décembre 2026.</i></p><h4>1. Objet</h4><p>Les présentes conditions encadrent l’usage d’O+, réseau social dédié aux contenus <b>positifs ou neutres</b>, édité par la personne indiquée dans les Mentions légales (« O+ », « nous »). Créer un compte vaut acceptation de ces conditions.</p><h4>2. Âge minimum</h4><p>O+ est réservé aux personnes de <b>15 ans et plus</b>. Avant 15 ans, l’inscription nécessite l’accord d’un titulaire de l’autorité parentale. Nous pouvons supprimer un compte s’il apparaît que cette règle n’est pas respectée.</p><h4>3. Compte et sécurité</h4><p>Vous fournissez des informations exactes, gardez votre mot de passe secret et êtes responsable de l’usage de votre compte. Un seul compte par personne ; l’usurpation d’identité est interdite.</p><h4>4. Vos contenus</h4><p>Vous restez propriétaire de vos contenus. Vous accordez à O+ une licence <b>non exclusive, mondiale et gratuite</b>, limitée à l’hébergement, la reproduction technique (compression, miniatures), l’affichage et la diffusion dans le service, pour la durée de leur publication. Cette licence prend fin quand vous supprimez le contenu ou votre compte, sous réserve des copies techniques temporaires et des obligations légales de conservation.</p><h4>5. Droits d’auteur, musique et droit à l’image</h4><ul><li><b>O+ ne fournit, ne vend et ne met à disposition aucune musique.</b> Aucun catalogue musical n’est proposé et O+ ne détient aucune licence de musique.</li><li>Les sons que vous ajoutez (son importé, voix off, son présent dans votre vidéo) sont <b>fournis par vous seul</b>, sous votre entière responsabilité. Vous garantissez en être l’auteur ou disposer de l’autorisation du titulaire des droits (ou d’une licence libre dont vous respectez les conditions).</li><li>Il est interdit de publier une musique du commerce, un extrait de film, de série, d’émission ou toute œuvre protégée sans autorisation.</li><li>Vous devez avoir l’accord des personnes reconnaissables que vous filmez ou photographiez (et de leurs parents s’il s’agit de mineurs).</li><li>Vous garantissez O+ contre toute réclamation d’un tiers liée à vos contenus.</li><li>Les contenus contrefaisants sont retirés sur notification ; un compte qui fait l’objet de <b>trois retraits justifiés</b> pour atteinte aux droits d’auteur peut être suspendu puis supprimé. Voir « Droit d’auteur et musique ».</li></ul><h4>6. Règles de la communauté</h4><p>Sont interdits : insultes (même déguisées), haine, harcèlement, moqueries, violence, menaces, contenus sexuels explicites, contenus impliquant des mineurs de manière inappropriée, contenus illégaux, usurpation d’identité, spam, arnaques, et tout contenu portant atteinte aux droits de tiers.</p><h4>7. Modération et sanctions</h4><p>O+ contrôle les contenus (règles automatiques et analyse par intelligence artificielle) avant et après publication. Un contenu non conforme est refusé. En cas d’insistance : 3 rappels, un avertissement à la 4e faute et une sanction à la 5e (fautes comptées sur 24 h) ; les sanctions augmentent : suspension de 24 heures, puis de 7 jours, puis fermeture définitive du compte avec interdiction d’en recréer un. Chaque niveau redescend après 30 jours sans nouvelle sanction. Les infractions graves (menaces, contenus illégaux) peuvent entraîner une suspension immédiate. Chaque décision est expliquée (motif, fondement, moyen utilisé) et peut faire l’objet d’un <b>recours gratuit</b> depuis Réglages, examiné par un humain. Ces mesures sont proportionnées et appliquées de manière non arbitraire.</p><h4>8. Signalements</h4><p>Tout utilisateur peut signaler un contenu (🚩) ou écrire au point de contact. Les signalements sont traités rapidement et de manière objective ; l’auteur du signalement est informé de la suite donnée. Les signalements manifestement abusifs et répétés peuvent entraîner une suspension du droit de signaler.</p><h4>9. Services payants</h4><p>Voir la page « O+ Plus, positrons et badges ». Les liens de dons renvoient vers les sites des associations ; aucun don ne transite par O+ et aucune récompense n’est accordée en contrepartie.</p><h4>10. Responsabilité</h4><p>O+ agit comme <b>hébergeur</b> des contenus des utilisateurs : sa responsabilité ne peut être engagée que s’il ne retire pas promptement un contenu manifestement illicite après en avoir eu connaissance. Le service est fourni « en l’état », gratuitement pour l’essentiel, sans garantie de disponibilité continue ; pensez à exporter vos données (Réglages).</p><h4>11. Fin du contrat</h4><p>Vous pouvez supprimer votre compte à tout moment (Réglages → Supprimer mon compte). O+ peut fermer un compte en cas de manquement grave ou répété, après information motivée, sauf urgence ou obligation légale.</p><h4>12. Droit applicable et litiges</h4><p>Droit français. En cas de difficulté, contactez d’abord <b>[ADRESSE E-MAIL DE CONTACT]</b>. Vous pouvez recourir gratuitement à un médiateur de la consommation : <b>[COORDONNÉES DU MÉDIATEUR]</b>, ou à la plateforme européenne de règlement en ligne des litiges. À défaut, les tribunaux compétents sont ceux prévus par la loi.</p><h4>13. Modifications</h4><p>Ces conditions peuvent évoluer. Vous êtes informé dans l’application au moins 15 jours avant l’entrée en vigueur d’un changement important ; si vous le refusez, vous pouvez supprimer votre compte.</p>" },
+    { id: "mentions", t: "Mentions légales", h: "<h4>Éditeur du service</h4><p>Opositif est édité par <b>[PRÉNOM NOM]</b>, personne physique, [adresse postale]. Si l’activité est exercée en entreprise : [forme juridique, par ex. micro-entreprise], SIRET <b>[NUMÉRO]</b>. Directeur de la publication : <b>[PRÉNOM NOM]</b>. Contact : <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><h4>Hébergement</h4><p>Les données et contenus sont hébergés par <b>Supabase, Inc.</b> ([ADRESSE POSTALE DE SUPABASE, à recopier depuis supabase.com/privacy] ; supabase.com), sur des serveurs situés dans l’Union européenne (Irlande). Les applications mobiles sont distribuées par l’App Store (Apple) et Google Play (Google), qui n’hébergent pas les contenus des utilisateurs.</p><h4>Propriété intellectuelle</h4><p>La marque Opositif, le logo, l’interface, les textes et les badges illustrés sont protégés. Toute reproduction sans autorisation est interdite. Les contenus publiés par les utilisateurs restent la propriété de leurs auteurs. <b>Opositif ne fournit aucune musique ni aucun catalogue sonore.</b></p><h4>Point de contact unique</h4><p>Pour les utilisateurs et les autorités (règlement européen sur les services numériques, art. 11 et 12) : <b>[ADRESSE E-MAIL DE CONTACT]</b>. Langues acceptées : français, anglais.</p><h4>Signalement de contenus illicites</h4><p>Tout contenu peut être signalé depuis l’application (bouton 🚩) ou par e-mail à <b>[ADRESSE E-MAIL DE CONTACT]</b>, en précisant l’adresse du contenu et le motif (art. 6 de la loi pour la confiance dans l’économie numérique). Pour les contenus pédocriminels, terroristes ou haineux, vous pouvez aussi utiliser la plateforme officielle <b>PHAROS</b> : internet-signalement.gouv.fr.</p>" },
+    { id: "cgu", t: "Conditions générales d’utilisation", h: "<p><i>Dernière mise à jour : 5 décembre 2026.</i></p><h4>1. Objet</h4><p>Les présentes conditions encadrent l’usage d’Opositif, réseau social dédié aux contenus <b>positifs ou neutres</b>, édité par la personne indiquée dans les Mentions légales (« Opositif », « nous »). Créer un compte vaut acceptation de ces conditions.</p><h4>2. Âge minimum</h4><p>Opositif est réservé aux personnes de <b>15 ans et plus</b>. Avant 15 ans, l’inscription nécessite l’accord d’un titulaire de l’autorité parentale. Nous pouvons supprimer un compte s’il apparaît que cette règle n’est pas respectée.</p><h4>3. Compte et sécurité</h4><p>Vous fournissez des informations exactes, gardez votre mot de passe secret et êtes responsable de l’usage de votre compte. Un seul compte par personne ; l’usurpation d’identité est interdite.</p><h4>4. Vos contenus</h4><p>Vous restez propriétaire de vos contenus. Vous accordez à Opositif une licence <b>non exclusive, mondiale et gratuite</b>, limitée à l’hébergement, la reproduction technique (compression, miniatures), l’affichage et la diffusion dans le service, pour la durée de leur publication. Cette licence prend fin quand vous supprimez le contenu ou votre compte, sous réserve des copies techniques temporaires et des obligations légales de conservation.</p><h4>5. Droits d’auteur, musique et droit à l’image</h4><ul><li><b>Opositif ne fournit, ne vend et ne met à disposition aucune musique.</b> Aucun catalogue musical n’est proposé et Opositif ne détient aucune licence de musique.</li><li>Les sons que vous ajoutez (son importé, voix off, son présent dans votre vidéo) sont <b>fournis par vous seul</b>, sous votre entière responsabilité. Vous garantissez en être l’auteur ou disposer de l’autorisation du titulaire des droits (ou d’une licence libre dont vous respectez les conditions).</li><li>Il est interdit de publier une musique du commerce, un extrait de film, de série, d’émission ou toute œuvre protégée sans autorisation.</li><li>Vous devez avoir l’accord des personnes reconnaissables que vous filmez ou photographiez (et de leurs parents s’il s’agit de mineurs).</li><li>Vous garantissez Opositif contre toute réclamation d’un tiers liée à vos contenus.</li><li>Les contenus contrefaisants sont retirés sur notification ; un compte qui fait l’objet de <b>trois retraits justifiés</b> pour atteinte aux droits d’auteur peut être suspendu puis supprimé. Voir « Droit d’auteur et musique ».</li></ul><h4>6. Règles de la communauté</h4><p>Sont interdits : insultes (même déguisées), haine, harcèlement, moqueries, violence, menaces, contenus sexuels explicites, contenus impliquant des mineurs de manière inappropriée, contenus illégaux, usurpation d’identité, spam, arnaques, et tout contenu portant atteinte aux droits de tiers.</p><h4>7. Modération et sanctions</h4><p>Opositif contrôle les contenus (règles automatiques et analyse par intelligence artificielle) avant et après publication. Un contenu non conforme est refusé. En cas d’insistance : 3 rappels, un avertissement à la 4e faute et une sanction à la 5e (fautes comptées sur 24 h) ; les sanctions augmentent : suspension de 24 heures, puis de 7 jours, puis fermeture définitive du compte avec interdiction d’en recréer un. Chaque niveau redescend après 30 jours sans nouvelle sanction. Les infractions graves (menaces, contenus illégaux) peuvent entraîner une suspension immédiate. Chaque décision est expliquée (motif, fondement, moyen utilisé) et peut faire l’objet d’un <b>recours gratuit</b> depuis Réglages, examiné par un humain. Ces mesures sont proportionnées et appliquées de manière non arbitraire.</p><h4>8. Signalements</h4><p>Tout utilisateur peut signaler un contenu (🚩) ou écrire au point de contact. Les signalements sont traités rapidement et de manière objective ; l’auteur du signalement est informé de la suite donnée. Les signalements manifestement abusifs et répétés peuvent entraîner une suspension du droit de signaler.</p><h4>9. Services payants</h4><p>Voir la page « Opositif Plus, positrons et badges ». Les liens de dons renvoient vers les sites des associations ; aucun don ne transite par Opositif et aucune récompense n’est accordée en contrepartie.</p><h4>10. Responsabilité</h4><p>Opositif agit comme <b>hébergeur</b> des contenus des utilisateurs : sa responsabilité ne peut être engagée que s’il ne retire pas promptement un contenu manifestement illicite après en avoir eu connaissance. Le service est fourni « en l’état », gratuitement pour l’essentiel, sans garantie de disponibilité continue ; pensez à exporter vos données (Réglages).</p><h4>11. Fin du contrat</h4><p>Vous pouvez supprimer votre compte à tout moment (Réglages → Supprimer mon compte). Opositif peut fermer un compte en cas de manquement grave ou répété, après information motivée, sauf urgence ou obligation légale.</p><h4>12. Droit applicable et litiges</h4><p>Droit français. En cas de difficulté, contactez d’abord <b>[ADRESSE E-MAIL DE CONTACT]</b>. Vous pouvez recourir gratuitement à un médiateur de la consommation : <b>[COORDONNÉES DU MÉDIATEUR]</b>, ou à la plateforme européenne de règlement en ligne des litiges. À défaut, les tribunaux compétents sont ceux prévus par la loi.</p><h4>13. Modifications</h4><p>Ces conditions peuvent évoluer. Vous êtes informé dans l’application au moins 15 jours avant l’entrée en vigueur d’un changement important ; si vous le refusez, vous pouvez supprimer votre compte.</p>" },
     { id: "privacy", t: "Politique de confidentialité (RGPD)", h: "<h4>Responsable du traitement</h4><p><b>[PRÉNOM NOM]</b> (voir Mentions légales) — contact : <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><h4>Données traitées</h4><ul><li>Compte : pseudo, nom affiché, e-mail, mot de passe (jamais stocké en clair), photo de profil, bio</li><li>Contenus publiés, commentaires, messages, vocaux, sons importés</li><li>Préférences et centres d’intérêt (calculés sur votre appareil)</li><li>Signalements, avertissements, sanctions, recours, idées déposées</li><li>Données techniques nécessaires à la sécurité (journaux de connexion)</li></ul><h4>Finalités et bases légales</h4><ul><li>Fournir le service : exécution du contrat</li><li>Sécurité, modération, lutte contre les abus : intérêt légitime et obligations légales</li><li>Suggestions personnalisées (classement du fil selon les centres d’intérêt) : <b>consentement</b> (case non cochée par défaut, retirable dans Réglages ; jamais pour les moins de 18 ans)</li><li>Fermeture d’un compte après des sanctions répétées et blocage de sa réinscription : intérêt légitime (sécurité de la communauté)</li></ul><h4>Destinataires et sous-traitants</h4><p>Hébergement : <b>Supabase, Inc.</b> (serveurs situés dans l’<b>Union européenne</b>, en Irlande : les données restent en Europe). Analyse automatique de modération des photos et vidéos : réalisée <b>directement sur l’appareil</b> de l’utilisateur, sans envoi à un prestataire. Ces prestataires agissent sur nos instructions. En cas de transfert hors de l’Union européenne, il est encadré par les clauses contractuelles types de la Commission européenne. <b>Aucune donnée n’est vendue.</b></p><p>Notifications : envoyées par l’intermédiaire d’<b>Apple</b> (iPhone) et de <b>Google</b> (Android), qui ne reçoivent que le texte de la notification. Si la vérification automatique sur le serveur est activée, les publications sont aussi analysées par un prestataire d’intelligence artificielle (<b>OpenAI</b> ou <b>Anthropic</b>, États-Unis, transfert encadré), sans conservation pour l’entraînement.</p><p><b>Messages privés</b> : ils ne sont visibles que par leurs destinataires. Un modérateur ne peut lire un message <b>que s’il a été signalé</b>, pour traiter ce signalement.</p><h4>Conservation</h4><ul><li>Compte et contenus : tant que le compte existe ; effacés au plus tard 30 jours après sa suppression</li><li>Journaux de connexion : 1 an (obligation légale)</li><li>Historique de modération (fautes, avertissements, sanctions, recours) : 12 mois glissants</li><li>Comptes fermés par la modération : seule une <b>empreinte chiffrée</b> de l’adresse e-mail (illisible, impossible à retrouver) est gardée <b>3 ans</b>, pour empêcher la réinscription</li><li>Messages signalés : le temps du traitement, puis 12 mois en cas de sanction (preuve en cas de recours)</li><li>Signalements de contenus illégaux transmis aux autorités (plateforme PHAROS) : selon les obligations légales</li></ul><h4>Vos droits</h4><p>Accès, rectification, effacement, portabilité (Réglages → Exporter mes données), limitation, opposition, retrait du consentement, directives post-mortem : depuis l’application ou par e-mail à <b>[ADRESSE E-MAIL DE CONTACT]</b>. Réponse sous un mois. Réclamation possible auprès de la <b>CNIL</b> (cnil.fr).</p><h4>Mineurs</h4><p>Avant 15 ans, le consentement est donné conjointement par le mineur et un titulaire de l’autorité parentale (loi Informatique et Libertés, art. 45). Pas de publicité ni de suggestion personnalisée pour les moins de 18 ans.</p><h4>Sécurité</h4><p>Connexions chiffrées, mots de passe jamais stockés en clair, accès restreint aux données. En cas de violation de données présentant un risque, la CNIL et les personnes concernées sont informées.</p>" },
-    { id: "storage", t: "Stockage local et cookies", h: "<p>O+ utilise le <b>stockage local de votre appareil</b> (localStorage, IndexedDB), strictement nécessaire au fonctionnement : session, publications et médias en cache, brouillons, réglages. Ce stockage ne demande pas de consentement car il est indispensable au service demandé.</p><p>O+ ne dépose <b>aucun cookie publicitaire ni traceur tiers</b>. Les liens vers des sites externes (associations, etc.) relèvent de leurs propres politiques.</p>" },
-    { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par O+</h4><p>O+ ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans O+ ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
-    { id: "rules", t: "Règles de la communauté et modération", h: "<p>O+ est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
+    { id: "storage", t: "Stockage local et cookies", h: "<p>Opositif utilise le <b>stockage local de votre appareil</b> (localStorage, IndexedDB), strictement nécessaire au fonctionnement : session, publications et médias en cache, brouillons, réglages. Ce stockage ne demande pas de consentement car il est indispensable au service demandé.</p><p>Opositif ne dépose <b>aucun cookie publicitaire ni traceur tiers</b>. Les liens vers des sites externes (associations, etc.) relèvent de leurs propres politiques.</p>" },
+    { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par Opositif</h4><p>Opositif ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans Opositif ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
+    { id: "rules", t: "Règles de la communauté et modération", h: "<p>Opositif est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
     { id: "report", t: "Signalement, blocage et recours", h: "<h4>Signaler</h4><p>Utilisez 🚩 sur une publication, un commentaire, un Times, un message ou un profil. Choisissez un motif (dont « Droits d’auteur / musique ») et ajoutez des précisions. Chaque signalement est examiné ; les contenus manifestement illicites sont retirés rapidement et vous êtes informé de la décision.</p><h4>Contenus gravement illicites</h4><p>Pédocriminalité, terrorisme, haine : signalez aussi sur <b>PHAROS</b> (internet-signalement.gouv.fr). Cyberharcèlement : <b>3018</b> (gratuit, anonyme). Danger immédiat : <b>17</b> ou <b>112</b>.</p><h4>Bloquer</h4><p>Un utilisateur bloqué ne voit plus vos contenus et vous ne voyez plus les siens. Vous retrouvez et débloquez les personnes dans Réglages → Utilisateurs bloqués.</p><h4>Décisions de modération</h4><p>Quand un de vos contenus est retiré ou votre compte restreint, vous recevez une explication : ce qui est reproché, la règle concernée, si la décision a été prise automatiquement, et comment la contester.</p><h4>Recours</h4><p>Réglages → Faire un recours, gratuitement, dans les 6 mois. Votre demande est réexaminée par un humain et vous recevez une réponse motivée.</p><h4>Médiation</h4><p>En cas de désaccord persistant, vous pouvez saisir un organe de règlement extrajudiciaire des litiges certifié : <b>[ORGANE]</b>, ou le juge.</p>" },
-    { id: "plus", t: "O+ Plus, positrons et badges", h: "<h4>O+ Plus</h4><p>Abonnement de <b>1,00 € TTC par mois</b> : boost de visibilité, positrons ×5, anneau doré, lecture discrète des messages (sans afficher « Vu »), textes Verbe jusqu’à 1000 caractères (au lieu de 500). Sans engagement, résiliable à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
-    { id: "donations", t: "Dons aux associations", h: "<p>O+ n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
+    { id: "plus", t: "Opositif Plus, positrons et badges", h: "<h4>Opositif Plus</h4><p>Abonnement de <b>1,00 € TTC par mois</b> : boost de visibilité, positrons ×5, anneau doré, lecture discrète des messages (sans afficher « Vu »), textes Verbe jusqu’à 1000 caractères (au lieu de 500). Sans engagement, résiliable à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
+    { id: "donations", t: "Dons aux associations", h: "<p>Opositif n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
     { id: "ads", t: "Publicité et personnalisation", h: "<p>Les publicités sont clairement marquées <b>« Sponsorisé »</b>. Leur choix repose sur vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez, regardez et choisissez.</p><p>Vous pouvez à tout moment modifier vos centres d’intérêt, effacer le profil ou <b>désactiver la personnalisation</b> dans Réglages. Aucune donnée n’est vendue à des annonceurs. Dans cette version, les publicités sont des démonstrations sans annonceur réel.</p>" },
-    { id: "minors", t: "Protection des mineurs", h: "<p>O+ est ouvert à partir de <b>13 ans</b>. La date de naissance est demandée à l’inscription. <b>Avant 15 ans</b>, l’accord d’un parent ou tuteur est obligatoire : son adresse e-mail et son autorisation sont enregistrées avec le compte. Pour les mineurs : <b>compte privé par défaut</b>, pas de publicité personnalisée, contenus sensibles floutés, signalement en un geste.</p><p>Un parent peut demander à tout moment la suppression du compte de son enfant en écrivant à <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><p>Les contenus sexuels, violents ou mettant en danger des mineurs sont interdits, supprimés et, si nécessaire, transmis aux autorités. Signalez toute situation préoccupante avec 🚩.</p><p>Besoin d’aide : <b>119</b> (Enfance en danger, 24h/24), <b>3018</b> (cyberharcèlement), <b>17</b> ou <b>112</b> en cas de danger immédiat.</p>" },
-    { id: "ai", t: "Intelligence artificielle", h: "<p>O+ n’utilise pas de faux comptes : chaque profil est une vraie personne. Les suggestions et la modération utilisent l’intelligence artificielle : les photos et vidéos sont analysées <b>dans le téléphone</b> avant publication (nudité, violence, symboles haineux, texte insultant écrit sur l’image). Ces analyses peuvent se tromper. Toute décision automatisée peut être contestée via le recours.</p><h4>Étiquette « Contenu IA »</h4><p>Conformément aux règles européennes de transparence sur l’IA (règlement (UE) 2024/1689, article 50), les images et vidéos créées ou modifiées par intelligence artificielle sont signalées : <b>🤖 Contenu IA</b> quand l’auteur le déclare (case 🤖 au moment de publier) ou quand le fichier contient la signature d’un outil d’IA ; <b>🤖 Possiblement IA</b> quand l’analyse automatique a un doute. Chaque membre doit cocher la case 🤖 lorsqu’il publie un contenu créé par IA ; l’absence de déclaration d’un contenu IA réaliste peut entraîner son retrait. La détection automatique n’est pas infaillible.</p>" }
+    { id: "minors", t: "Protection des mineurs", h: "<p>Opositif est ouvert à partir de <b>13 ans</b>. La date de naissance est demandée à l’inscription. <b>Avant 15 ans</b>, l’accord d’un parent ou tuteur est obligatoire : son adresse e-mail et son autorisation sont enregistrées avec le compte. Pour les mineurs : <b>compte privé par défaut</b>, pas de publicité personnalisée, contenus sensibles floutés, signalement en un geste.</p><p>Un parent peut demander à tout moment la suppression du compte de son enfant en écrivant à <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><p>Les contenus sexuels, violents ou mettant en danger des mineurs sont interdits, supprimés et, si nécessaire, transmis aux autorités. Signalez toute situation préoccupante avec 🚩.</p><p>Besoin d’aide : <b>119</b> (Enfance en danger, 24h/24), <b>3018</b> (cyberharcèlement), <b>17</b> ou <b>112</b> en cas de danger immédiat.</p>" },
+    { id: "ai", t: "Intelligence artificielle", h: "<p>Opositif n’utilise pas de faux comptes : chaque profil est une vraie personne. Les suggestions et la modération utilisent l’intelligence artificielle : les photos et vidéos sont analysées <b>dans le téléphone</b> avant publication (nudité, violence, symboles haineux, texte insultant écrit sur l’image). Ces analyses peuvent se tromper. Toute décision automatisée peut être contestée via le recours.</p><h4>Étiquette « Contenu IA »</h4><p>Conformément aux règles européennes de transparence sur l’IA (règlement (UE) 2024/1689, article 50), les images et vidéos créées ou modifiées par intelligence artificielle sont signalées : <b>🤖 Contenu IA</b> quand l’auteur le déclare (case 🤖 au moment de publier) ou quand le fichier contient la signature d’un outil d’IA ; <b>🤖 Possiblement IA</b> quand l’analyse automatique a un doute. Chaque membre doit cocher la case 🤖 lorsqu’il publie un contenu créé par IA ; l’absence de déclaration d’un contenu IA réaliste peut entraîner son retrait. La détection automatique n’est pas infaillible.</p>" }
   ];
   if (!ADS_ON) LEGAL.forEach(function (x) {
-    if (x.id === "ads") { x.t = "Publicité et personnalisation"; x.h = "<p><b>Il n’y a aucune publicité dans O+ pour le moment.</b></p><h4>Personnalisation du fil</h4><p>Si vous l’acceptez (18 ans et plus), votre fil est classé selon vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez et regardez. Les autres critères de classement sont la nouveauté, les abonnements et l’engagement (j’aime, commentaires, partages).</p><p>Vous pouvez à tout moment voir vos centres d’intérêt, les effacer ou <b>désactiver la personnalisation</b> dans Réglages : le fil est alors classé seulement par date et abonnements. Aucune donnée n’est vendue.</p><p>Si des publicités sont ajoutées un jour, elles seront clairement marquées « Sponsorisé », avec le nom de l’annonceur, et jamais personnalisées pour les mineurs.</p>"; }
+    if (x.id === "ads") { x.t = "Publicité et personnalisation"; x.h = "<p><b>Il n’y a aucune publicité dans Opositif pour le moment.</b></p><h4>Personnalisation du fil</h4><p>Si vous l’acceptez (18 ans et plus), votre fil est classé selon vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez et regardez. Les autres critères de classement sont la nouveauté, les abonnements et l’engagement (j’aime, commentaires, partages).</p><p>Vous pouvez à tout moment voir vos centres d’intérêt, les effacer ou <b>désactiver la personnalisation</b> dans Réglages : le fil est alors classé seulement par date et abonnements. Aucune donnée n’est vendue.</p><p>Si des publicités sont ajoutées un jour, elles seront clairement marquées « Sponsorisé », avec le nom de l’annonceur, et jamais personnalisées pour les mineurs.</p>"; }
   });
   window.__oplusLegal = LEGAL;
   if (!PAID_ON) LEGAL.forEach(function (x) {
-    if (x.id === "plus") { x.t = "Positrons et badges"; x.h = "<p>Il n’y a <b>aucun achat ni abonnement</b> dans O+ pour le moment : tout est gratuit.</p><h4>Positrons et badges</h4><p>Les positrons se gagnent en utilisant O+ de façon positive. C’est une <b>monnaie virtuelle sans valeur monétaire</b> : ils ne s’achètent pas, ne se remboursent pas, ne s’échangent pas contre de l’argent et ne se transfèrent pas. Les badges sont des objets numériques de collection obtenus avec des positrons ; leur rareté est indicative. Ils ne sont pas accordés en échange de dons.</p>"; }
-    if (x.id === "cgu") x.h = x.h.replace("Voir la page « O+ Plus, positrons et badges ».", "O+ ne propose aucun achat ni abonnement pour le moment. Voir la page « Positrons et badges ».");
+    if (x.id === "plus") { x.t = "Positrons et badges"; x.h = "<p>Il n’y a <b>aucun achat ni abonnement</b> dans Opositif pour le moment : tout est gratuit.</p><h4>Positrons et badges</h4><p>Les positrons se gagnent en utilisant Opositif de façon positive. C’est une <b>monnaie virtuelle sans valeur monétaire</b> : ils ne s’achètent pas, ne se remboursent pas, ne s’échangent pas contre de l’argent et ne se transfèrent pas. Les badges sont des objets numériques de collection obtenus avec des positrons ; leur rareté est indicative. Ils ne sont pas accordés en échange de dons.</p>"; }
+    if (x.id === "cgu") x.h = x.h.replace("Voir la page « Opositif Plus, positrons et badges ».", "Opositif ne propose aucun achat ni abonnement pour le moment. Voir la page « Positrons et badges ».");
   });
   var legalDoc = "";
   function renderLegalScreen() {
@@ -4379,7 +4381,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       box.innerHTML = '<button type="button" class="btn-soft" data-action="legal-list" style="margin-bottom:10px">← Tous les documents</button><div class="legal-doc"><h3>' + esc(d.t) + "</h3>" + d.h + '</div><p style="font-size:11.5px;color:var(--muted);margin-top:16px">Dernière mise à jour : ' + new Date().toLocaleDateString("fr-FR") + "</p>";
       return;
     }
-    box.innerHTML = '<div class="legal-note">⚠️ Documents types rédigés pour O+. Remplace les champs <b>[entre crochets]</b> par tes informations réelles et fais valider l’ensemble par un avocat avant toute ouverture au public.</div>' +
+    box.innerHTML = '<div class="legal-note">⚠️ Documents types rédigés pour Opositif. Remplace les champs <b>[entre crochets]</b> par tes informations réelles et fais valider l’ensemble par un avocat avant toute ouverture au public.</div>' +
       LEGAL.map(function (x) { return '<button type="button" class="legal-item" data-action="legal-doc" data-d="' + x.id + '"><span>' + esc(x.t) + "</span><span>›</span></button>"; }).join("") +
       (state.consent ? '<p style="font-size:11.5px;color:var(--muted);margin-top:10px">Consentement enregistré le ' + new Date(state.consent.at).toLocaleString("fr-FR") + ".</p>" : "");
   }
@@ -4446,11 +4448,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     hideBanScreen(); setTimeout(showBanScreen, 100);
     setTimeout(startOnboarding, 300);
   }
-  /* ---------- Comptes officiels : badge ✓ accordé par l’équipe O+ ---------- */
+  /* ---------- Comptes officiels : badge ✓ accordé par l’équipe Opositif ---------- */
   var VBADGE = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><defs><linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#vbg)"/><path d="M7 12.4l3.2 3.2L17.2 8.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function vMark(uid, big) {
     if (!(state.users[uid] || {}).verified) return "";
-    return '<span class="vmark' + (big ? " big" : "") + '"' + (big ? ' data-action="vmark-info"' : "") + ' title="Compte officiel certifié par O+" aria-label="Compte officiel certifié">' + VBADGE + "</span>";
+    return '<span class="vmark' + (big ? " big" : "") + '"' + (big ? ' data-action="vmark-info"' : "") + ' title="Compte officiel certifié par Opositif" aria-label="Compte officiel certifié">' + VBADGE + "</span>";
   }
   function canVerify() { return SB_ON ? !!sbAdmin : true; }
   var verifyHooks = {
@@ -4474,7 +4476,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!rq.code) { rq = state.verifyReq = { code: "OPLUS-" + Math.random().toString(36).slice(2, 6).toUpperCase(), status: "" }; persistState(); }
     var waiting = rq.status === "waiting";
     $("acc-modal-body").innerHTML = '<div style="display:flex;justify-content:center;font-size:46px;margin-top:4px">' + VBADGE + '</div><h3 style="font-size:18px;font-weight:900;text-align:center;margin:4px 0 8px">Demander la certification</h3>' +
-      '<p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px">Le badge ✓ montre qu’un compte appartient bien à la personne, la marque ou la structure qu’il représente. Il est accordé par l’équipe O+, gratuitement.</p>' +
+      '<p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px">Le badge ✓ montre qu’un compte appartient bien à la personne, la marque ou la structure qu’il représente. Il est accordé par l’équipe Opositif, gratuitement.</p>' +
       (waiting ? '<div class="mod-card" style="margin:0 0 10px">⏳ Demande envoyée le ' + new Date(rq.at).toLocaleDateString("fr-FR") + ". On te prévient dès qu’elle est examinée.</div>" : "") +
       '<div style="font-size:13px;line-height:1.55;margin-bottom:10px"><b>1.</b> Ajoute ce code dans la bio de ton compte sur un autre réseau (Instagram, TikTok, X, YouTube…) :<div style="font-size:20px;font-weight:900;letter-spacing:1px;text-align:center;margin:8px 0;padding:8px;border-radius:12px;background:var(--surface-2)">' + esc(rq.code) + "</div><b>2.</b> Colle le lien de ce compte ci-dessous et envoie.<br><b>3.</b> On vérifie que le code est bien là. Tu pourras l’enlever ensuite.</div>" +
       '<input id="vr-link" type="url" placeholder="https://www.instagram.com/tonpseudo" value="' + esc(rq.link || "") + '" autocapitalize="none" autocomplete="off" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);margin-bottom:8px">' +
@@ -4603,7 +4605,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function ageCheck() {
     var b = ($("au-birth") || {}).value || "", a = ageOf(b);
     if (a < 0 || a > 120) return { err: "Indique ta date de naissance." };
-    if (a < 13) return { err: "O+ est réservé aux personnes de 13 ans et plus. À bientôt ✨" };
+    if (a < 13) return { err: "Opositif est réservé aux personnes de 13 ans et plus. À bientôt ✨" };
     var info = { birth: b, minor: a < 18, under15: a < 15 };
     if (info.under15) {
       var pm = $("au-pmail").value.trim().toLowerCase();
@@ -4632,7 +4634,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (pw.length < 8) return authErr("Mot de passe trop court (8 caractères minimum).");
     if (pw !== pw2) return authErr("Les deux mots de passe sont différents.");
     var ck = checkPositiveOrNeutral(name + " " + user.replace(/[._]/g, " "));
-    if (!ck.ok) return authErr("Ce nom ne respecte pas les règles positives d’O+. Choisis-en un autre.");
+    if (!ck.ok) return authErr("Ce nom ne respecte pas les règles positives d’Opositif. Choisis-en un autre.");
     var ag = ageCheck(); if (ag.err) return authErr(ag.err);
     try { if (JSON.parse(localStorage.getItem("oplus_closed") || "[]").length) return authErr("🚫 Un compte a été fermé sur cet appareil par la modération : impossible d’en créer un nouveau. Tu peux faire un recours depuis ce compte."); } catch (e) {}
     var salt = Math.random().toString(36).slice(2);
@@ -4710,7 +4712,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var acc = myAccount() || {}, data;
     try { data = JSON.parse(compactState()); } catch (e) { data = {}; }
     delete data.acct; delete data.mediaCloud;
-    var out = { export: "O+ (POSITIF) — mes données", date: new Date().toISOString(),
+    var out = { export: "Opositif — mes données", date: new Date().toISOString(),
       compte: { username: acc.username, nom: acc.name, email: acc.email, creeLe: acc.createdAt ? new Date(acc.createdAt).toISOString() : null },
       donnees: data };
     return { acc: acc, json: JSON.stringify(out, null, 2) };
@@ -4779,9 +4781,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("int-body").innerHTML = '<h1>Qu’est-ce qui t’inspire ?</h1><p class="int-sub">Choisis au moins 3 thèmes : ton fil commencera avec ce que tu aimes.</p>' +
       '<div class="int-chips">' + Object.keys(TOPICS).map(function (k) { return iChip("int-topic", k, TOPICS[k][0] + " " + TOPICS[k][1], intDraft.topics.indexOf(k) > -1); }).join("") + "</div>" +
       '<div class="int-lbl">Tu préfères voir surtout…</div><div class="int-chips">' + FORMATS.map(function (f) { return iChip("int-format", f[0], f[1], intDraft.formats.indexOf(f[0]) > -1); }).join("") + "</div>" +
-      '<div class="int-lbl">Sur O+, tu viens pour…</div><div class="int-chips">' + GOALS.map(function (f) { return iChip("int-goal", f[0], f[1], intDraft.goals.indexOf(f[0]) > -1); }).join("") + "</div>" +
+      '<div class="int-lbl">Sur Opositif, tu viens pour…</div><div class="int-chips">' + GOALS.map(function (f) { return iChip("int-goal", f[0], f[1], intDraft.goals.indexOf(f[0]) > -1); }).join("") + "</div>" +
       '<div class="int-count">' + (n ? n + " thème" + (n > 1 ? "s" : "") + " choisi" + (n > 1 ? "s" : "") : "Aucun thème choisi") + '</div>' +
-      '<button type="button" class="in-go" data-action="int-save">' + (state.onboarded ? "Enregistrer" : "Entrer dans O+") + "</button>";
+      '<button type="button" class="in-go" data-action="int-save">' + (state.onboarded ? "Enregistrer" : "Entrer dans Opositif") + "</button>";
   }
   function toggleIn(arr, k) { var i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); }
   function feedScore(p) {
@@ -4842,7 +4844,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     persistState(); showBanner("Utilisateur bloqué : il ne voit plus tes contenus (Réglages pour débloquer).");
     if (activeScreen === "profile" && viewedProfileId === uid) renderProfileScreen(); else rerender();
   }
-  /* ---------- Échelle des sanctions O+ ----------
+  /* ---------- Échelle des sanctions Opositif ----------
      Chaque niveau : 3 fautes = petits rappels, 4e = avertissement, 5e = sanction. Les fautes se comptent sur 24 h
      (le lendemain, on repart à 0 tant qu'aucune sanction n'est tombée).
      🟢 Vert → 5e faute : suspension 24 h et passage en 🟡 Jaune
@@ -4887,7 +4889,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var modHooks = { sanction: function () {} };
   function showGentleBlock(obf, left, st) {
     $("warn-body").innerHTML = '<div class="warn-head">🌱</div><h3 style="text-align:center;font-size:18px;font-weight:900;margin:6px 0">Petit rappel : pas publié</h3>' +
-      '<p style="font-size:13.5px;line-height:1.5;text-align:center">O+ est le réseau du <b>positif et du neutre</b> : les insultes, moqueries, critiques et attaques n’y passent pas.' + (obf ? " Même avec des lettres modifiées ou des espaces 😉" : "") + "</p>" +
+      '<p style="font-size:13.5px;line-height:1.5;text-align:center">Opositif est le réseau du <b>positif et du neutre</b> : les insultes, moqueries, critiques et attaques n’y passent pas.' + (obf ? " Même avec des lettres modifiées ou des espaces 😉" : "") + "</p>" +
       '<p style="font-size:12.5px;line-height:1.5;text-align:center;color:var(--muted);margin-top:8px">Tu peux parler de ce que tu ressens (fatigue, tristesse, stress…), tant que ça ne vise personne. Reformule et réessaie ✨</p>' +
       '<p style="font-size:12px;text-align:center;margin-top:8px;font-weight:700;color:' + (left <= 1 ? "#ea580c" : "var(--muted)") + '">' + (left <= 1 ? "Attention : la prochaine fois aujourd’hui, ce sera un avertissement." : "Encore " + left + " petits rappels aujourd’hui avant un avertissement.") + "</p>" +
       '<div style="display:flex;justify-content:center;margin-top:12px"><button type="button" class="btn-dark" data-action="close-modal" data-modal="modal-warn-backdrop">Je reformule</button></div>';
@@ -4896,8 +4898,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function showWarnModal(kind, st) {
     var T;
     if (kind === "warn") T = ["⚠️", (st === 2 ? "Dernier avertissement" : st === 1 ? "2e avertissement" : "Avertissement"), "Tu as essayé plusieurs fois aujourd’hui de publier un contenu négatif. Ici, on garde une ambiance <b>positive ou neutre</b>.", "Aucune sanction cette fois. Mais au prochain dérapage : <b>" + MOD_PEN[st] + "</b>."];
-    else T = st === 1 ? ["⛔", "Compte suspendu 24 heures", "Malgré les rappels et l’avertissement, tu as continué.", "Pendant <b>24 heures</b>, tu peux regarder O+ mais pas publier, commenter ni envoyer de messages. Ton niveau passe en 🟡 <b>Jaune</b> (il redescend après 30 jours sans nouvelle sanction)."]
-      : st === 2 ? ["⛔", "Compte suspendu 7 jours", "Tu as de nouveau publié du négatif malgré la première suspension.", "Pendant <b>7 jours</b>, tu peux regarder O+ mais pas publier, commenter ni envoyer de messages. Ton niveau passe en 🟠 <b>Orange</b>. Prochaine sanction : fermeture définitive."]
+    else T = st === 1 ? ["⛔", "Compte suspendu 24 heures", "Malgré les rappels et l’avertissement, tu as continué.", "Pendant <b>24 heures</b>, tu peux regarder Opositif mais pas publier, commenter ni envoyer de messages. Ton niveau passe en 🟡 <b>Jaune</b> (il redescend après 30 jours sans nouvelle sanction)."]
+      : st === 2 ? ["⛔", "Compte suspendu 7 jours", "Tu as de nouveau publié du négatif malgré la première suspension.", "Pendant <b>7 jours</b>, tu peux regarder Opositif mais pas publier, commenter ni envoyer de messages. Ton niveau passe en 🟠 <b>Orange</b>. Prochaine sanction : fermeture définitive."]
       : ["🚫", "Compte fermé", "Malgré deux suspensions, tu as continué à publier du contenu négatif.", "Ton compte est <b>fermé définitivement</b> et ne peut pas être recréé. Tu peux faire un recours si tu penses que c’est une erreur."];
     state.notifs.unshift({ id: "n_" + Date.now(), text: T[0] + " " + T[1] + " — " + T[3].replace(/<[^>]+>/g, ""), unread: true }); refreshHeader();
     $("warn-body").innerHTML = '<div class="warn-head">' + T[0] + '</div><h3 style="text-align:center;font-size:18px;font-weight:900;margin:6px 0">' + T[1] + '</h3><p style="font-size:13.5px;line-height:1.5;text-align:center">' + T[2] + '</p><p style="font-size:13px;text-align:center;margin-top:8px;font-weight:700">' + T[3] + "</p>" +
@@ -5004,7 +5006,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }).catch(function () { ap.status = "waiting"; persistState(); });
   }
   function openIdea() {
-    $("idea-body").innerHTML = '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">💡 Boîte à idées</h3><p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Une suggestion pour améliorer O+ ? Dis-nous tout (reste positif 😊).</p><textarea class="fld" id="idea-text" rows="5" maxlength="500" placeholder="Mon idée…"></textarea><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="idea-submit">Envoyer mon idée</button>';
+    $("idea-body").innerHTML = '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">💡 Boîte à idées</h3><p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Une suggestion pour améliorer Opositif ? Dis-nous tout (reste positif 😊).</p><textarea class="fld" id="idea-text" rows="5" maxlength="500" placeholder="Mon idée…"></textarea><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="idea-submit">Envoyer mon idée</button>';
     openModal("modal-idea-backdrop");
   }
   function submitIdea() {
@@ -5035,8 +5037,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Visibilité du compte</b><div style="font-size:12px;color:var(--muted)">Public ou réservé aux abonnés</div></div><button type="button" class="btn-soft" data-action="toggle-privacy">' + (state.isPrivate ? "🔒 Privé" : "🌐 Public") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto", "fr:Français", "en:English", "es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
-      '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+ Plus</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div></div>" +
-      (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>👻 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · O+ Plus</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
+      '<div class="plus-card-banner" style="margin:0"><div><b>✨ Opositif Plus</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div></div>" +
+      (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>👻 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · Opositif Plus</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
       modCardHtml() + appealsCardHtml() + blockedCardHtml() +
       interestsCardHtml() + '<button type="button" class="set-btn" data-action="open-interests">🎯 Choisir mes centres d’intérêt <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="acc-export">📦 Télécharger mes données <span>›</span></button>' +
@@ -5075,10 +5077,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           '<div style="font-size:12.5px;color:var(--muted)">' + esc(a.desc) + "</div>" +
           '<a class="don-link" href="' + a.url + '" target="_blank" rel="noopener noreferrer">Faire un don ↗</a><div class="don-url">' + a.url + "</div></div>";
       }).join("") +
-      '<div class="don-note">ℹ️ Le don se fait uniquement sur le site de l’association, qui encaisse et délivre le reçu fiscal. O+ ne touche rien et n’est pas intermédiaire.</div>';
+      '<div class="don-note">ℹ️ Le don se fait uniquement sur le site de l’association, qui encaisse et délivre le reçu fiscal. Opositif ne touche rien et n’est pas intermédiaire.</div>';
   }
 
-  /* ---------- Sections déplaçables et colorables (O+ Plus) ---------- */
+  /* ---------- Sections déplaçables et colorables (Opositif Plus) ---------- */
   var TILE_DEF = { verbe: ["✍️", "Verbe", "Hashtags &amp; tendances"], flash: ["🎬", "Flash", "Vidéos verticales courtes"], eclair: ["⏳", "Times", "Stories 24 h"], prisme: ["🖼️", "Prisme", "Photos &amp; vidéos"] };
   var SWATCHES = ["#ef4444", "#f97316", "#f59e0b", "#eab308", "#22c55e", "#10b981", "#06b6d4", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#64748b"];
   var homeEdit = false, suppressClick = false, tileColorKey = "";
@@ -5087,7 +5089,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return "#" + pa.map(function (v, i) { var x = Math.round(v + (pb[i] - v) * t); return (x < 16 ? "0" : "") + x.toString(16); }).join("");
   }
   function shade(hex, amt) { return amt < 0 ? mixHex(hex, "#000000", -amt) : mixHex(hex, "#ffffff", amt); }
-  /* O+ Plus : la couleur choisie pour une section se retrouve dans ses petits détails (titres, boutons, puces…) */
+  /* Opositif Plus : la couleur choisie pour une section se retrouve dans ses petits détails (titres, boutons, puces…) */
   function applyTileTheme() {
     var el = $("tile-theme"); if (!el) { el = document.createElement("style"); el.id = "tile-theme"; document.head.appendChild(el); }
     var tc = PAID_ON && state.isPlus ? state.tileColors || {} : {}, css = "";
@@ -5126,8 +5128,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (homeEdit) { dragKey = t.dataset.tile; try { grid.setPointerCapture(e.pointerId); } catch (x) {} return; }
       holdT = setTimeout(function () {
         suppressClick = true; setTimeout(function () { suppressClick = false; }, 600);
-        if (!PAID_ON) return; // personnalisation réservée à O+ Plus, en pause avec les paiements
-        if (!state.isPlus) { showBanner("✨ Réservé à O+ Plus : déplace et colore tes sections."); openModal("modal-plus-backdrop"); return; }
+        if (!PAID_ON) return; // personnalisation réservée à Opositif Plus, en pause avec les paiements
+        if (!state.isPlus) { showBanner("✨ Réservé à Opositif Plus : déplace et colore tes sections."); openModal("modal-plus-backdrop"); return; }
         homeEdit = true; dragKey = t.dataset.tile; renderHomeTiles(); showBanner("Glisse pour réorganiser · touche pour colorer");
       }, 480);
     });
@@ -5171,7 +5173,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     for (var d = 1; d <= 21; d++) cells += '<div class="lg-cell' + (d < cur ? " done" : d === cur ? " today" : "") + '"><b>' + d + "</b>✨" + loginReward(d) + "</div>";
     $("login-body").innerHTML = '<div style="text-align:center;font-size:34px">🎁</div><h3 style="text-align:center;font-size:18px;font-weight:900">Récompense de connexion</h3>' +
       '<p style="text-align:center;font-size:13.5px;margin:4px 0">' + (gain ? "<b>+" + gain.toLocaleString("fr-FR") + " ✨</b> ajoutés · " : "") + "Série : <b>" + cur + " jour" + (cur > 1 ? "s" : "") + "</b></p>" +
-      '<div class="lg-grid">' + cells + '</div><p style="font-size:12px;color:var(--muted);line-height:1.45">Reviens chaque jour : la récompense augmente jusqu’au jour 21 (150 ✨), puis reste à 150 ✨ chaque jour. Si tu rates un jour, la série repart à 0.' + (!PAID_ON ? "" : state.isPlus ? " ✨ O+ Plus : récompense ×5 !" : " Avec O+ Plus : ×5.") + '</p><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="close-modal" data-modal="modal-login-backdrop">Super !</button>';
+      '<div class="lg-grid">' + cells + '</div><p style="font-size:12px;color:var(--muted);line-height:1.45">Reviens chaque jour : la récompense augmente jusqu’au jour 21 (150 ✨), puis reste à 150 ✨ chaque jour. Si tu rates un jour, la série repart à 0.' + (!PAID_ON ? "" : state.isPlus ? " ✨ Opositif Plus : récompense ×5 !" : " Avec Opositif Plus : ×5.") + '</p><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="close-modal" data-modal="modal-login-backdrop">Super !</button>';
     openModal("modal-login-backdrop");
   }
 
@@ -5358,10 +5360,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "phenix", name: "Phénix Aurore", rar: 2, price: 110000, sil: "phoenix", pal: ["#fed7aa", "#ef4444", "#450a0a"], accent: "#fff7ed", stages: ST("Phénix Aurore", "Phénix Éclatant", "Phénix Immortel"), lore: "Il renaît à chaque sourire. Un seul phénix pour toute une communauté." },
     { id: "licorne", name: "Licorne Prisme", rar: 2, price: 130000, sil: "unicorn", pal: ["#fbcfe8", "#d946ef", "#4a044e"], accent: "#fff", stages: ST("Licorne Prisme", "Licorne Arc-en-ciel", "Licorne Étoilée"), lore: "Sa corne attrape la lumière et la transforme en bonne humeur." },
     { id: "cobra", name: "Cobra Émeraude", rar: 2, price: 150000, sil: "cobra", pal: ["#bbf7d0", "#10b981", "#022c22"], accent: "#fde047", stages: ST("Cobra Émeraude", "Cobra Royal", "Cobra des Sables d’Or"), lore: "Calme, majestueux, hypnotisant. Il ne se dresse que pour protéger les siens." },
-    { id: "ours", name: "Positron l’Ours", rar: 3, price: 300000, photo: 1, src: IMG_BEAR, pal: ["#f59e0b", "#1d4ed8", "#0b1020"], stages: ST("Positron l’Ours", "Positron Prime", "Positron l’Invincible"), lore: "Le guide officiel d’O+. Son anneau lumineux contient une réserve infinie de bonnes ondes." },
+    { id: "ours", name: "Positron l’Ours", rar: 3, price: 300000, photo: 1, src: IMG_BEAR, pal: ["#f59e0b", "#1d4ed8", "#0b1020"], stages: ST("Positron l’Ours", "Positron Prime", "Positron l’Invincible"), lore: "Le guide officiel d’Opositif. Son anneau lumineux contient une réserve infinie de bonnes ondes." },
     { id: "tigre", name: "Aïko le Tigre Blanc", rar: 3, price: 500000, photo: 1, src: IMG_TIGER, pal: ["#bae6fd", "#38bdf8", "#0b1020"], stages: ST("Aïko", "Aïko Protecteur", "Aïko Gardien Cristal"), lore: "Protecteur numérique des communautés bienveillantes. Son anneau de cristal repousse toute négativité." },
     { id: "roi", name: "Roi Soleil", rar: 3, price: 750000, sil: "crown", pal: ["#fef08a", "#f59e0b", "#7c2d12"], stages: ST("Roi Soleil", "Roi des Aurores", "Roi Éternel"), lore: "Une couronne forgée dans un rayon de soleil. Seuls les plus généreux la portent." },
-    { id: "reine", name: "Reine Nébuleuse", rar: 3, price: 1000000, sil: "orb", pal: ["#e9d5ff", "#a855f7", "#1e1b4b"], stages: ST("Reine Nébuleuse", "Reine des Étoiles", "Reine de l’Infini"), lore: "Un monde entier dans une sphère. Le badge le plus convoité d’O+." },
+    { id: "reine", name: "Reine Nébuleuse", rar: 3, price: 1000000, sil: "orb", pal: ["#e9d5ff", "#a855f7", "#1e1b4b"], stages: ST("Reine Nébuleuse", "Reine des Étoiles", "Reine de l’Infini"), lore: "Un monde entier dans une sphère. Le badge le plus convoité d’Opositif." },
     { id: "coeur", name: "Cœur Blanc", rar: 4, price: 600000, mystery: true, sil: "heart", pal: ["#ffffff", "#e2e8f0", "#cbd5e1"], stages: ST("Cœur Blanc", "Cœur de Paix", "Cœur Pur"), lore: "Le badge secret : pureté, paix et gratitude. Il ne se révèle qu’à ceux qui ont tout collectionné." }
   );
   badgeSet(BADGES);
@@ -5450,7 +5452,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
 
   function applyThemeMode() {
-    var mode = state.theme || "auto";
+    if (!state.themeV2) { state.themeV2 = 1; state.theme = "dark"; try { persistState(); } catch (e) {} } /* noir par défaut pour tout le monde (une fois) */
+    var mode = state.theme || "dark";
     if (mode === "auto") mode = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
     document.body.setAttribute("data-theme", mode);
     var bg = mode === "dark" ? "#000000" : "#ffffff";
@@ -5935,7 +5938,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!isSelf && GIFT_ON) actions = actions.replace('gap:8px;margin-top:8px"', 'gap:6px;margin-top:8px" class="pf-other"').replace('<button type="button" class="btn-soft" data-action="report" data-type="profile"', '<button type="button" class="btn-soft gift-btn' + ((state.gifted || {})[uid] ? " on" : "") + '" data-action="gift-open" data-uid="' + esc(uid) + '" aria-label="Donner des positrons">' + giftIcon(!!(state.gifted || {})[uid], 18) + '</button><button type="button" class="btn-soft" data-action="report" data-type="profile"');
     if (!isSelf && canVerify()) actions += '<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" class="btn-soft" data-action="verify-toggle" data-uid="' + esc(uid) + '">' + (user.verified ? "Retirer le badge officiel" : "✓ Certifier ce compte") + "</button></div>";
     var plus = isSelf
-      ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (state.isPlus ? "✨ O+ Plus Actif (×5 ✨)" : "✨ O+ Plus") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" : "";
+      ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (state.isPlus ? "✨ Opositif Plus Actif (×5 ✨)" : "✨ Opositif Plus") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" : "";
     var locked = !isSelf && user.isPrivate && !isFollowing;
     $("profile-content").innerHTML =
       '<div class="profile-header-card">' + photoHtml +
@@ -5985,7 +5988,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Flou des médias sensibles</b><div style="font-size:12px;color:var(--muted)">Protection automatique</div></div><button type="button" class="btn-soft" data-action="toggle-blur">' + (state.blurSensitive ? "👁️ Activé" : "Désactivé") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto","fr:Français","en:English","es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
-      '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+ Plus</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" +
+      '<div class="plus-card-banner" style="margin:0"><div><b>✨ Opositif Plus</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" +
       '<button type="button" class="btn-soft" data-action="reset-app" style="color:#e11d48">↺ Réinitialiser l’application</button></div>';
   }
   function renderNotifsScreen() {
@@ -6021,7 +6024,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var fg = $("file-gallery"); if (fg) fg.multiple = studio.cat === "prisme";
     renderExtras();
     var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · 10 s maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo 1 min maximum";
-    $("studio-cam-msg").innerHTML = window.OPLUS_WEB ? "📷 O+ n’a pas accès à l’appareil photo.<br>👉 Quand Safari le demande, appuie sur <b>Autoriser</b>. Sinon : <b>Réglages</b> du téléphone → <b>Safari</b> → <b>Appareil photo</b> et <b>Micro</b> → <b>Autoriser</b>, puis reviens ici.<br>Ou importe depuis ta galerie avec 🖼️." : window.OPLUS_NATIVE ? "📷 O+ n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>O+</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : "📷 La caméra intégrée est bloquée par l’app dans laquelle O+ est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre O+ dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'>🔍 Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
+    $("studio-cam-msg").innerHTML = window.OPLUS_WEB ? "📷 Opositif n’a pas accès à l’appareil photo.<br>👉 Quand Safari le demande, appuie sur <b>Autoriser</b>. Sinon : <b>Réglages</b> du téléphone → <b>Safari</b> → <b>Appareil photo</b> et <b>Micro</b> → <b>Autoriser</b>, puis reviens ici.<br>Ou importe depuis ta galerie avec 🖼️." : window.OPLUS_NATIVE ? "📷 Opositif n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>Opositif</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : "📷 La caméra intégrée est bloquée par l’app dans laquelle Opositif est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre Opositif dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'>🔍 Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
     $("studio-cam-msg").style.display = (!has && !textOnly && camMode === "file") ? "block" : "none";
     s0.classList.toggle("camfile", camMode === "file");
     $("studio-music-btn").classList.toggle("on", studio.music !== "none");
@@ -6586,7 +6589,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     stopMusicPreview();
     var list = soundPosts(k);
     $("snd-title").textContent = mc.title;
-    $("snd-credit").textContent = mc.credit || (mc.orig ? "Son d’origine d’une vidéo O+" : mc.cat === "Mes sons" ? "Son importé par un membre" : "");
+    $("snd-credit").textContent = mc.credit || (mc.orig ? "Son d’origine d’une vidéo Opositif" : mc.cat === "Mes sons" ? "Son importé par un membre" : "");
     $("snd-count").textContent = list.length + " vidéo" + (list.length > 1 ? "s" : "") + " avec ce son";
     $("snd-play").textContent = "▶ Écouter"; $("snd-disc").classList.remove("playing");
     $("snd-grid").innerHTML = list.length ? gridHtml(list.slice(0, 60).map(function (p) {
@@ -6816,7 +6819,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             media: res.media || null, mediaType: res.media ? kind : undefined, clips: res.clips || null, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null,
             muteOrig: baked ? false : mute, baked: baked || undefined, overlays: ovs, draw: drw, fit: fit, musicVol: mv, music: mus, musicTitle: musTitle, musicSrc: musSrc, sensitive: auto,
             overlayText: studio.overlayText, textStyle: studio.textStyle, textColor: studio.textColor, textSize: studio.textSize, textX: studio.textX, textY: studio.textY,
-            caption: cap || "Partage positif sur O+ ✨", likes: [], reposts: [], comments: [], gallery: gal.length ? gal : undefined, ai: aiV || undefined, aiSrc: aiSrc || undefined
+            caption: cap || "Partage positif sur Opositif ✨", likes: [], reposts: [], comments: [], gallery: gal.length ? gal : undefined, ai: aiV || undefined, aiSrc: aiSrc || undefined
           });
         }
         if (dest !== "eclair" && studio.tags && studio.tags.length) setTags(state.posts[0].id, studio.tags);
@@ -7085,7 +7088,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   var OPLUS_MARK_URL = (function () { try { var m = /url\("?([^")]+)"?\)/.exec(getComputedStyle(document.querySelector(".oplus-mark")).backgroundImage); return m ? m[1] : ""; } catch (e) { return ""; } })();
   var OPLUS_MARK_SRC = ""; /* rempli au démarrage depuis le logo de l’appli (.oplus-mark) */
-  /* ---------- Partage hors d’O+ avec le logo, invitations ---------- */
+  /* ---------- Partage hors d’Opositif avec le logo, invitations ---------- */
   var OPLUS_STORE_LINK = ""; /* à remplir après la publication : lien de l’App Store / Play Store ou du site */
   var markImgP = null;
   function markImage() {
@@ -7101,12 +7104,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     cx.restore();
   }
   function shareText() {
-    return "Vu sur O+ ✨ le réseau 100 % positif" + (OPLUS_STORE_LINK ? " → " + OPLUS_STORE_LINK : "");
+    return "Vu sur Opositif ✨ le réseau 100 % positif" + (OPLUS_STORE_LINK ? " → " + OPLUS_STORE_LINK : "");
   }
   /* Partage vers les autres réseaux : le fichier directement (sans passer par la galerie), sinon le texte, sinon notre propre fenêtre de partage */
   function postShareText(post) {
     var u = state.users[post.uid] || {}, who = (u.name || "") + (u.handle ? " (" + u.handle + ")" : ""), cap = String(post.caption || "").trim();
-    var t = post.cat === "verbe" ? "« " + cap + " »\n— " + who + " sur O+ ✨" : (cap ? cap + "\n— " : "") + who + " sur O+ ✨";
+    var t = post.cat === "verbe" ? "« " + cap + " »\n— " + who + " sur Opositif ✨" : (cap ? cap + "\n— " : "") + who + " sur Opositif ✨";
     return t + (OPLUS_STORE_LINK ? "\n" + OPLUS_STORE_LINK : "");
   }
   function nativeShareFile(blob, name, text) {
@@ -7144,7 +7147,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       item("https://t.me/share/url?url=" + (L || encodeURIComponent("https://claude.ai")) + "&text=" + e, "✈️", "Telegram") +
       (L ? item("https://www.facebook.com/sharer/sharer.php?u=" + L, "📘", "Facebook") : "") +
       item("sms:?&body=" + e, "💬", "SMS") +
-      item("mailto:?subject=" + encodeURIComponent("Vu sur O+") + "&body=" + e, "✉️", "E-mail") +
+      item("mailto:?subject=" + encodeURIComponent("Vu sur Opositif") + "&body=" + e, "✉️", "E-mail") +
       '<button type="button" class="sh-item" data-action="share-copy"><span>📋</span>Copier</button>' +
       (blob ? '<button type="button" class="sh-item" data-action="share-save"><span>📥</span>' + (/video/.test(blob.type || "") ? "Enregistrer la vidéo" : "Enregistrer l’image") + "</button>" : "") +
       "</div>" + (blob ? '<p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px">Pour Instagram ou TikTok : enregistre le média, puis publie-le depuis leur appli.</p>' : "");
@@ -7231,8 +7234,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       x.font = "800 30px " + F; x.fillStyle = ct[1]; x.fillText(ct[0], cx0, Y + cardH - IP - 4);
       x.fillStyle = "#94a3b8"; x.font = "600 30px " + F; x.textAlign = "right"; x.fillText("❤️ " + (root.likes || []).length + "   💬 " + (root.comments || []).length, P + CW - IP, Y + cardH - IP - 4);
       var fy = Y + cardH + 60;
-      if (mk) { x.drawImage(mk, W / 2 - 150, fy - 38, 52, 52); }
-      x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "800 34px " + F; x.fillText("O+ · le réseau 100 % positif", W / 2 - 86, fy);
+      x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "800 34px " + F;
+      var bt = "Opositif · le réseau 100 % positif", bx = W / 2 - (66 + x.measureText(bt).width) / 2;
+      if (mk) { x.drawImage(mk, bx, fy - 38, 52, 52); }
+      x.fillText(bt, bx + 66, fy);
       return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.92); });
     });
   }
@@ -7295,7 +7300,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     showBanner("Préparation du partage…");
     makeShareMedia(post).then(function (r) { return shareOrSave(r.blob, r.name, txt); }).catch(function () { openShareSheet(txt); });
   }
-  // fichier à partager (avec le logo O+) préparé dès l’ouverture de la fenêtre « Partager »
+  // fichier à partager (avec le logo Opositif) préparé dès l’ouverture de la fenêtre « Partager »
   var shareMed = { pid: "", blob: null, name: "", busy: false, go: false };
   function prepShareMedia(post) {
     if (shareMed.pid === post.id && (shareMed.blob || shareMed.busy)) return;
@@ -7305,7 +7310,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     makeShareMedia(post).then(function (r) {
       my.blob = r.blob; my.name = r.name; my.busy = false;
       var b = document.querySelector('[data-action="share-outside"]');
-      if (b && shareMed === my) b.textContent = post.mediaType === "video" ? "📤 Partager la vidéo hors d’O+ ✓" : "📤 Partager hors d’O+ (en image, avec le logo)";
+      if (b && shareMed === my) b.textContent = post.mediaType === "video" ? "📤 Partager la vidéo hors d’Opositif ✓" : "📤 Partager hors d’Opositif (en image, avec le logo)";
       if (my.go && shareMed === my) { my.go = false; showBanner("Vidéo prête ✓ Touche « Partager » à nouveau"); }
     }).catch(function () { my.busy = false; if (shareMed === my) shareMed = { pid: "", blob: null, name: "", busy: false, go: false }; });
   }
@@ -7331,9 +7336,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function inviteFriends() {
     var me = state.users[ME_ID] || {};
-    var txt = "Rejoins-moi sur O+ ✨, le réseau social 100 % positif : zéro insulte, zéro haine." + (me.handle ? " Mon pseudo : " + me.handle + "." : "") + (OPLUS_STORE_LINK ? " " + OPLUS_STORE_LINK : "");
+    var txt = "Rejoins-moi sur Opositif ✨, le réseau social 100 % positif : zéro insulte, zéro haine." + (me.handle ? " Mon pseudo : " + me.handle + "." : "") + (OPLUS_STORE_LINK ? " " + OPLUS_STORE_LINK : "");
     var copy = function () { try { navigator.clipboard.writeText(txt).then(function () { showBanner("Invitation copiée 📋 Colle-la dans un message."); }, function () { showBanner(txt); }); } catch (e) { showBanner(txt); } };
-    if (navigator.share) navigator.share({ title: "O+", text: txt }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    if (navigator.share) navigator.share({ title: "Opositif", text: txt }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
     else copy();
     rewardOnce("invite:" + new Date().toDateString(), 5, "Invitation envoyée");
   }
@@ -7524,7 +7529,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             if (v.block || v.blur || !window.oplusGuard) return v;
             return guardCheck([img]).then(function (g) { return { block: g.block, blur: g.blur }; });
           }).then(function (v) {
-            if (v.block || v.blur) { showBanner("🛡️ Cette photo ne convient pas pour un profil O+. Choisis-en une autre ✨"); return; }
+            if (v.block || v.blur) { showBanner("🛡️ Cette photo ne convient pas pour un profil Opositif. Choisis-en une autre ✨"); return; }
             cropState.img = img; cropState.x = 0; cropState.y = 0; cropState.zoom = 1;
             cropState.fit = Math.max(224 / img.width, 224 / img.height);
             $("crop-preview-img").src = r.result; cropSlider.value = 1; syncCropImageTransform(); openModal("modal-crop-backdrop");
@@ -7644,7 +7649,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var check = att.kind === "image" ? downscale(att.blob, 768, 0.7).then(function (b) { return aiClassifyImages([b]); }) : captureFrame(att.url, "video", 0.4, 512).then(function (d) { return d ? fetch(d).then(function (r) { return r.blob(); }).then(function (b) { return aiClassifyImages([b]); }) : {}; });
         Promise.race([check.catch(function () { return {}; }), new Promise(function (ok) { setTimeout(function () { ok({}); }, 4000); })]).then(function (mm) {
           mm = mm || {};
-          if (mm.violent || mm.hateful) { done(); wm.textContent = "🛡️ Ce média ne respecte pas les règles positives d’O+."; wm.style.display = "block"; return; }
+          if (mm.violent || mm.hateful) { done(); wm.textContent = "🛡️ Ce média ne respecte pas les règles positives d’Opositif."; wm.style.display = "block"; return; }
           var dimP = att.kind === "image" ? new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im.width / im.height); }; im.onerror = function () { ok(null); }; im.src = att.url; }) : new Promise(function (ok) { probeDuration(att.url, function (d, w, h) { ok(w && h ? w / h : null); }); });
           return dimP.then(function (asp) {
             return Promise.all([storeMedia(att.blob, att.kind), aiMetaScan(att.blob)]).then(function (rr) { var meta = rr[1], av = meta === "yes" ? "yes" : aiLevel(meta, mm.ai); done(); addVerbe(rr[0], att.kind, asp ? Math.max(0.5, Math.min(2, asp)).toFixed(4) : null, mm.explicit || mm.shocking, av, meta === "yes" ? "meta" : av ? "auto" : ""); });
@@ -7678,7 +7683,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         inp.value = ""; persistState(); closeStoryPlayer(); rewardLimited("sreply:" + dayKey() + ":" + peer, 1, 5, "Réponse Times"); showBanner("Réponse envoyée en message privé ✓"); return;
       }
       if (act === "profile-tab") { profileCategoryTab = tr.dataset.ptab; renderProfileScreen(); return; }
-      if (act === "vmark-info") { showBanner("✓ Compte officiel : son identité a été vérifiée par l’équipe O+."); return; }
+      if (act === "vmark-info") { showBanner("✓ Compte officiel : son identité a été vérifiée par l’équipe Opositif."); return; }
       if (act === "verify-open") { openVerifyRequest(); return; }
       if (act === "verify-send") { sendVerifyRequest(); return; }
       if (act === "verify-toggle") { if (!canVerify()) return; var vu = tr.dataset.uid; setVerified(vu, !(state.users[vu] || {}).verified); return; }
@@ -7743,7 +7748,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (payBlocked()) return;
         state.isPlus = true; persistState(); closeModal("modal-plus-backdrop");
         if (activeScreen === "profile") renderProfileScreen(); if (activeScreen === "settings") renderSettingsScreen();
-        showBanner("O+ Plus activé (×5 ✨) ✨"); return;
+        showBanner("Opositif Plus activé (×5 ✨) ✨"); return;
       }
       if (act === "close-modal") { closeModal(tr.dataset.modal); return; }
       if (act === "follow-toggle") {
@@ -8157,7 +8162,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (pa === "toggle-lang") { state.showOriginalMap[pid] = !state.showOriginalMap[pid]; persistState(); rerender(); return; }
         if (pa === "share") {
           pendingSharePostId = pid; shareSent = {};
-          $("share-actions-list").innerHTML = '<button type="button" class="btn-dark" style="background:linear-gradient(90deg,#10b981,#06b6d4)" data-action="share-outside">📤 Partager hors d’O+ (en image, avec le logo)</button><button type="button" class="btn-dark" data-action="share-eclair">⏳ Partager en Times (tu pourras écrire dessus)</button>' +
+          $("share-actions-list").innerHTML = '<button type="button" class="btn-dark" style="background:linear-gradient(90deg,#10b981,#06b6d4)" data-action="share-outside">📤 Partager hors d’Opositif (en image, avec le logo)</button><button type="button" class="btn-dark" data-action="share-eclair">⏳ Partager en Times (tu pourras écrire dessus)</button>' +
             '<div class="sh-search"><span>🔍</span><input type="search" id="share-search" placeholder="Rechercher un ami…" autocomplete="off" /></div><div id="share-peers"></div>';
           renderSharePeers(""); openModal("modal-share-backdrop");
           var sp0 = state.posts.filter(function (i) { return i.id === pid; })[0];
@@ -8425,7 +8430,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && document.body.classList.contains("flash-full")) document.body.classList.remove("flash-full"); });
   /* =====================================================================
-     Serveur O+ (Supabase) — actif uniquement dans l'appli installée.
+     Serveur Opositif (Supabase) — actif uniquement dans l'appli installée.
      Dans l'aperçu Claude, la connexion à un serveur extérieur est bloquée :
      l'appli y garde son fonctionnement « un seul téléphone ».
      ===================================================================== */
@@ -8433,7 +8438,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_KEY = "sb_publishable_ziJklUmRxUVzPwnNEJvUJg_3PfwblM3"; /* clé publique : normale dans l'appli. Jamais la clé « secret ». */
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
-  var SB_PERSONAL = ["tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
+  var SB_PERSONAL = ["themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
     "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
@@ -8779,7 +8784,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return p.then(function (r) { if (r && r.error) throw r.error; delete sbFails[key]; return true; }).catch(function (e) {
       var susp = sbSuspendMsg(e);
       if (susp) { sbFails[key] = 9; showBanner(susp); return "neg"; }
-      if (sbNegative(e)) { sbFails[key] = 9; showBanner("🌱 Refusé par le serveur : O+ accepte uniquement le positif ou le neutre."); return "neg"; }
+      if (sbNegative(e)) { sbFails[key] = 9; showBanner("🌱 Refusé par le serveur : Opositif accepte uniquement le positif ou le neutre."); return "neg"; }
       sbFails[key] = (sbFails[key] || 0) + 1; mlog("Envoi au serveur impossible (" + key + ") : " + sbErrMsg(e)); return false;
     });
   }
@@ -9057,7 +9062,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) return authErr("Adresse e-mail invalide.");
     if (pw.length < 8) return authErr("Mot de passe trop court (8 caractères minimum).");
     if (pw !== pw2) return authErr("Les deux mots de passe sont différents.");
-    if (!checkPositiveOrNeutral(name + " " + user.replace(/[._]/g, " ")).ok) return authErr("Ce nom ne respecte pas les règles positives d’O+. Choisis-en un autre.");
+    if (!checkPositiveOrNeutral(name + " " + user.replace(/[._]/g, " ")).ok) return authErr("Ce nom ne respecte pas les règles positives d’Opositif. Choisis-en un autre.");
     var ag = ageCheck(); if (ag.err) return authErr(ag.err);
     authErr("Création du compte…");
     SB.rpc("handle_available", { h: user }).then(function (r) {
@@ -9066,7 +9071,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       return SB.auth.signUp({ email: mail, password: pw, options: { data: { handle: user, name: name, birth: ag.info.birth, parent_email: ag.info.parentEmail || null, parent_ok_at: ag.info.parentOkAt ? new Date(ag.info.parentOkAt).toISOString() : null } } }).then(function (res) {
         if (res.error) {
           var m = sbErrMsg(res.error);
-          authErr(/registered|already/i.test(m) ? "Cette adresse e-mail a déjà un compte." : /password/i.test(m) ? "Mot de passe trop faible : mélange lettres et chiffres." : /Database error/i.test(m) ? "Ce nom ne respecte pas les règles d’O+ ou est déjà pris." : "Inscription impossible : " + m);
+          authErr(/registered|already/i.test(m) ? "Cette adresse e-mail a déjà un compte." : /password/i.test(m) ? "Mot de passe trop faible : mélange lettres et chiffres." : /Database error/i.test(m) ? "Ce nom ne respecte pas les règles d’Opositif ou est déjà pris." : "Inscription impossible : " + m);
           return;
         }
         if (res.data && res.data.session) { authErr(""); sbStart(res.data.session, true).then(function () { applyAge(ag.info); if (ag.info.minor) sbPush(); showBanner("Bienvenue " + name + " ✨"); }); }
@@ -9200,7 +9205,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function sbRenderAdmin() {
     var box = $("admin-content"); if (!box) return;
-    if (!sbAdmin) { box.innerHTML = '<div class="mod-card">Réservé aux modérateurs d’O+.</div>'; return; }
+    if (!sbAdmin) { box.innerHTML = '<div class="mod-card">Réservé aux modérateurs d’Opositif.</div>'; return; }
     box.innerHTML = '<div class="mod-card">Chargement des signalements…</div>';
     var card = function (t, body) { return '<div class="mod-card" style="margin-top:0;margin-bottom:12px"><b>' + t + "</b>" + body + "</div>"; };
     Promise.all([
@@ -9260,7 +9265,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       return;
     }
     if (act === "sba-susp" && t.dataset.days === "-1" && sbArm !== t.dataset.uid) { sbArm = t.dataset.uid; showBanner("Touche encore pour fermer définitivement ce compte"); setTimeout(function () { sbArm = ""; }, 3500); return; }
-    if (act === "sba-remove" || act === "sba-susp") { why = window.prompt("Raison expliquée à l’auteur (obligatoire, loi DSA) :", act === "sba-remove" ? "Contenu contraire aux règles positives d’O+" : "Non-respect répété des règles d’O+") || ""; if (!why.trim() && t.dataset.days !== "0") return; }
+    if (act === "sba-remove" || act === "sba-susp") { why = window.prompt("Raison expliquée à l’auteur (obligatoire, loi DSA) :", act === "sba-remove" ? "Contenu contraire aux règles positives d’Opositif" : "Non-respect répété des règles d’Opositif") || ""; if (!why.trim() && t.dataset.days !== "0") return; }
     var p = act === "sba-remove" ? SB.rpc("admin_remove_target", { rid: +t.dataset.rid, why: why }) :
       act === "sba-close" ? SB.rpc("admin_close_report", { rid: +t.dataset.rid }) :
       SB.rpc("admin_suspend", { target: t.dataset.uid, days: +t.dataset.days, why: why || "Compte réactivé" });
@@ -9411,7 +9416,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     })).then(nsfwVerdict);
   }
   /* IA gratuite n°2 dans le téléphone : violence, sang, armes, symboles haineux, gestes insultants (MobileCLIP)
-     + lecture du texte écrit sur l'image, vérifié par le filtre de mots d'O+ (insultes, discrimination…) */
+     + lecture du texte écrit sur l'image, vérifié par le filtre de mots d'Opositif (insultes, discrimination…) */
   function guardCheck(imgs) {
     if (!window.oplusGuard || !imgs || !imgs.length) return Promise.resolve({});
     return window.oplusGuard.check(imgs).then(function (g) {
@@ -9423,7 +9428,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function nativeImageCheck(imgs) {
     sbAiReason = "";
     return nsfwCheckBlobs(imgs).then(function (v) {
-      if (v.block) { sbAiReason = "cette image semble à caractère sexuel, ce n’est pas autorisé sur O+."; return { violent: true }; }
+      if (v.block) { sbAiReason = "cette image semble à caractère sexuel, ce n’est pas autorisé sur Opositif."; return { violent: true }; }
       return guardCheck(imgs).then(function (g) {
         if (g.block) { sbAiReason = g.reason; return g.hateful ? { hateful: true } : { violent: true }; }
         return sbAiCheck(imgs).then(function (r) {
