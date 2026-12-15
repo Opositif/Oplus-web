@@ -1520,7 +1520,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "15/12 · 44";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "15/12 · 45";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -2270,7 +2270,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function toggleFollow(id) {
     var i = state.following.indexOf(id);
-    if (i > -1) state.following.splice(i, 1); else { state.following.push(id); rewardOnce("follow:" + id, 3, "Abonnement"); }
+    if (i > -1) state.following.splice(i, 1); else { state.following.push(id); rewardOnce("follow:" + id, 3, "Abonnement"); if (persoOn()) { state.affin = state.affin || {}; state.affin[id] = clampN((state.affin[id] || 0) + 8, -12, 60); } }
     persistState();
     var on = i < 0;
     document.querySelectorAll('[data-action="fol"][data-uid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]').forEach(function (b) {
@@ -2300,7 +2300,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (post.repostedBy) return "";
     var pid = esc(post.id);
     if (post.uid !== ME_ID) {
-      return '<button type="button" class="post-menu-btn" data-action="post-menu" data-pid="' + pid + '" aria-label="Options">⋯</button>' + (openMenuPid === post.id ? '<div class="post-menu">' + (peopleTags(post.id).some(function (t) { return t.u === ME_ID; }) ? '<button type="button" data-action="tag-rm" data-pid="' + pid + '" data-uid="' + esc(ME_ID) + '">📍 Me retirer de l’identification</button>' : "") + '<button type="button" data-action="report" data-type="post" data-pid="' + pid + '" data-uid="' + esc(post.uid) + '">' + SHIELD_SVG + ' Signaler cette publication</button><button type="button" class="danger" data-action="block-user" data-uid="' + esc(post.uid) + '">🚫 Bloquer cet utilisateur</button></div>' : "");
+      return '<button type="button" class="post-menu-btn" data-action="post-menu" data-pid="' + pid + '" aria-label="Options">⋯</button>' + (openMenuPid === post.id ? '<div class="post-menu">' + (peopleTags(post.id).some(function (t) { return t.u === ME_ID; }) ? '<button type="button" data-action="tag-rm" data-pid="' + pid + '" data-uid="' + esc(ME_ID) + '">📍 Me retirer de l’identification</button>' : "") + '<button type="button" data-action="less-like" data-pid="' + pid + '">🙈 Moins de contenus comme ça</button><button type="button" data-action="report" data-type="post" data-pid="' + pid + '" data-uid="' + esc(post.uid) + '">' + SHIELD_SVG + ' Signaler cette publication</button><button type="button" class="danger" data-action="block-user" data-uid="' + esc(post.uid) + '">🚫 Bloquer cet utilisateur</button></div>' : "");
     }
     return '<button type="button" class="post-menu-btn" data-action="post-menu" data-pid="' + pid + '" aria-label="Options">⋯</button>' +
       (openMenuPid === post.id ? '<div class="post-menu"><button type="button" data-action="post-edit" data-pid="' + pid + '">✏️ Modifier</button>' + (post.media ? '<button type="button" data-action="post-tag" data-pid="' + pid + '">👤 Identifier des personnes</button>' : "") + '<button type="button" data-action="post-pin" data-pid="' + pid + '">📌 ' + (post.pinned ? "Désépingler" : "Épingler") + '</button><button type="button" class="danger" data-action="post-del" data-pid="' + pid + '">🗑️ ' + (delPostArm === post.id ? "Confirmer la suppression ?" : "Supprimer") + "</button></div>" : "");
@@ -3311,6 +3311,89 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   
   function feedCmp(a, b) { return feedScore(b) - feedScore(a); }
+
+  /* ---------- Algorithme « Pour toi » (gratuit, calculé sur le téléphone) ----------
+     Il apprend de ce que tu aimes, commentes, partages, des comptes que tu suis, des #hashtags,
+     et du temps passé sur chaque Flash (regardé jusqu’au bout = tu aimes, passé tout de suite = moins).
+     Sans consentement (ou pour les mineurs) : seulement fraîcheur, popularité et abonnements. */
+  var RANK_SEED = (Math.random() * 1e9) | 0, rankCache = {};
+  function persoOn() { return state.adsOn !== false; }
+  function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function learnFrom(post, w) {
+    if (!post || !persoOn() || post.uid === ME_ID) return;
+    var A = state.affin = state.affin || {}, T = state.tagAff = state.tagAff || {}, it = state.interests = state.interests || {};
+    A[post.uid] = clampN((A[post.uid] || 0) + w, -12, 60);
+    tagsOf(post).forEach(function (t) { T[t] = clampN((T[t] || 0) + w, -12, 60); });
+    if (w > 0) bumpInterest(post.caption, w);
+    else topicsOf(post.caption).forEach(function (k) { it[k] = Math.max(0, (it[k] || 0) + w * 0.6); });
+  }
+  function rankDecay() {
+    var d = dayKey(); if (state.rankDay === d) return;
+    var days = state.rankDay ? Math.min(30, Math.max(1, Math.round((Date.parse(d) - Date.parse(state.rankDay)) / 86400000) || 1)) : 0;
+    state.rankDay = d; if (!days) return;
+    var f = Math.pow(0.97, days); // les goûts anciens s’effacent doucement : le fil suit tes envies du moment
+    [state.interests, state.affin, state.tagAff].forEach(function (o) {
+      if (!o) return; Object.keys(o).forEach(function (k) { o[k] *= f; if (Math.abs(o[k]) < 0.3) delete o[k]; });
+    });
+    ["affin", "tagAff"].forEach(function (n) { var o = state[n]; if (!o) return; var ks = Object.keys(o); if (ks.length > 400) ks.sort(function (a, b) { return Math.abs(o[a]) - Math.abs(o[b]); }).slice(0, ks.length - 400).forEach(function (k) { delete o[k]; }); });
+  }
+  function seenMark(post) {
+    if (!post || post.uid === ME_ID) return;
+    var S = state.seenP = state.seenP || {}; S[post.id] = (S[post.id] || 0) + 1;
+    var ks = Object.keys(S); if (ks.length > 900) ks.slice(0, 300).forEach(function (k) { delete S[k]; });
+  }
+  function rankJitter(id) { var h = RANK_SEED; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000; }
+  function persoScore(p) {
+    var sc = 0, it = state.interests || {}, pr = state.prefs || {}, A = state.affin || {}, T = state.tagAff || {};
+    var h = Math.max(0, (Date.now() - (p.createdAt || 0)) / 3600000);
+    sc += 40 * Math.exp(-h / 36);                                                  // fraîcheur
+    var eng = (p.likes || []).length + 2 * (p.comments || []).length + 3 * (p.reposts || []).length;
+    sc += 7 * Math.log(1 + eng) / Math.LN2 / (1 + h / 72);                         // popularité
+    if (state.following.indexOf(p.uid) > -1) sc += 14;                              // comptes suivis
+    if (persoOn()) {
+      topicsOf(p.caption).forEach(function (k) { sc += Math.min(40, (it[k] || 0) * 2); });
+      tagsOf(p).forEach(function (t) { sc += clampN((T[t] || 0) * 1.5, -20, 25); });
+      sc += clampN((A[p.uid] || 0) * 1.5, -25, 45);                                 // créateurs que tu apprécies
+      var fm = pr.formats || [];
+      if (fm.indexOf("videos") > -1 && p.mediaType === "video") sc += 12;
+      if (fm.indexOf("photos") > -1 && p.mediaType === "image") sc += 12;
+      if (fm.indexOf("textes") > -1 && p.cat === "verbe") sc += 12;
+    }
+    var seen = (state.seenP || {})[p.id]; if (seen && p.uid !== ME_ID) sc -= 22 * Math.min(3, seen); // déjà vu : laisse la place au nouveau
+    if ((p.likes || []).indexOf(ME_ID) > -1) sc -= 8;
+    if (isPlusUser(p.uid)) sc += 200;
+    sc += rankJitter(String(p.id)) * 9;                                             // un peu de découverte
+    return sc;
+  }
+  function authorSpread(list) { // jamais deux fois le même créateur à la suite (quand c’est possible)
+    var out = [], rest = list.slice();
+    while (rest.length) {
+      var k = 0, last = out.length ? out[out.length - 1].uid : null;
+      if (last != null && rest[0].uid === last) for (var i = 1; i < rest.length && i < 6; i++) if (rest[i].uid !== last) { k = i; break; }
+      out.push(rest.splice(k, 1)[0]);
+    }
+    return out;
+  }
+  // classe une liste ; l’ordre reste stable tant qu’on reste sur l’écran (pas de saut pendant qu’on fait défiler)
+  function rankFeed(key, list) {
+    var sc = {}; list.forEach(function (p) { sc[p.id] = persoScore(p); });
+    var ranked = authorSpread(list.slice().sort(function (a, b) { return sc[b.id] - sc[a.id]; }));
+    var c = rankCache[key];
+    if (!c) { rankCache[key] = { ids: ranked.map(function (p) { return p.id; }), at: Date.now() }; return ranked; }
+    var pos = {}; c.ids.forEach(function (id, i) { pos[id] = i; });
+    var known = ranked.filter(function (p) { return p.id in pos; }).sort(function (a, b) { return pos[a.id] - pos[b.id]; });
+    var fresh = ranked.filter(function (p) { return !(p.id in pos); });
+    var mine = fresh.filter(function (p) { return p.uid === ME_ID && (p.createdAt || 0) >= c.at - 5000; });
+    var out = mine.concat(known, fresh.filter(function (p) { return mine.indexOf(p) < 0; }));
+    c.ids = out.map(function (p) { return p.id; });
+    return out;
+  }
+  function flashWatchStart(el) { el._t0 = Date.now(); }
+  function flashWatchEnd(el, post) {
+    if (!el._t0 || !post) return; var secs = (Date.now() - el._t0) / 1000; el._t0 = 0;
+    var v = el.querySelector("video"), dur = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 15, r = secs / dur;
+    if (r >= 1.6) learnFrom(post, 3); else if (r >= 0.9 || secs >= 20) learnFrom(post, 2); else if (r >= 0.5) learnFrom(post, 1); else if (secs < 1.5) learnFrom(post, -1.5);
+  }
   var ADS = [
     { id: "a1", t: "surf", brand: "WaveRiders", text: "Ta première planche prête à glisser : -15 % cette semaine.", e: "🏄", c: ["#0ea5e9", "#2563eb"] },
     { id: "a2", t: "surf", brand: "Sel & Vagues", text: "Combinaisons éco-conçues, testées par des surfeurs.", e: "🌊", c: ["#14b8a6", "#0369a1"] },
@@ -3713,7 +3796,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function bumpViewOnce(post) {
     if (!post) return; state.rewarded = state.rewarded || {};
     var k = "view:" + post.id + ":" + dayKey(); if (state.rewarded[k]) return; state.rewarded[k] = 1;
-    bumpInterest(post.caption, 1);
+    bumpInterest(post.caption, 1); seenMark(post);
     if (post.uid !== ME_ID) post.views = (post.views || 0) + 1;
   }
   function flashLikedBy(post) {
@@ -4815,7 +4898,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<button type="button" class="in-go" data-action="int-save">' + (state.onboarded ? "Enregistrer" : "Entrer dans Opositif") + "</button>";
   }
   function toggleIn(arr, k) { var i = arr.indexOf(k); if (i > -1) arr.splice(i, 1); else arr.push(k); }
-  function feedScore(p) {
+  function feedScore(p) { return persoScore(p); }
+  function feedScoreOld(p) {
     var sc = 0, it = state.interests || {}, pr = state.prefs || {};
     if (state.adsOn !== false) {
       topicsOf(p.caption).forEach(function (k) { sc += (it[k] || 0) * 2; });
@@ -5563,6 +5647,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (navStack.length > 30) navStack.shift();
     }
     if (name === "home") navStack = [];
+    if (name !== activeScreen) { rankCache = {}; try { rankDecay(); } catch (e) {} }
     activeScreen = name;
     document.body.classList.toggle("on-flash", name === "flash");
     $("btn-back").style.display = name === "home" ? "none" : "";
@@ -5717,7 +5802,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
 
   function renderPrismeScreen() {
-    var items = state.posts.filter(function (p) { return p.cat === "prisme" && !isBlocked(p.uid); }).sort(feedCmp);
+    var items = rankFeed("prisme", state.posts.filter(function (p) { return p.cat === "prisme" && !isBlocked(p.uid); }));
     $("prisme-feed").innerHTML = items.length ? suggestionsHtml() + withAds(items, buildFeedCard) : '<div style="padding:32px;text-align:center;color:var(--muted)">Aucune publication dans Prisme.</div>';
   }
   var flashObserver = null, flashSound = true;
@@ -5770,7 +5855,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function flashPlay(el) {
     var v = el.querySelector("video"), post = regPostSound(flashPostOf(el)), hasMusic = post && !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music];
     el.classList.remove("paused");
-    bumpViewOnce(post);
+    bumpViewOnce(post); if (!el._t0) flashWatchStart(el);
     if (v && post) {
       v.muted = !flashSound || Boolean(hasMusic) || Boolean(post.muteOrig && !post.baked);
       v.style.objectFit = "cover";  // Flash : toujours plein écran
@@ -5790,6 +5875,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { try { flashStopAll(); } catch (e) {} } else if (activeScreen === "flash" && !$("studio-sheet").classList.contains("open")) { var fe = flashCurrentEl(); if (fe) try { flashPlay(fe); } catch (e) {} } });
   function flashPause(el) {
     var v = el.querySelector("video"), post = flashPostOf(el);
+    try { flashWatchEnd(el, post); } catch (e) {}
     if (v) { if (v._cp) v._cp.stop(); else { try { v.pause(); } catch (e) {} } }
     if (post && post.music && playingTrack === post.music) stopMusicPreview();
   }
@@ -5806,7 +5892,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function renderFlashScreen() {
     var feed = $("flash-feed"), idx = 0;
     if (feed.clientHeight && feed.querySelector(".fl-item")) idx = Math.round(feed.scrollTop / feed.clientHeight);
-    var items = state.posts.filter(function (p) { return p.cat === "flash" && !p.repostedBy && !isBlocked(p.uid); }).sort(feedCmp);
+    var items = rankFeed("flash", state.posts.filter(function (p) { return p.cat === "flash" && !p.repostedBy && !isBlocked(p.uid); }));
     feed.innerHTML = items.length ? withAdsFlash(items) : '<div class="fl-empty">Aucun Flash pour le moment.<br>Appuie sur ＋ Créer pour publier le premier.</div>';
     if (idx > 0 && feed.clientHeight) feed.scrollTop = idx * feed.clientHeight;
     $("flash-sound-btn").innerHTML = sndIcon(flashSound);
@@ -5905,7 +5991,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("fil-times").innerHTML = add + bub;
     var list = state.posts.filter(function (p) { return FIL_CAT[p.cat] && !isBlocked(p.uid) && !(p.cat === "flash" && p.repostedBy); });
     if (filMode === "following") list = list.filter(function (p) { return p.uid === ME_ID || state.following.indexOf(p.uid) > -1; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
-    else list = filMix(list.sort(feedCmp));
+    else list = filMix(rankFeed("fil", list));
     var shown = list.slice(0, filLimit);
     var card = function (p) {
       var c = FIL_CAT[p.cat];
@@ -5933,7 +6019,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }
     var what = activeVerbeTag ? "#" + activeVerbeTag : activeVerbeTopic ? TOPICS[activeVerbeTopic][0] + " " + TOPICS[activeVerbeTopic][1] : "";
     // un sujet choisi : les meilleurs messages d’abord ; sinon « Pour toi » mélange popularité et fraîcheur, « Abonnements » par date
-    list = list.slice().sort(what || verbeMode === "foryou" ? function (a, b) { return verbeScore(b) - verbeScore(a); } : function (a, b) { return b.createdAt - a.createdAt; });
+    list = what ? list.slice().sort(function (a, b) { return verbeScore(b) - verbeScore(a); }) : verbeMode === "foryou" ? rankFeed("verbe", list) : list.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
     $("verbe-feed").innerHTML = (what ? '<div class="vb-filter"><span>' + esc(what) + '</span><button type="button" data-action="verbe-trend" data-id="">✕ Retirer</button></div>' : "") +
       (list.length ? (what || verbeMode !== "foryou" ? "" : suggestionsHtml()) + withAds(list, buildFeedCard)
         : '<div style="padding:28px;text-align:center;color:var(--muted)">' + (verbeMode === "following" && !what ? "Les messages des personnes que tu suis apparaîtront ici." : "Aucun message trouvé.") + "</div>");
@@ -7781,6 +7867,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (activeScreen === "profile") renderProfileScreen(); if (activeScreen === "settings") renderSettingsScreen();
         showBanner("O+ activé ✨ +100 000 positrons offerts !"); return;
       }
+      if (act === "less-like") {
+        var lp = state.posts.find(function (x) { return x.id === tr.dataset.pid; });
+        if (lp) { learnFrom(lp, -10); state.seenP = state.seenP || {}; state.seenP[lp.id] = 3; }
+        openMenuPid = ""; persistState(); rankCache = {}; showBanner(persoOn() ? "🙈 Compris : tu verras moins de contenus comme celui-ci." : "🙈 Compris. (Active la personnalisation dans Paramètres pour un fil encore plus adapté.)");
+        rerender(); return;
+      }
       if (act === "close-modal") { closeModal(tr.dataset.modal); return; }
       if (act === "follow-toggle") {
         var fu = tr.dataset.uid, fi = state.following.indexOf(fu);
@@ -8170,7 +8262,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (!post) return;
         if (pa === "like") {
           var li = post.likes.indexOf(ME_ID);
-          if (li > -1) post.likes.splice(li, 1); else { post.likes.push(ME_ID); bumpInterest(post.caption, 3); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
+          if (li > -1) { post.likes.splice(li, 1); learnFrom(post, -2); } else { post.likes.push(ME_ID); learnFrom(post, 3); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
           syncPostGroup(post); persistState(); afterPostAction(pid); return;
         }
         if (pa === "save") { toggleSave(post); afterPostAction(pid); return; }
@@ -8186,7 +8278,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             copy.likes = post.likes.slice(); copy.reposts = post.reposts.slice(); copy.comments = JSON.parse(JSON.stringify(post.comments || []));
             copy.id = "rep_" + Date.now(); copy.sourceId = post.id; copy.repostedBy = ME_ID; copy.createdAt = Date.now();
             state.posts.unshift(copy);
-            bumpInterest(post.caption, 4); rewardOnce("repost:" + post.id, 8, "Republication directe");
+            learnFrom(post, 4); rewardOnce("repost:" + post.id, 8, "Republication directe");
           }
           syncPostGroup(post); persistState(); afterPostAction(pid); return;
         }
@@ -8288,7 +8380,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var inp = cf.querySelector("input"), txt = inp.value.trim(); if (!txt) return;
         var ck = guardText(txt); if (!ck.ok) { showBanner(ck.msg); return; }
         var po = state.posts.filter(function (p) { return p.id === cf.dataset.commentPid; })[0];
-        if (po) { var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; if (par) openReplies[par.cid] = true; po.comments.push({ id: newCid(), uid: ME_ID, text: txt, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null; notifyMentions(txt, po.id, "dans un commentaire"); syncPostGroup(po); persistState(); afterPostAction(po.id); bumpInterest(po.caption, 4); rewardOnce("comment:" + po.id, 5, "Commentaire"); }
+        if (po) { var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; if (par) openReplies[par.cid] = true; po.comments.push({ id: newCid(), uid: ME_ID, text: txt, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null; learnFrom(po, 4); notifyMentions(txt, po.id, "dans un commentaire"); syncPostGroup(po); persistState(); afterPostAction(po.id); bumpInterest(po.caption, 4); rewardOnce("comment:" + po.id, 5, "Commentaire"); }
         return;
       }
       if (e.target && e.target.id === "dm-send-form") {
@@ -8469,7 +8561,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_KEY = "sb_publishable_ziJklUmRxUVzPwnNEJvUJg_3PfwblM3"; /* clé publique : normale dans l'appli. Jamais la clé « secret ». */
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
-  var SB_PERSONAL = ["plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
+  var SB_PERSONAL = ["affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
     "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
