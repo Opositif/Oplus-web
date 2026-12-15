@@ -1551,7 +1551,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "15/12 · 50";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "15/12 · 51";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -9375,10 +9375,18 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       persistState(); try { rerenderSoft(); } catch (e) {}
     }).catch(function (e) { mlog("Super likes : " + sbErrMsg(e)); });
   }
-  if (SB_ON) {
+  /* hors du bloc : utilisées aussi au démarrage */
   function vrRealId(uid) { return uid === ME_ID ? SBU : uid; }
   /* les photos sont effacées d'abord : la décision n'est enregistrée que si elles ont bien disparu */
   function vrWipe(uid) { var u = vrRealId(uid); return SB.storage.from("verify").remove([u + "/id.jpg", u + "/selfie.jpg"]).then(function (r) { if (r && r.error && !/not.?found/i.test(sbErrMsg(r.error))) throw new Error("photos non supprimées (" + sbErrMsg(r.error) + ")"); }); }
+  /* ma demande : décision prise ? → notification */
+  function sbLoadMyVerify() {
+    var rq = state.verifyReq; if (!SB || !SBU || !rq || rq.status !== "waiting") return;
+    SB.from("verify_requests").select("status,reason").eq("user_id", SBU).order("created_at", { ascending: false }).limit(1).then(function (r) {
+      var x = r && !r.error && r.data && r.data[0]; if (x && x.status !== "waiting") { vrDecided(x.status, x.reason || ""); try { rerenderSoft(); } catch (e) {} }
+    }).catch(function () {});
+  }
+  if (SB_ON) {
   verifyHooks.set = function (uid, on) {
     return (on ? vrWipe(uid) : Promise.resolve()).then(function () { return SB.rpc("oplus_set_verified", { target: vrRealId(uid), on_: on }); }).then(function (r) { if (r.error) throw r.error; });
   };
@@ -9411,13 +9419,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
   };
   verifyHooks.refuse = function (rid, why, uid) { return (uid ? vrWipe(uid) : Promise.resolve()).then(function () { return SB.rpc("oplus_refuse_verify2", { req: +rid, why: why || "" }); }).then(function (r) { if (r.error) throw r.error; }); };
-  /* ma demande : décision prise ? → notification */
-  function sbLoadMyVerify() {
-    var rq = state.verifyReq; if (!SB || !SBU || !rq || rq.status !== "waiting") return;
-    SB.from("verify_requests").select("status,reason").eq("user_id", SBU).order("created_at", { ascending: false }).limit(1).then(function (r) {
-      var x = r && !r.error && r.data && r.data[0]; if (x && x.status !== "waiting") { vrDecided(x.status, x.reason || ""); try { rerenderSoft(); } catch (e) {} }
-    }).catch(function () {});
-  }
+
   /* messages : « Vu » (read_at) et suppression */
   var sbReadT = {};
   /* sanction automatique : enregistrée aussi sur le serveur (impossible de l’effacer en réinstallant l’appli) */
