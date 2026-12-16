@@ -1551,7 +1551,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "16/12 · 52";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "17/12 · 53";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -5156,7 +5156,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
     return cards ? '<div class="sugg"><div class="sugg-title">💡 Suggestions pour toi</div><div class="sugg-row">' + cards + "</div></div>" : "";
   }
-  function maxVideoSec() { var big = plusTier() >= 2; return studio.cat === "eclair" ? 10 : studio.cat === "flash" ? (big ? 60 : 10) : studio.cat === "verbe" ? 30 : (big ? 600 : 60); }
+  function maxVideoSec() { var big = plusTier() >= 2; return studio.cat === "eclair" ? 10 : studio.cat === "flash" ? (big ? 60 : 30) : studio.cat === "verbe" ? 30 : (big ? 600 : 60); }
   
 
   /* ---------- Signalement, blocage, recours, idées, modération stricte ---------- */
@@ -6372,7 +6372,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     s.classList.toggle("is-prisme", studio.cat === "prisme");
     var fg = $("file-gallery"); if (fg) fg.multiple = studio.cat === "prisme";
     renderExtras();
-    var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · " + (plusTier() >= 2 ? "1 min" : "10 s") + " maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo " + (plusTier() >= 2 ? "10 min" : "1 min") + " maximum";
+    var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · " + (plusTier() >= 2 ? "1 min" : "30 s") + " maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo " + (plusTier() >= 2 ? "10 min" : "1 min") + " maximum";
     $("studio-cam-msg").innerHTML = window.OPLUS_WEB ? "📷 Opositif n’a pas accès à l’appareil photo.<br>👉 Quand Safari le demande, appuie sur <b>Autoriser</b>. Sinon : <b>Réglages</b> du téléphone → <b>Safari</b> → <b>Appareil photo</b> et <b>Micro</b> → <b>Autoriser</b>, puis reviens ici.<br>Ou importe depuis ta galerie avec 🖼️." : window.OPLUS_NATIVE ? "📷 Opositif n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>Opositif</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : "📷 La caméra intégrée est bloquée par l’app dans laquelle Opositif est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre Opositif dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'>🔍 Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
     $("studio-cam-msg").style.display = (!has && !textOnly && camMode === "file") ? "block" : "none";
     s0.classList.toggle("camfile", camMode === "file");
