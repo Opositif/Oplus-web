@@ -1551,7 +1551,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "15/12 · 51";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "16/12 · 52";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
 
   /* ---------- Visuels IA générés sur canvas ---------- */
@@ -4994,7 +4994,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     while (paid < months && paid < (state.plusPaidN || 0) + 24) { add += PLUS_MONTHLY[t]; paid++; }
     if (!add) return;
     state.plusPaidN = paid; state.positrons = (state.positrons || 0) + add;
-    state.notifs = state.notifs || []; state.notifs.unshift({ id: "n_pay" + Date.now(), text: "💎 " + PLUS_NAMES[t] + " : +" + add.toLocaleString("fr-FR") + " positrons versés ce mois-ci", unread: true });
+    state.notifs = state.notifs || []; state.notifs.unshift({ id: "n_pay" + Date.now(), text: "✨ " + PLUS_NAMES[t] + " : +" + add.toLocaleString("fr-FR") + " positrons versés ce mois-ci", unread: true });
     try { persistState(); refreshHeader(); } catch (e) {}
   }
   var plusTab = 1;
@@ -5004,12 +5004,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var row = function (ic, b, sm) { return '<div class="pl-row"><i>' + ic + "</i><div><b>" + b + "</b>" + (sm ? "<small>" + sm + "</small>" : "") + "</div></div>"; };
     var body = t === 1
       ? '<div class="pl-head"><div class="pl-av" style="background:conic-gradient(#fde68a,#f59e0b,#fff7c2,#d97706,#fde68a)"><span>' + ini + '</span></div><h3>O+</h3><p><b>0,99 €</b> / mois · sans engagement</p></div>' +
-        '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(234,179,8,.06));border:1px solid rgba(245,158,11,.4)"><span style="font-size:26px">💎</span><div><b>100 000 positrons par an</b><small>8 334 versés chaque mois, comme un salaire</small></div></div>' +
+        '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(234,179,8,.06));border:1px solid rgba(245,158,11,.4)"><span style="font-size:26px">✨</span><div><b>100 000 positrons par an</b><small>8 334 versés chaque mois, comme un salaire</small></div></div>' +
         '<div class="pl-list">' + row("🎤", "Vocaux dans les commentaires", "30 s, vérifiés avant envoi : une première sur un réseau social") + row("👑", "Anneau doré autour de ta photo") + row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") +
         row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
-        row("🎛️", "Colore tes sections", "et toute l’appli suit ta couleur") + row("👻", "Lecture discrète", "lis tes messages sans afficher « Vu »") + row("✍️", "Verbe jusqu’à 1 000 lettres") + "</div>"
+        row("🎛️", "Colore tes sections", "et toute l’appli suit ta couleur") + row("🤫", "Lecture discrète", "lis tes messages sans afficher « Vu »") + row("✍️", "Verbe jusqu’à 1 000 lettres") + "</div>"
       : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
-        '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">💎</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
+        '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">✨</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
         '<div class="pl-list"><div class="pl-inc">✓ Tout ce qu’il y a dans O+, et en plus :</div>' + row("💠", "Anneau Diamant animé", "argent poli, une étoile fait le tour de ta photo") +
         row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
         row("✨", "×10 positrons sur chaque action positive") + row("🚫", "Zéro publicité") + row("🗳️", "Ta voix compte plus", "tes idées pour l’avenir d’Opositif comptent double") + row("🛡️", "Signalements prioritaires", "traités en premier par la modération") + "</div>";
@@ -5380,7 +5380,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto", "fr:Français", "en:English", "es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
       '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div></div>" +
-      (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>👻 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · O+</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
+      (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>🤫 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · O+</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
       modCardHtml() + appealsCardHtml() + blockedCardHtml() +
       interestsCardHtml() + '<button type="button" class="set-btn" data-action="open-interests">🎯 Choisir mes centres d’intérêt <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="acc-export">📦 Télécharger mes données <span>›</span></button>' +
@@ -8067,7 +8067,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         showBanner(state.isPrivate ? "Compte privé 🔒" : "Compte public 🌐"); return;
       }
       if (act === "toggle-blur") { state.blurSensitive = !state.blurSensitive; persistState(); renderSettingsScreen(); return; }
-      if (act === "ghost-toggle") { if (!ghostRead() && !(PAID_ON && state.isPlus)) return; state.ghostRead = !state.ghostRead; persistState(); renderSettingsScreen(); showBanner(state.ghostRead ? "👻 Lecture discrète activée : l’autre ne verra plus « Vu »." : "Lecture discrète désactivée."); return; }
+      if (act === "ghost-toggle") { if (!ghostRead() && !(PAID_ON && state.isPlus)) return; state.ghostRead = !state.ghostRead; persistState(); renderSettingsScreen(); showBanner(state.ghostRead ? "🤫 Lecture discrète activée : l’autre ne verra plus « Vu »." : "Lecture discrète désactivée."); return; }
       if (act === "set-theme") { state.theme = tr.dataset.theme; persistState(); applyThemeMode(); renderSettingsScreen(); return; }
       if (act === "auth-tab") { var up = tr.dataset.t === "up"; $("au-up").style.display = up ? "" : "none"; $("au-in").style.display = up ? "none" : ""; $("au-tab-up").classList.toggle("on", up); $("au-tab-in").classList.toggle("on", !up); authErr(""); return; }
       if (act === "auth-signup") { doSignup(); return; }
