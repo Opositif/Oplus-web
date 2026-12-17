@@ -18,6 +18,9 @@
 
 <title>Opositif — Positif ou Neutre</title>
 <style>
+:root{--st:env(safe-area-inset-top,0px)}
+/* iPhone : barre noire en haut, assez haute pour passer sous le flou de la barre d’état */
+@media (pointer:coarse){:root{--st:max(env(safe-area-inset-top,0px),56px)}}
 :root{--bg:#fff;--surface:#fff;--surface-2:#f1f3f6;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--verbe:#16a34a;--flash:#e11d48;--eclair:#eab308;--prisme:#2563eb;--header-h:58px;--shadow:0 8px 22px rgba(15,23,42,.08)}
 body[data-theme="dark"]{--bg:#000;--surface:#000;--surface-2:#16181c;--text:#e7e9ea;--muted:#8b98a5;--border:#2f3336;--shadow:0 10px 26px rgba(0,0,0,.55)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -26,7 +29,7 @@ button,a,select,input[type=range],[data-action]{cursor:pointer}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:none}
 #app-shell{position:relative;width:100%;max-width:520px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
-#top-bar{position:relative;z-index:30;flex:none;width:100%;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top,0px) 12px 0;height:calc(var(--header-h) + env(safe-area-inset-top,0px));border-bottom:1px solid var(--border)}
+#top-bar{position:relative;z-index:30;flex:none;width:100%;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:space-between;padding:var(--st) 12px 0;height:calc(var(--header-h) + var(--st));border-bottom:1px solid var(--border)}
 .top-icon-btn{position:relative;width:40px;height:40px;border-radius:50%;background:var(--surface-2);color:var(--text);font-size:18px;display:inline-flex;align-items:center;justify-content:center}
 .top-icon-btn:active{transform:scale(.92);filter:brightness(.92)}
 .top-right-group{display:flex;align-items:center;gap:7px}
@@ -211,7 +214,7 @@ body[data-theme="dark"] .eclair-new-btn{background:#16181c!important;border:1px 
 #story-player-modal{z-index:65;background:#000}
 .fl-ago{font-weight:600;font-size:12px;opacity:.8;white-space:nowrap}.sp-ago{font-size:12.5px;opacity:.8;margin-left:-4px;white-space:nowrap}.p-ago{white-space:nowrap}
 #studio-sheet.open,#story-player-modal.open{display:flex}
-.studio-header{display:flex;align-items:center;justify-content:space-between;padding:calc(11px + env(safe-area-inset-top,0px)) 14px 11px;background:#000;flex:none}
+.studio-header{display:flex;align-items:center;justify-content:space-between;padding:calc(11px + var(--st)) 14px 11px;background:#000;flex:none}
 .studio-mode-switch{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
 .studio-mode-switch button{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;color:rgba(255,255,255,.75)}
 .studio-mode-switch button.active{background:#fff;color:#000}
@@ -228,7 +231,7 @@ body[data-theme="dark"] .eclair-new-btn{background:#16181c!important;border:1px 
 .studio-chip-btn{flex:none;padding:7px 11px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:700}
 .studio-chip-btn.active{background:#facc15;color:#000}
 .studio-shutter-btn{width:60px;height:60px;border-radius:50%;background:#fff;color:#000;font-size:24px;display:inline-flex;align-items:center;justify-content:center;border:4px solid #64748b}
-.story-progress-track{height:3px;background:rgba(255,255,255,.25);margin:calc(10px + env(safe-area-inset-top,0px)) 12px 0;border-radius:999px;overflow:hidden}
+.story-progress-track{height:3px;background:rgba(255,255,255,.25);margin:calc(10px + var(--st)) 12px 0;border-radius:999px;overflow:hidden}
 .story-progress-bar{height:100%;width:0;background:#fff;transition:width .1s linear}
 
 .mention{color:#2563eb;font-weight:800;background:none;padding:0;border:0;font:inherit;cursor:pointer}
@@ -282,9 +285,9 @@ html:has(#auth-screen.open),html:has(#auth-screen.open) body{overflow:hidden!imp
 body:not([data-theme="light"]) .gift-card .g-bonus{color:#86efac}
 .gift-card .g-go{background:#f97316!important;color:#fff!important;border:0!important}
 .cms-card .cms-del{color:#e11d48;display:flex;align-items:center;justify-content:center;gap:8px}
-#sb-cover{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),2px);background:var(--bg);z-index:9000;pointer-events:none}
+#sb-cover{position:fixed;top:0;left:0;right:0;height:max(var(--st),2px);background:var(--bg);z-index:9000;pointer-events:none}
 /* écrans de présentation (première ouverture) */
-#intro-screen{position:fixed;inset:0;z-index:210;background:#000;color:#f8fafc;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 18px)}
+#intro-screen{position:fixed;inset:0;z-index:210;background:#000;color:#f8fafc;display:none;flex-direction:column;padding:calc(var(--st) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 18px)}
 #intro-screen.open{display:flex}
 .in-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 20px;flex:none}
 .in-dots{display:flex;gap:6px}.in-dots i{display:block;width:6px;height:6px;border-radius:3px;background:#263149;transition:width .25s,background .25s}
@@ -311,7 +314,7 @@ body:not([data-theme="light"]) .gift-card .g-bonus{color:#86efac}
 .in-go:disabled{opacity:.45}
 .in-alt{height:46px;font-size:15px;font-weight:800;color:#fff;background:none;border:0}
 /* écran « Qu’est-ce qui t’inspire ? » */
-#modal-interests-backdrop .modal-card.int-full{position:fixed;inset:0;max-width:none;width:auto;height:auto;max-height:none;margin:0;border-radius:0;background:#000;color:#f8fafc;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 72px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);box-sizing:border-box}
+#modal-interests-backdrop .modal-card.int-full{position:fixed;inset:0;max-width:none;width:auto;height:auto;max-height:none;margin:0;border-radius:0;background:#000;color:#f8fafc;overflow-y:auto;padding:calc(var(--st) + 72px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);box-sizing:border-box}
 .int-full h1{margin:0 0 8px;font-size:28px;font-weight:900;line-height:1.15}
 .int-full .int-sub{margin:0 0 18px;font-size:15px;line-height:1.5;color:#94a3b8}
 .int-full .int-lbl{font-size:13px;font-weight:800;color:#94a3b8;margin:16px 0 8px}
@@ -353,7 +356,7 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 .moderation-box{display:none;background:rgba(225,29,72,.14);border:1px solid rgba(225,29,72,.45);color:#e11d48;font-size:12px;font-weight:700;padding:8px 12px;border-radius:12px}
 .positron-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:120;background:linear-gradient(135deg,#facc15,#f59e0b);color:#000;font-weight:900;font-size:13px;padding:8px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(245,158,11,.4);pointer-events:none;animation:positronFloat 1.8s ease forwards}
 @keyframes positronFloat{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}20%{opacity:1;transform:translate(-50%,0) scale(1.03)}80%{opacity:1;transform:translate(-50%,-22px) scale(1)}100%{opacity:0;transform:translate(-50%,-36px) scale(.95)}}
-#status-banner{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:110;background:rgba(15,23,42,.94);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;display:none;max-width:90%;text-align:center;pointer-events:none}
+#status-banner{position:fixed;left:50%;top:calc(68px + var(--st));transform:translateX(-50%);z-index:110;background:rgba(15,23,42,.94);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;display:none;max-width:90%;text-align:center;pointer-events:none}
 
 /* ===== Studio façon Snap ===== */
 #studio-sheet{background:#000;overflow:hidden;touch-action:manipulation}
@@ -367,7 +370,7 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 #st-txt-input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:22px!important;font-weight:800;text-align:center}
 #st-txt-input::placeholder{color:rgba(255,255,255,.6)}
 #st-txt-edit button{padding:9px 16px;border-radius:999px;background:#fff;color:#000;font-weight:900}
-#st-tap-hint{position:absolute;left:0;right:0;top:calc(70px + env(safe-area-inset-top,0px));z-index:9;text-align:center;color:#fff;font-size:13px;font-weight:800;text-shadow:0 1px 4px #000;pointer-events:none;display:none}
+#st-tap-hint{position:absolute;left:0;right:0;top:calc(70px + var(--st));z-index:9;text-align:center;color:#fff;font-size:13px;font-weight:800;text-shadow:0 1px 4px #000;pointer-events:none;display:none}
 #studio-sheet.cat-eclair.has-media #st-tap-hint{display:block}
 #studio-sheet.txt-editing #st-tap-hint{display:none!important}
 #studio-vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none;z-index:1}
@@ -376,7 +379,7 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 .cam-zoom.show{display:flex}
 #cam-zlabel{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:44;background:rgba(0,0,0,.5);color:#fff;font-weight:900;font-size:20px;padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
 #cam-zlabel.on{opacity:1}
-.st-torch{position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:42;display:none;opacity:.75}
+.st-torch{position:absolute;right:12px;top:calc(64px + var(--st));z-index:42;display:none;opacity:.75}
 .st-torch.show{display:inline-flex}
 .st-torch.on{background:#facc15;color:#000;opacity:1}
 #studio-sheet.has-media:not(.adding) .st-torch{display:none}
@@ -392,7 +395,7 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 .vb-att{position:relative;margin-top:8px;border-radius:14px;overflow:hidden;max-height:260px;background:#000;display:flex;justify-content:center}.vb-att img,.vb-att video{max-width:100%;max-height:260px;display:block}.vb-att button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-weight:900}
 .st-verbe-pub{display:none!important}#studio-sheet.verbe-cam .st-verbe-pub{display:flex!important;justify-content:center}#studio-sheet.verbe-cam .st-cap{display:flex}
 #studio-cam-msg{position:absolute;left:24px;right:24px;top:38%;z-index:5;text-align:center;color:#e2e8f0;font-size:14px;font-weight:700;line-height:1.5;display:none}
-.st-top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 14px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.st-top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + var(--st)) 12px 14px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
 .st-round{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:18px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);flex:none}
 .st-round.on{background:#facc15;color:#000}
 .st-round:active{transform:scale(.92)}
@@ -407,12 +410,12 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 .st-lock.c-prisme{background:var(--prisme)}.st-lock.c-flash{background:var(--flash)}.st-lock.c-eclair{background:var(--eclair);color:#1f1300}.st-lock.c-verbe{background:var(--verbe)}
 .st-lock{padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font-size:13px;font-weight:800;display:none}
 #studio-sheet.textonly .st-flip{visibility:hidden}
-.st-tools{position:absolute;right:10px;top:calc(76px + env(safe-area-inset-top,0px));z-index:10;display:none;flex-direction:column;gap:10px}
+.st-tools{position:absolute;right:10px;top:calc(76px + var(--st));z-index:10;display:none;flex-direction:column;gap:10px}
 #studio-sheet.has-media .st-tools{display:flex}
 #st-draw{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;touch-action:none}
 #studio-sheet.drawing #st-draw{pointer-events:auto}
 #studio-sheet.drawing .st-top,#studio-sheet.drawing .st-tools,#studio-sheet.drawing .st-bottom,#studio-sheet.drawing #st-tap-hint,#studio-sheet.drawing #cam-zoom,#studio-sheet.drawing #st-torch{visibility:hidden}
-#st-draw-bar{display:none;position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top,0px));z-index:12;align-items:center;justify-content:center;gap:8px;padding:0 8px}
+#st-draw-bar{display:none;position:absolute;left:0;right:0;top:calc(12px + var(--st));z-index:12;align-items:center;justify-content:center;gap:8px;padding:0 8px}
 #studio-sheet.drawing #st-draw-bar{display:flex}
 #dr-colors{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:20px}
 .dr-sw{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.75);padding:0}
@@ -447,8 +450,8 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 #studio-sheet.adding .cam-zoom.show{display:flex;z-index:42;bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 #studio-sheet.adding .st-top,#studio-sheet.adding .st-tools,#studio-sheet.adding .st-bottom{visibility:hidden}
-.ca-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px;font-weight:900}
-.ca-title{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+.ca-x{position:absolute;top:calc(12px + var(--st));left:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px;font-weight:900}
+.ca-title{position:absolute;top:calc(22px + var(--st));left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
 .ca-bot{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around}
 .ca-side{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ca-tip{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;color:#e2e8f0;font-size:11.5px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
@@ -495,7 +498,7 @@ html #studio-sheet.adding #studio-live.on{z-index:40;display:block!important}
 .pf-play{position:absolute;left:5px;bottom:5px;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none}
 #post-viewer{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column;max-width:520px;margin:0 auto}
 #post-viewer.open{display:flex}
-.pv-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--surface);border-bottom:1px solid var(--border);flex:none}
+.pv-head{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--st)) 14px 10px;background:var(--surface);border-bottom:1px solid var(--border);flex:none}
 .pv-head button{font-size:22px;color:var(--text);padding:2px 8px 2px 0}
 #pv-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px}
 /* ===== Flash : vidéos verticales plein écran ===== */
@@ -524,7 +527,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .fl-trans{color:#93c5fd}
 .fl-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#94a3b8;padding:30px;line-height:1.5}
 /* ===== Stories (Times) ===== */
-.story-progress-multi{display:flex;gap:4px;margin:calc(10px + env(safe-area-inset-top,0px)) 12px 0;flex:none}
+.story-progress-multi{display:flex;gap:4px;margin:calc(10px + var(--st)) 12px 0;flex:none}
 .sp-seg{flex:1;height:3px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden}
 .sp-seg i{display:block;height:100%;width:0;background:#fff}
 #story-player-media{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -603,7 +606,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .tag-badge{position:absolute;left:10px;bottom:10px;z-index:5;width:30px;height:30px;border-radius:50%;background:rgba(15,23,42,.72);color:#fff;display:flex;align-items:center;justify-content:center}
 .tag-badge svg{width:16px;height:16px;pointer-events:none}
 .fl-with{font-size:12.5px;color:#fff;font-weight:700}.fl-with .u-link{color:#fff;font-weight:900}
-#tag-sheet{position:fixed;inset:0;z-index:200;background:#0b1120;color:#fff;display:none;flex-direction:column;max-width:520px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tag-sheet{position:fixed;inset:0;z-index:200;background:#0b1120;color:#fff;display:none;flex-direction:column;max-width:520px;margin:0 auto;padding-top:var(--st);padding-bottom:env(safe-area-inset-bottom,0px)}
 #tag-sheet.open{display:flex}
 .tg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}
 .tg-top b{font-size:15px}.tg-top button{color:#cbd5e1;font-weight:800;font-size:14px;padding:6px 8px}
@@ -652,7 +655,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 /* ===== Atelier de montage ===== */
 #editor-sheet{position:fixed;inset:0;z-index:66;background:#05070c;color:#fff;display:none;flex-direction:column;max-width:520px;margin:0 auto}
 #editor-sheet.open{display:flex}
-.ed-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;flex:none}
+.ed-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--st)) 12px 10px;flex:none}
 .ed-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative}
 .ed-tools{position:absolute;right:8px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:center;gap:8px;z-index:4}
 .ed-tool{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;background:none;border:0;padding:0}
@@ -737,9 +740,9 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .pf-ring .pf-ring.dia.inner .profile-photo-lg{border-width:2px}
 .plus-card{max-height:100%;overflow-y:auto}
 /* fenêtres : jamais sous la barre d’état / le flou de l’iPhone */
-.modal-backdrop{padding:calc(max(env(safe-area-inset-top,0px),16px) + 10px) 14px calc(max(env(safe-area-inset-bottom,0px),12px) + 10px)}
+.modal-backdrop{padding:calc(max(var(--st),16px) + 10px) 14px calc(max(env(safe-area-inset-bottom,0px),12px) + 10px)}
 .modal-backdrop>.modal-card{max-height:100%}
-@media (pointer:coarse){.modal-backdrop{padding-top:calc(max(env(safe-area-inset-top,0px),44px) + 10px)}}
+
 .pl-tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:14px;margin:2px 0 12px}
 .pl-tabs button{flex:1;padding:9px;border-radius:11px;font-weight:900;font-size:14px;color:var(--muted)}.pl-tabs button.on{background:var(--text);color:var(--bg)}
 .pl-head{text-align:center}.pl-head h3{font-size:26px;font-weight:900;margin:4px 0 0}.pl-head p{font-size:13px;color:var(--muted);margin:2px 0 10px}.pl-head p b{color:var(--text);font-size:19px}
@@ -894,15 +897,15 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .dm-menu label{display:block;padding:11px 14px;font-size:13px;font-weight:800;white-space:nowrap;border-bottom:1px solid var(--border);color:var(--text)}
 .dm-menu label:last-child{border-bottom:none}
 .dm-sender{font-size:10.5px;font-weight:900;color:var(--muted);margin-bottom:2px}
-#notif-toast{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:200;max-width:500px;margin:0 auto;padding:13px 16px;border-radius:18px;background:rgba(15,23,42,.94);color:#fff;font-size:13.5px;font-weight:700;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .3s;display:block}
+#notif-toast{position:fixed;left:10px;right:10px;top:calc(8px + var(--st));z-index:200;max-width:500px;margin:0 auto;padding:13px 16px;border-radius:18px;background:rgba(15,23,42,.94);color:#fff;font-size:13.5px;font-weight:700;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .3s;display:block}
 #notif-toast.on{transform:none}
-.sp-repost{position:absolute;left:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;display:none;align-items:center;gap:7px;max-width:calc(100% - 24px);background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px;text-align:left;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sp-repost{position:absolute;left:12px;top:calc(64px + var(--st));z-index:6;display:none;align-items:center;gap:7px;max-width:calc(100% - 24px);background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px;text-align:left;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sp-repost.on{display:flex}
 .sp-repost .avatar-circle{width:24px!important;height:24px!important;min-width:24px;font-size:11px;margin:0}
 #story-repost{top:calc(100% - 14px)}
 .sp-repost span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-repost i{font-style:normal;opacity:.85;white-space:nowrap}
-#studio-sheet .sp-repost{top:calc(70px + env(safe-area-inset-top,0px));pointer-events:none;z-index:9}
+#studio-sheet .sp-repost{top:calc(70px + var(--st));pointer-events:none;z-index:9}
 #studio-sheet.has-media .sp-repost.on{display:flex}#studio-sheet:not(.has-media) .sp-repost{display:none}
 .cm-replies{display:block;margin:-2px 0 8px 34px;font-size:12.5px;font-weight:800;color:var(--muted);text-align:left;background:none;border:0;padding:4px 0}
 .cm-more{display:block;margin:6px 0 2px;font-size:13px;font-weight:800;color:var(--muted);text-align:left}
@@ -941,7 +944,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .dm-sys{align-self:center;font-size:11.5px;color:var(--muted);font-weight:700;background:var(--surface-2);padding:4px 12px;border-radius:999px}
 #call-sheet{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#1e1b4b,#4c1d95 55%,#be185d);color:#fff;display:none;flex-direction:column;max-width:520px;margin:0 auto}
 #call-sheet.open{display:flex}
-.call-top{padding:calc(12px + env(safe-area-inset-top,0px)) 14px 0}
+.call-top{padding:calc(12px + var(--st)) 14px 0}
 .call-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;position:relative}
 #call-avatars{display:flex;gap:-10px;flex-wrap:wrap;justify-content:center;max-width:300px}
 #call-avatars .avatar-circle{width:104px;height:104px;font-size:40px;border:3px solid rgba(255,255,255,.7);animation:callpulse 1.6s ease-in-out infinite;margin:4px}
@@ -1106,10 +1109,10 @@ html.native #studio-sheet.has-media .st-pre,html.native #studio-sheet.textonly .
 .post-action-btn.saved{color:var(--prisme)}
 .ai-chip{position:absolute;top:10px;left:10px;z-index:5;background:rgba(15,23,42,.72);color:#fff;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ai-chip.maybe{background:rgba(71,85,105,.72)}
-.fl-item .ai-chip{top:calc(64px + env(safe-area-inset-top,0px))}
+.fl-item .ai-chip{top:calc(64px + var(--st))}
 #studio-ai-btn.on{background:#7c3aed;color:#fff}
 /* ===== Flash plein écran ===== */
-.fl-full-exit{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:200;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:18px;align-items:center;justify-content:center;opacity:.75}
+.fl-full-exit{display:none;position:fixed;top:calc(12px + var(--st));right:12px;z-index:200;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:18px;align-items:center;justify-content:center;opacity:.75}
 body.flash-full .fl-full-exit{display:flex}
 body.flash-full #top-bar,body.flash-full #floating-home-btn,body.flash-full #floating-create-btn,body.flash-full .fl-top,body.flash-full .fl-info,body.flash-full .fl-actions,body.flash-full .fl-scrim,body.flash-full .snap-overlay-text{display:none!important}
 body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px;margin:0 auto}
@@ -1123,7 +1126,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       <button type="button" id="btn-open-settings" class="top-icon-btn" data-action="go-screen" data-target="settings" aria-label="Paramètres">⚙️</button>
       <button type="button" id="btn-donate" class="top-icon-btn" data-action="go-screen" data-target="donate" aria-label="Dons">💝</button>
     </div>
-    <button type="button" id="btn-logo-home" data-action="go-screen" data-target="home" style="position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 5px);transform:translateX(-50%);display:flex;align-items:center;padding:0;z-index:31" aria-label="Accueil Opositif">
+    <button type="button" id="btn-logo-home" data-action="go-screen" data-target="home" style="position:absolute;left:50%;top:calc(var(--st) + 5px);transform:translateX(-50%);display:flex;align-items:center;padding:0;z-index:31" aria-label="Accueil Opositif">
       <span class="oplus-mark" style="width:40px;height:40px;display:block" role="img" aria-label="Opositif"></span>
     </button>
     <div class="top-right-group">
@@ -1565,7 +1568,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP || PREVIEW;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
-  var APP_BUILD = "17/12 · 56";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "17/12 · 57";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -4524,7 +4527,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par Opositif</h4><p>Opositif ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans Opositif ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
     { id: "rules", t: "Règles de la communauté et modération", h: "<p>Opositif est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
     { id: "report", t: "Signalement, blocage et recours", h: "<h4>Signaler</h4><p>Utilisez 🚩 sur une publication, un commentaire, un Times, un message ou un profil. Choisissez un motif (dont « Droits d’auteur / musique ») et ajoutez des précisions. Chaque signalement est examiné ; les contenus manifestement illicites sont retirés rapidement et vous êtes informé de la décision.</p><h4>Contenus gravement illicites</h4><p>Pédocriminalité, terrorisme, haine : signalez aussi sur <b>PHAROS</b> (internet-signalement.gouv.fr). Cyberharcèlement : <b>3018</b> (gratuit, anonyme). Danger immédiat : <b>17</b> ou <b>112</b>.</p><h4>Bloquer</h4><p>Un utilisateur bloqué ne voit plus vos contenus et vous ne voyez plus les siens. Vous retrouvez et débloquez les personnes dans Réglages → Utilisateurs bloqués.</p><h4>Décisions de modération</h4><p>Quand un de vos contenus est retiré ou votre compte restreint, vous recevez une explication : ce qui est reproché, la règle concernée, si la décision a été prise automatiquement, et comment la contester.</p><h4>Recours</h4><p>Réglages → Faire un recours, gratuitement, dans les 6 mois. Votre demande est réexaminée par un humain et vous recevez une réponse motivée.</p><h4>Médiation</h4><p>En cas de désaccord persistant, vous pouvez saisir un organe de règlement extrajudiciaire des litiges certifié : <b>[ORGANE]</b>, ou le juge.</p>" },
-    { id: "plus", t: "O+, O++, positrons et badges", h: "<h4>O+ et O++</h4><p><b>O+</b> : abonnement de <b>0,99 € TTC par mois</b> : 8 334 positrons versés chaque mois (100 000 par an), boost de visibilité, positrons ×5, positrons achetés ×10, récompense quotidienne ×5, anneau doré, commentaires vocaux, réorganisation du profil, sections d’accueil colorables, lecture discrète des messages, textes Verbe jusqu’à 1 000 caractères.</p><p><b>O++</b> : abonnement de <b>4,99 € TTC par mois</b> : tout O+, plus 83 334 positrons versés chaque mois (1 000 000 par an), anneau diamant, 3 super likes par jour (un seul par publication, jamais sur la sienne, qui mettent la publication en avant pendant 48 h), vidéos jusqu’à 10 minutes (Prisme) et 1 minute (Flash), textes Verbe jusqu’à 5 000 caractères, positrons ×10, positrons achetés ×100, aucune publicité, idées comptées double, signalements traités en priorité (la décision de modération reste la même pour tous).</p><p>Sans engagement, résiliables à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
+    { id: "plus", t: "O+, O++, positrons et badges", h: "<h4>O+ et O++</h4><p><b>O+</b> : abonnement de <b>0,99 € TTC par mois</b> : 8 334 positrons versés chaque mois (100 000 par an), boost de visibilité, positrons ×5, positrons achetés ×10, récompense quotidienne ×5, anneau doré, commentaires vocaux, réorganisation du profil, sections d’accueil colorables, lecture discrète des messages, textes Verbe jusqu’à 1 000 caractères.</p><p><b>O++</b> : abonnement de <b>4,99 € TTC par mois</b> : tout O+, plus 83 334 positrons versés chaque mois (1 000 000 par an), anneau diamant, 3 super likes par jour (un seul par publication, jamais sur la sienne, qui mettent la publication en avant pendant 48 h), vidéos jusqu’à 10 minutes (Prisme) et 1 minute (Flash), textes Verbe jusqu’à 5 000 caractères, positrons ×10, positrons achetés ×10, aucune publicité, idées comptées double, signalements traités en priorité (la décision de modération reste la même pour tous).</p><p>Sans engagement, résiliables à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
     { id: "donations", t: "Dons aux associations", h: "<p>Opositif n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
     { id: "ads", t: "Publicité et personnalisation", h: "<p>Les publicités sont clairement marquées <b>« Sponsorisé »</b>. Leur choix repose sur vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez, regardez et choisissez.</p><p>Vous pouvez à tout moment modifier vos centres d’intérêt, effacer le profil ou <b>désactiver la personnalisation</b> dans Réglages. Aucune donnée n’est vendue à des annonceurs. Dans cette version, les publicités sont des démonstrations sans annonceur réel.</p>" },
     { id: "minors", t: "Protection des mineurs", h: "<p>Opositif est ouvert à partir de <b>13 ans</b>. La date de naissance est demandée à l’inscription. <b>Avant 15 ans</b>, l’accord d’un parent ou tuteur est obligatoire : son adresse e-mail et son autorisation sont enregistrées avec le compte. Pour les mineurs : <b>compte privé par défaut</b>, pas de publicité personnalisée, contenus sensibles floutés, signalement en un geste.</p><p>Un parent peut demander à tout moment la suppression du compte de son enfant en écrivant à <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><p>Les contenus sexuels, violents ou mettant en danger des mineurs sont interdits, supprimés et, si nécessaire, transmis aux autorités. Signalez toute situation préoccupante avec 🚩.</p><p>Besoin d’aide : <b>119</b> (Enfance en danger, 24h/24), <b>3018</b> (cyberharcèlement), <b>17</b> ou <b>112</b> en cas de danger immédiat.</p>" },
@@ -5041,7 +5044,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   var plusTab = 1;
   /* Boutique : chaque abonnement ajoute un zéro aux positrons achetés (O+ ×10, O++ ×100) */
-  function shopMult() { var t = plusTier(); return t >= 2 ? 100 : t >= 1 ? 10 : 1; }
+  function shopMult() { return plusTier() >= 1 ? 10 : 1; }
   function renderShop() {
     var box = $("shop-list"); if (!box) return;
     var m = shopMult(), t = plusTier(), f = function (n) { return n.toLocaleString("fr-FR"); };
@@ -5050,9 +5053,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var got = p[0] * m;
       return '<button type="button" class="shop-offer ' + p[4] + '" data-action="buy-positrons" data-pack="' + p[0] + '">' + (p[3] ? '<span class="so-tag">' + p[3] + "</span>" : "") +
         '<div class="so-main">' + (m > 1 ? '<s class="so-base">' + f(p[0]) + " ✨</s>" : "") + "<b>" + f(got) + " ✨</b>" +
-        (m > 1 ? '<small class="so-x">×' + m + " grâce à " + PLUS_NAMES[t] + "</small>" : '<small class="so-up">O+ : ' + f(p[0] * 10) + " ✨ · O++ : " + f(p[0] * 100) + " ✨</small>") +
+        (m > 1 ? '<small class="so-x">×' + m + " grâce à " + PLUS_NAMES[t] + "</small>" : '<small class="so-up">Avec O+ ou O++ : ' + f(p[0] * 10) + " ✨</small>") +
         '</div><div class="so-price">' + (p[2] ? "<s>" + p[2] + "</s>" : "") + "<b>" + p[1] + "</b></div></button>";
-    }).join("") + (m < 100 ? '<button type="button" class="shop-up-btn" data-action="open-plus-modal">' + (m === 1 ? "Ajoute un zéro avec O+ (×10) ou deux avec O++ (×100) ›" : "Passe à O++ : ×100 au lieu de ×10 ›") + "</button>" : "");
+    }).join("") + (m === 1 ? '<button type="button" class="shop-up-btn" data-action="open-plus-modal">Ajoute un zéro avec O+ ou O++ (×10) ›</button>' : "");
   }
   function openPlusModal(t) { plusTab = t || Math.max(1, plusTier()); renderPlusModal(); openModal("modal-plus-backdrop"); }
   function renderPlusModal() {
@@ -5067,7 +5070,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">✨</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
         '<div class="pl-list"><div class="pl-inc">✓ Tout ce qu’il y a dans O+, et en plus :</div>' + row("💠", "Anneau Diamant animé", "argent poli, une étoile fait le tour de ta photo") +
-        row("🛍️", "Positrons achetés ×100", "deux zéros de plus : 1 € = 100 000 ✨, 50 € = 10 millions") + row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
+        row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
         row("✨", "×10 positrons sur chaque action positive") + row("🚫", "Zéro publicité") + row("🗳️", "Ta voix compte plus", "tes idées pour l’avenir d’Opositif comptent double") + row("🛡️", "Signalements prioritaires", "traités en premier par la modération") + "</div>";
     var cta = cur === t ? '<button type="button" class="pl-cta btn-soft" disabled>✓ Ton abonnement actuel</button>'
       : cur > t ? '<button type="button" class="pl-cta btn-soft" disabled>Inclus dans ton O++</button>'
