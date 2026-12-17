@@ -20,7 +20,7 @@
 <style>
 :root{--st:env(safe-area-inset-top,0px)}
 /* iPhone : barre noire en haut, assez haute pour passer sous le flou de la barre d’état */
-@media (pointer:coarse){:root{--st:max(env(safe-area-inset-top,0px),56px)}}
+@media (pointer:coarse){:root{--st:max(calc(env(safe-area-inset-top,0px) + 18px),78px)}}
 :root{--bg:#fff;--surface:#fff;--surface-2:#f1f3f6;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--verbe:#16a34a;--flash:#e11d48;--eclair:#eab308;--prisme:#2563eb;--header-h:58px;--shadow:0 8px 22px rgba(15,23,42,.08)}
 body[data-theme="dark"]{--bg:#000;--surface:#000;--surface-2:#16181c;--text:#e7e9ea;--muted:#8b98a5;--border:#2f3336;--shadow:0 10px 26px rgba(0,0,0,.55)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -639,7 +639,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .vr-time{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}.vr-max{color:var(--muted);font-size:12px;font-weight:700}
 .vr-tx{min-height:38px;max-height:90px;overflow:auto;margin:10px 0;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--muted);font-style:italic}
 .vr-row{display:flex;justify-content:space-between;gap:10px}.vr-row button{flex:1;padding:11px;border-radius:999px;font-weight:900;font-size:14px}
-.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}
+.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}.vr-send:disabled{opacity:.4}.vr-row{gap:8px}.vr-row button{font-size:13.5px;padding:11px 6px}.vr-row button[aria-label="Supprimer"]{flex:0 0 46px}
 .fol-btn{background:#2563eb;color:#fff;font-weight:800;font-size:12.5px;padding:7px 15px;border-radius:10px;white-space:nowrap;flex-shrink:0;line-height:1.2}.fol-btn.on{background:var(--surface-2);color:var(--text)}.fol-btn.sm{padding:4px 10px;font-size:11.5px;border-radius:8px}.pa-wrap{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-right:38px}.pa-wrap .post-author-row{margin-bottom:0;min-width:0}.fl-auth-row{display:flex;align-items:center;gap:8px}.fl-fol{border:1.5px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:8px;text-shadow:none;background:rgba(0,0,0,.15)}.fl-fol.on{opacity:.75}
 .people-row{padding-left:6px!important;padding-right:2px}.liked-by .u-link{font:inherit;color:inherit;padding:0;background:none}.liked-by .lb-av{padding:2px;flex-shrink:0}
 .people-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
@@ -1223,7 +1223,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     </section>
   </main>
 
-  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · vocal vérifié avant envoi</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
+  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · tu pourras l’écouter avant d’envoyer</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
   <div id="tag-sheet" role="dialog" aria-label="Identifier des personnes">
     <div class="tg-top"><button type="button" data-action="tag-cancel">Annuler</button><b>Identifier des personnes</b><button type="button" class="tg-ok" data-action="tag-ok">OK ✓</button></div>
     <div class="tg-stage"><div class="tg-media" id="tg-media"></div></div>
@@ -1568,7 +1568,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP || PREVIEW;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
-  var APP_BUILD = "17/12 · 57";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "17/12 · 58";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3213,7 +3213,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + (mine && state.isPlus ? " ✨" : "") + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + [6, 12, 9, 15, 7, 13, 10, 5, 11, 8].map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + "</span>" + fmtT(c.dur || 0) + '</button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + "" + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + [6, 12, 9, 15, 7, 13, 10, 5, 11, 8].map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + "</span>" + fmtT(c.dur || 0) + '</button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
       '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
       (mine && !c.voice ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
@@ -4299,6 +4299,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* ---------- Commentaires vocaux (O+) : 30 s max, transcrits par le téléphone, vérifiés comme un texte ---------- */
   var vc = null, vcAudio = null;
   function vcSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  /* Vocal en commentaire : 1) on enregistre (la dictée écrit le texte), 2) on arrête, on écoute, puis on envoie */
+  function vcBar(mode, msg) {
+    var bar = $("vrec-bar"), row = bar.querySelector(".vr-row"), ok = vc && vc.text && vc.text.length >= 2;
+    bar.querySelector(".vr-dot").style.visibility = mode === "rec" ? "visible" : "hidden";
+    row.innerHTML = mode === "rec"
+      ? '<button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">■ Arrêter</button>'
+      : '<button type="button" class="vr-cancel" data-action="vc-cancel" aria-label="Supprimer">🗑️</button><button type="button" class="vr-cancel" data-action="vc-listen">▶ Écouter</button><button type="button" class="vr-cancel" data-action="vc-redo">↺ Refaire</button><button type="button" class="vr-send" data-action="vc-send"' + (ok ? "" : " disabled") + ">✓ Envoyer</button>";
+    if (msg != null) $("vr-tx").textContent = msg;
+    bar.classList.add("open");
+  }
+  function vcText() { return vc ? (window.__vcFakeTx || (vc.acc + " " + vc.fin + " " + vc.tmp)).replace(/\s+/g, " ").trim().slice(0, 1000) : ""; }
   function vcStart(pid) {
     if (!PAID_ON) return;
     if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openPlusModal(1); return; }
@@ -4306,54 +4317,93 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var SR = vcSR();
     if (!SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { showBanner("Micro indisponible sur cet appareil."); return; }
+    vc = { pid: pid, phase: "rec", chunks: [], t0: Date.now(), acc: "", fin: "", tmp: "", sr: null, srDone: !SR, recDone: false, srErr: "" };
+    var me = vc;
+    // la dictée doit démarrer tout de suite, au moment du toucher (sinon l'iPhone la bloque)
+    if (SR) {
+      var startSR = function () {
+        try {
+          var r = new SR(); me.sr = r; r.lang = "fr-FR"; r.continuous = true; r.interimResults = true;
+          r.onresult = function (e) { if (vc !== me) return; var f = "", t = ""; for (var i = e.resultIndex || 0; i < e.results.length; i++) { if (e.results[i].isFinal) f += e.results[i][0].transcript + " "; else t += e.results[i][0].transcript; } if (f) { me.acc += " " + f; me.fin = ""; } me.tmp = t; if (me.phase === "rec") $("vr-tx").textContent = vcText() || "…"; };
+          r.onerror = function (e) { me.srErr = (e && e.error) || "erreur"; };
+          r.onend = function () {
+            if (vc === me && me.phase === "rec" && !/not-allowed|service-not-allowed|audio-capture/.test(me.srErr)) { me.acc += " " + me.tmp; me.tmp = ""; startSR(); return; } // l'iPhone coupe la dictée aux silences : on relance
+            me.srDone = true; vcReview();
+          };
+          r.start();
+        } catch (e) { me.srDone = true; }
+      };
+      startSR();
+    }
+    vcBar("rec", "Parle, ton texte s’écrit ici…");
+    $("vr-time").textContent = "0:00";
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      if (vc !== me) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       var mt = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); })[0] || "";
       var rec = mt ? new MediaRecorder(st, { mimeType: mt }) : new MediaRecorder(st);
-      vc = { pid: pid, st: st, rec: rec, chunks: [], t0: Date.now(), fin: "", tmp: "", send: false, sr: null, srDone: !SR };
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) vc.chunks.push(e.data); };
-      rec.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); vc.recDone = true; vcFinish(); };
+      me.st = st; me.rec = rec; me.t0 = Date.now();
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) me.chunks.push(e.data); };
+      rec.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); me.recDone = true; vcReview(); };
       rec.start();
-      if (SR) {
-        try {
-          var r = new SR(); vc.sr = r; r.lang = "fr-FR"; r.continuous = true; r.interimResults = true;
-          r.onresult = function (e) { if (!vc) return; var f = "", t = ""; for (var i = 0; i < e.results.length; i++) { if (e.results[i].isFinal) f += e.results[i][0].transcript + " "; else t += e.results[i][0].transcript; } vc.fin = f; vc.tmp = t; $("vr-tx").textContent = (f + t).trim() || "…"; };
-          r.onend = function () { if (vc) { vc.srDone = true; vcFinish(); } };
-          r.onerror = function () { if (vc) { vc.srDone = true; vcFinish(); } };
-          r.start();
-        } catch (e) { vc.srDone = true; }
-      }
-      $("vr-tx").textContent = "Parle, ton texte s’écrit ici…";
-      $("vrec-bar").classList.add("open");
       clearInterval(vcStart._t); vcStart._t = setInterval(function () {
-        if (!vc) { clearInterval(vcStart._t); return; }
-        var sec = Math.floor((Date.now() - vc.t0) / 1000); $("vr-time").textContent = fmtT(sec);
+        if (vc !== me || me.phase !== "rec") { clearInterval(vcStart._t); return; }
+        var sec = Math.floor((Date.now() - me.t0) / 1000); $("vr-time").textContent = fmtT(sec);
         if (sec >= 30) vcStop(true);
       }, 250);
-    }).catch(function () { showBanner("Autorise le micro dans les réglages du téléphone pour enregistrer un vocal."); });
+    }).catch(function () { vcStop(false); showBanner("Autorise le micro dans les réglages du téléphone pour enregistrer un vocal."); });
   }
+  function vcCleanup(x) {
+    if (!x) return; clearInterval(vcStart._t);
+    try { if (x.rec && x.rec.state !== "inactive") x.rec.stop(); } catch (e) {}
+    try { if (x.st) x.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (x.sr) x.sr.abort(); } catch (e) {}
+    try { if (x.audio) x.audio.pause(); } catch (e) {}
+    try { if (x.url) URL.revokeObjectURL(x.url); } catch (e) {}
+  }
+  // send=true : on arrête pour écouter / envoyer ; send=false : on annule tout
   function vcStop(send) {
-    if (!vc || vc.stopping) return;
-    vc.stopping = true; vc.send = send; vc.dur = Math.min(30, Math.round((Date.now() - vc.t0) / 1000));
-    clearInterval(vcStart._t); $("vrec-bar").classList.remove("open");
-    try { if (vc.rec.state !== "inactive") vc.rec.stop(); } catch (e) { vc.recDone = true; }
-    try { if (vc.sr) vc.sr.stop(); } catch (e) { vc.srDone = true; }
-    var me = vc; setTimeout(function () { if (vc === me) { me.srDone = true; me.recDone = true; vcFinish(); } }, 2500);
-    if (!send) { var x = vc; vc = null; try { x.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} try { if (x.sr) x.sr.abort(); } catch (e) {} }
+    if (!vc) return;
+    if (!send) { var x = vc; vc = null; vcCleanup(x); $("vrec-bar").classList.remove("open"); return; }
+    if (vc.phase !== "rec") return;
+    var me = vc; me.phase = "stopping"; me.dur = Math.min(30, Math.round((Date.now() - me.t0) / 1000));
+    clearInterval(vcStart._t); vcBar("wait", "⏳ Un instant…");
+    try { if (me.rec && me.rec.state !== "inactive") me.rec.stop(); else me.recDone = true; } catch (e) { me.recDone = true; }
+    try { if (me.sr) me.sr.stop(); } catch (e) { me.srDone = true; }
+    setTimeout(function () { if (vc === me && me.phase === "stopping") { me.srDone = true; me.recDone = true; vcReview(); } }, 2500);
   }
-  function vcFinish() {
-    if (!vc || !vc.stopping || !vc.recDone || !vc.srDone) return;
-    var x = vc; vc = null;
-    if (!x.send) return;
-    var tx = (window.__vcFakeTx || (x.fin + " " + x.tmp)).replace(/\s+/g, " ").trim().slice(0, 1000);
-    if (x.dur < 1) { showBanner("Vocal trop court."); return; }
-    if (tx.length < 2) { showBanner("🎤 Vocal non envoyé : on n’a pas compris les mots. Parle plus distinctement, près du micro."); return; }
+  function vcReview() {
+    var me = vc; if (!me || me.phase !== "stopping" || !me.recDone || !me.srDone) return;
+    me.phase = "review"; me.text = vcText();
+    me.blob = new Blob(me.chunks, { type: ((me.rec && me.rec.mimeType) || "audio/webm").split(";")[0] });
+    try { me.url = URL.createObjectURL(me.blob); } catch (e) {}
+    var msg;
+    if (me.dur < 1 || !me.chunks.length) msg = "Vocal trop court. Touche ↺ Refaire.";
+    else if (me.text.length >= 2) msg = "« " + me.text + " »";
+    else if (/not-allowed|service-not-allowed/.test(me.srErr)) msg = "La dictée de l’iPhone est désactivée : Réglages → Général → Clavier → active « Dictée », puis ↺ Refaire.";
+    else msg = "On n’a pas compris les mots. Parle un peu plus fort, près du micro, puis ↺ Refaire.";
+    if (me.dur < 1) me.text = "";
+    vcBar("review", msg);
+    $("vr-time").textContent = fmtT(me.dur || 0);
+  }
+  function vcListen() {
+    var me = vc; if (!me || !me.url) return;
+    if (me.audio && !me.audio.paused) { me.audio.pause(); return; }
+    me.audio = me.audio || new Audio(me.url);
+    try { me.audio.currentTime = 0; } catch (e) {}
+    me.audio.play().catch(function () { showBanner("Lecture impossible."); });
+  }
+  function vcRedo() { if (!vc) return; var pid = vc.pid; vcStop(false); vcStart(pid); }
+  function vcSend() {
+    var x = vc; if (!x || x.phase !== "review") return;
+    var tx = x.text || "";
+    if (tx.length < 2) { showBanner("🎤 Pas de texte reconnu : touche ↺ Refaire."); return; }
     var ck = guardText(tx); if (!ck.ok) { showBanner("🛡️ Vocal refusé : " + ck.msg); return; }
-    var po = state.posts.filter(function (p) { return p.id === x.pid; })[0]; if (!po) return;
-    var b = new Blob(x.chunks, { type: (x.rec.mimeType || "audio/webm").split(";")[0] });
-    if (b.size > 5 * 1048576) { showBanner("Vocal trop lourd."); return; }
+    var po = state.posts.filter(function (p) { return p.id === x.pid; })[0]; if (!po) { vcStop(false); return; }
+    if (x.blob.size > 5 * 1048576) { showBanner("Vocal trop lourd."); return; }
+    var b = x.blob, dur = x.dur; vc = null; x.url = ""; vcCleanup(x); $("vrec-bar").classList.remove("open");
     storeMedia(b, "audio").then(function (src) {
       var par = (replyTarget && replyTarget.pid === po.id) ? replyTarget : null; if (par) openReplies[par.cid] = true;
-      po.comments.push({ id: newCid(), uid: ME_ID, text: tx, voice: src, dur: x.dur, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null;
+      po.comments.push({ id: newCid(), uid: ME_ID, text: tx, voice: src, dur: dur, likes: [], time: Date.now(), parent: par ? par.cid : null, replyTo: par ? par.name : null }); replyTarget = null;
       syncPostGroup(po); persistState(); afterPostAction(po.id); rewardOnce("comment:" + po.id, 5, "Commentaire");
       showBanner("🎤 Vocal publié");
     }).catch(function () { showBanner("Envoi du vocal impossible."); });
@@ -5029,6 +5079,31 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PLUS_MONTHLY = [0, 8334, 83334], PLUS_NAMES = ["", "O+", "O++"];
   function plusTier() { return PAID_ON ? (state.plusTier || (state.isPlus ? 1 : 0)) : 0; }
   function userTier(uid) { if (uid === ME_ID) return plusTier(); var u = state.users[uid] || {}; return u.plusTier || (u.plus ? 1 : 0); }
+  /* Numéro d'exemplaire donné par le serveur (1er acheteur = n°1) ; en aperçu on ne réserve rien */
+  function badgeSerial(id) {
+    var o = state.badges && state.badges.owned[id], bx = BY[id]; if (!o || !bx) return;
+    var ed = (RARITY[bx.rar] || {}).ed || 0;
+    if (typeof SB === "undefined" || !SB || !SBU) { if (!o.serial) { o.serial = 1; persistState(); } return; }
+    var done = function () { persistState(); try { if ($("badge-detail") && document.querySelector("#modal-badge-backdrop.open")) renderBadgeDetail(id); } catch (e) {} };
+    if (PREVIEW) {
+      if (o.srv || o.pv) return;
+      SB.rpc("oplus_badge_count", { b: id }).then(function (r) { if (r.error) throw r.error; o.serial = (r.data || 0) + 1; o.pv = 1; done(); }).catch(function () { o.serial = 1; o.pv = 1; done(); });
+      return;
+    }
+    if (o.srv) return;
+    SB.rpc("oplus_claim_badge", { b: id, ed: ed }).then(function (r) {
+      if (r.error) throw r.error; o.serial = r.data; o.srv = 1; done();
+    }).catch(function (e) {
+      var m = String((e && e.message) || e);
+      if (/épuisé/.test(m)) {
+        delete state.badges.owned[id]; if (state.badges.equipped === id) state.badges.equipped = null;
+        state.positrons = (state.positrons || 0) + (bx.price || 0); persistState(); refreshHeader();
+        try { closeModal("modal-badge-backdrop"); renderBadgesScreen(); } catch (er) {}
+        showBanner("😔 " + bx.name + " : tous les exemplaires sont déjà pris. Tes positrons t’ont été rendus.");
+      } else if (!o.serial) { o.serial = 0; }
+    });
+  }
+  function badgeSerialsSync() { try { Object.keys((state.badges || {}).owned || {}).forEach(function (id) { var o = state.badges.owned[id]; if (!o.srv && !(PREVIEW && o.pv)) badgeSerial(id); }); } catch (e) {} }
   function plusMult() { var t = plusTier(); return t >= 2 ? 10 : t >= 1 ? 5 : 1; }
   function ringCls(uid) { var t = userTier(uid); return t >= 2 ? "dia" : t >= 1 ? "gold" : ""; }
   function isPlusUser(uid) { return userTier(uid) >= 1; }
@@ -5852,7 +5927,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<button type="button" class="modal-back" data-action="close-modal" data-modal="modal-badge-backdrop" aria-label="Retour">←</button>' +
       '<div style="text-align:center"><span class="bd-rar" style="--rc:' + r.c + '">' + r.k + " · " + badgeEd(r) + "</span><h3 style='font-size:19px;font-weight:900;margin-top:6px'>" + esc(def.stages[stage - 1]) + "</h3></div>" +
       '<div class="bd-detail-art" style="--rc:' + r.c + '">' + charSvg(id, stage, 190) + "</div>" +
-      (o && r.ed ? '<div style="text-align:center;font-size:12px;font-weight:800;color:' + r.c + '">Exemplaire n°' + o.serial + " / " + r.ed.toLocaleString("fr-FR") + "</div>" : "") +
+      (o && r.ed ? '<div style="text-align:center;font-size:12px;font-weight:800;color:' + r.c + '">Exemplaire n°' + (o.serial || "…") + " / " + r.ed.toLocaleString("fr-FR") + "</div>" : "") +
       '<div class="bd-stages">' + stages + '</div><p class="bd-lore">' + esc(def.lore) + '</p><div class="bd-actions">' + actions + '<button type="button" class="btn-soft" data-action="close-modal" data-modal="modal-badge-backdrop">Fermer</button></div>';
   }
 
@@ -6084,7 +6159,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var comments = full ? commentsHtml(post) : commentsPreviewHtml(post);
     return '<article class="post-card">' + repostBadge + postMenuHtml(post) +
       '<div class="pa-wrap"><button type="button" class="post-author-row" data-action="open-profile" data-uid="' + esc(post.uid) + '">' + avatarHtml(post.uid) +
-        '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(author.name) + vMark(post.uid) + (post.uid === ME_ID && state.isPlus ? " ✨" : "") + (post.uid === ME_ID ? equippedMini() : "") + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(author.handle) + agoHtml(post) + "" + (isPlusUser(post.uid) ? '<span class="boost-tag">🚀 Boosté</span>' : "") + "</div></div></button>" + (canFollow(post.uid) && state.following.indexOf(post.uid) < 0 ? folBtn(post.uid, "sm") : "") + "</div>" +
+        '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(author.name) + vMark(post.uid) + "" + (post.uid === ME_ID ? equippedMini() : "") + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(author.handle) + agoHtml(post) + "" + (isPlusUser(post.uid) ? '<span class="boost-tag">🚀 Boosté</span>' : "") + "</div></div></button>" + (canFollow(post.uid) && state.following.indexOf(post.uid) < 0 ? folBtn(post.uid, "sm") : "") + "</div>" +
       mediaBlock + audioBtn +
       (editingPost === post.id ? postEditHtml(post) : (loc.text ? '<div class="post-caption">' + mentionize(esc(loc.text)) + "</div>" : "")) + transBtn +
       '<div class="post-actions">' + actionBtns(post, liked, reposted) + "</div>" + likedByLine(post) +
@@ -6351,7 +6426,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var locked = !isSelf && user.isPrivate && !isFollowing;
     $("profile-content").innerHTML =
       '<div class="profile-header-card">' + photoHtml +
-      '<div style="font-size:19px;font-weight:900">' + esc(user.name) + vMark(uid, 1) + (isSelf && state.isPlus ? " ✨" : "") + (isSelf ? equippedMini() : "") + "</div>" +
+      '<div style="font-size:19px;font-weight:900">' + esc(user.name) + vMark(uid, 1) + "" + (isSelf ? equippedMini() : "") + "</div>" +
       '<div style="font-size:12.5px;color:var(--muted);font-weight:700">' + esc(user.handle) + "" + "</div>" +
       '<p style="font-size:13.5px;margin-top:6px">' + esc(user.bio || "") + "</p>" +
       '<div class="profile-metrics"><button type="button" data-action="open-people" data-kind="followers" data-uid="' + esc(uid) + '"><b>' + followersOf(uid).length + '</b><span>Abonnés</span></button><button type="button" data-action="open-people" data-kind="following" data-uid="' + esc(uid) + '"><b>' + followingOf(uid).length + '</b><span>Abonnements</span></button><div><b>✨ ' + (isSelf ? (state.positrons || 0) : profStats[uid] && profStats[uid].positrons != null ? profStats[uid].positrons : /^ai_/.test(uid) ? 310 : "…") + "</b><span>Positrons</span></div></div>" +
@@ -8196,6 +8271,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "open-people") { openPeople(tr.dataset.kind, tr.dataset.uid); return; }
       if (act === "vc-start") { vcStart(tr.dataset.pid); return; }
       if (act === "vc-stop") { vcStop(true); return; }
+      if (act === "vc-send") { vcSend(); return; }
+      if (act === "vc-listen") { vcListen(); return; }
+      if (act === "vc-redo") { vcRedo(); return; }
       if (act === "vc-cancel") { vcStop(false); return; }
       if (act === "vc-play") { vcPlay(tr); return; }
       if (act === "tag-toggle") { var tw = tr.closest(".post-media-wrap"); if (tw) tw.classList.toggle("tags-on"); return; }
@@ -8454,8 +8532,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var bx = BY[tr.dataset.bid]; if (!bx || bx.mystery || bx.merit || badgeOwned(bx.id)) return;
         if ((state.positrons || 0) < bx.price) { showBanner("Il te manque " + (bx.price - (state.positrons || 0)).toLocaleString("fr-FR") + " ✨"); $("shop-balance").textContent = "✨ " + (state.positrons || 0); openModal("modal-shop-backdrop"); return; }
         state.positrons -= bx.price;
-        state.badges.owned[bx.id] = { stage: 1, serial: 1 + Math.floor(Math.random() * (RARITY[bx.rar].ed || 100000)), at: Date.now() };
+        state.badges.owned[bx.id] = { stage: 1, serial: 0, at: Date.now() };
         if (!state.badges.equipped) state.badges.equipped = bx.id;
+        badgeSerial(bx.id);
         checkMystery(); persistState(); refreshHeader(); renderBadgeDetail(bx.id); renderBadgesScreen(); showBanner("🎉 " + bx.name + " rejoint ta collection !"); return;
       }
       if (act === "badge-evolve") {
@@ -9974,7 +10053,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var sbStartBase = sbStart;
     sbStart = function (s, f) {
       return sbStartBase(s, f).then(function () {
-        sbWrapSettings(); sbCheckAdmin(); sbRealtime();
+        sbWrapSettings(); sbCheckAdmin(); sbRealtime(); setTimeout(badgeSerialsSync, 3000);
         clearInterval(sbPullT); sbPullT = setInterval(function () { if (document.visibilityState === "visible") sbPull(true); }, 30000);
         setTimeout(sbPushRegister, 4000);
         SB.from("profiles").select("banned,suspended_until").eq("id", SBU).maybeSingle().then(function (r) {
