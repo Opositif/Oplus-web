@@ -573,6 +573,11 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .so-price{display:flex;flex-direction:column;align-items:flex-end}
 .so-price b{font-size:17px;font-weight:900;color:var(--text)}
 .so-price s{font-size:12.5px;color:#e11d48;font-weight:700}
+.shop-boost{text-align:center;font-size:12.5px;font-weight:800;color:#f5b70a;background:rgba(245,183,10,.12);border:1px solid rgba(245,183,10,.35);border-radius:12px;padding:7px 10px}
+.so-base{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.so-x{color:#f5b70a!important;font-weight:900!important}
+.so-up{display:block;margin-top:2px}
+.shop-up-btn{width:100%;padding:11px;border-radius:14px;background:linear-gradient(120deg,#f59e0b,#eab308);color:#000;font-weight:900;font-size:13px}
 .so-tag{position:absolute;top:-9px;right:12px;background:#e11d48;color:#fff;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px}
 /* ===== Profil : anneau de story, listes, menu des posts ===== */
 .pf-ring{display:block;margin:0 auto 10px;padding:5px;border-radius:50%;width:fit-content}
@@ -730,7 +735,11 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .pf-ring.dia.inner::after,.sb-ring .pf-ring.dia::after{display:none}
 .pf-ring .pf-ring.dia.inner{margin:0;padding:3px;display:block;animation:none;box-shadow:0 0 0 2px var(--surface)}
 .pf-ring .pf-ring.dia.inner .profile-photo-lg{border-width:2px}
-.plus-card{max-height:92vh;overflow-y:auto}
+.plus-card{max-height:100%;overflow-y:auto}
+/* fenêtres : jamais sous la barre d’état / le flou de l’iPhone */
+.modal-backdrop{padding:calc(max(env(safe-area-inset-top,0px),16px) + 10px) 14px calc(max(env(safe-area-inset-bottom,0px),12px) + 10px)}
+.modal-backdrop>.modal-card{max-height:100%}
+@media (pointer:coarse){.modal-backdrop{padding-top:calc(max(env(safe-area-inset-top,0px),44px) + 10px)}}
 .pl-tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:14px;margin:2px 0 12px}
 .pl-tabs button{flex:1;padding:9px;border-radius:11px;font-weight:900;font-size:14px;color:var(--muted)}.pl-tabs button.on{background:var(--text);color:var(--bg)}
 .pl-head{text-align:center}.pl-head h3{font-size:26px;font-weight:900;margin:4px 0 0}.pl-head p{font-size:13px;color:var(--muted);margin:2px 0 10px}.pl-head p b{color:var(--text);font-size:19px}
@@ -741,7 +750,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .pl-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.3}.pl-row:last-child{border:0}.pl-row i{font-style:normal;width:20px;flex:none;text-align:center}.pl-row small{display:block;color:var(--muted);font-size:11.5px}
 .pl-inc{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:7px 0 3px}
 .pl-cta{width:100%;padding:14px;border-radius:15px;font-weight:900;font-size:15px}.pl-cta[disabled]{opacity:.6}
-.pa.sl,.fl-act.sl{color:#f5b70a!important}.pa.sl svg,.fl-act.sl svg{fill:#f5b70a;stroke:#f5b70a}
+.pa.sl,.fl-act.sl{color:#f5b70a!important}.pa.sl svg,.fl-act.sl svg{fill:#f5b70a!important;stroke:#d99a00!important;filter:drop-shadow(0 0 5px rgba(245,183,10,.75))}
 .sl-n{font-size:11px;font-weight:900;color:#f5b70a;margin-left:2px}
 .sl-pop{position:fixed;left:50%;top:45%;font-size:96px;transform:translate(-50%,-50%) scale(.2);opacity:0;z-index:9999;pointer-events:none;animation:slPop .9s ease-out forwards;filter:drop-shadow(0 0 24px rgba(245,183,10,.8))}
 @keyframes slPop{30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}60%{transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
@@ -1508,11 +1517,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
 <div id="modal-shop-backdrop" class="modal-backdrop"><div class="modal-card">
   <div style="text-align:center"><div style="font-size:30px">✨</div><h3 style="font-size:20px;font-weight:900">Boutique Positrons</h3><p style="font-size:13px;color:var(--muted);margin:4px 0 12px">Solde : <b id="shop-balance">✨ 0</b></p></div>
-  <div class="shop-list">
-    <button type="button" class="shop-offer" data-action="buy-positrons" data-pack="1000"><div class="so-main"><b>1 000 ✨</b></div><div class="so-price"><b>1,00 €</b></div></button>
-    <button type="button" class="shop-offer hot" data-action="buy-positrons" data-pack="10000"><span class="so-tag">−30 %</span><div class="so-main"><b>10 000 ✨</b></div><div class="so-price"><s>10,00 €</s><b>7,00 €</b></div></button>
-    <button type="button" class="shop-offer best" data-action="buy-positrons" data-pack="100000"><span class="so-tag">−50 %</span><div class="so-main"><b>100 000 ✨</b><small>Meilleure offre</small></div><div class="so-price"><s>100,00 €</s><b>50,00 €</b></div></button>
-  </div>
+  <div class="shop-list" id="shop-list"></div>
   <div class="shop-why"><b>✨ À quoi servent les positrons ?</b><ul><li>🏅 <b>Acheter des badges</b> de personnages uniques et les faire évoluer</li><li>🗂️ <b>Les collectionner</b> et exposer ta collection sur ton profil</li><li>🌱 Tu en gagnes aussi en étant positif : publier, partager, être actif…<span class="paid-only"> et <b>×5 avec O+</b></span></li></ul></div>
   <p style="font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center">Paiement simulé pour l’instant (démo) : aucun débit réel.</p>
   <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px"><button type="button" data-action="go-screen" data-target="badges" class="btn-soft">🏅 Badges</button><button type="button" data-action="close-modal" data-modal="modal-shop-backdrop" class="btn-soft">Fermer</button></div>
@@ -1560,7 +1565,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP || PREVIEW;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
-  var APP_BUILD = "17/12 · 55";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "17/12 · 56";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -2226,6 +2231,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (b) { state.giftBonus = state.giftBonus || {}; state.giftBonus[uid] = dayKey(); }
     state.giftsOut = state.giftsOut || []; state.giftsOut.push({ id: "g_" + newCid(), to: uid, n: n });
     closeCmSheet(); persistState(); refreshHeader();
+    try { var ps = profStats[uid]; if (ps) { ps.positrons = (ps.positrons || 0) + n; ps.at = Date.now() + 20000; } } catch (e) {}
+    try { var uu = state.users[uid]; if (uu && typeof uu.positrons === "number") uu.positrons += n; } catch (e) {}
     try { sbSchedulePush(); } catch (e) {}
     try { renderProfileScreen(); } catch (e) {}
     showBanner("✨ Tu as donné " + n + " positrons à " + (u.name || "ce membre") + (b ? " · +" + b + " ✨ pour toi, merci !" : ""));
@@ -2242,12 +2249,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     document.addEventListener("pointerdown", function (e) {
       var b = e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]"); var nb = e.target.closest("button,a,input,form"); if (!b || (nb && !nb.classList.contains("cm-au"))) return;
       fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
-      timer = setTimeout(function () { fired = true; b.classList.add("lp-on"); setTimeout(function () { b.classList.remove("lp-on"); }, 250); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} openCmSheet({ pid: b.dataset.lpPid, cid: b.dataset.lpCid, uid: b.dataset.lpUid, mine: b.dataset.lpMine === "1" }); }, 480);
+      timer = setTimeout(function () { fired = Date.now(); b.classList.add("lp-on"); setTimeout(function () { b.classList.remove("lp-on"); }, 250); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} openCmSheet({ pid: b.dataset.lpPid, cid: b.dataset.lpCid, uid: b.dataset.lpUid, mine: b.dataset.lpMine === "1" }); }, 480);
     }, true);
     var cancel = function () { clearTimeout(timer); };
     document.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel(); }, true);
     document.addEventListener("pointerup", cancel, true); document.addEventListener("pointercancel", cancel, true);
-    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener("click", function (e) { if (fired) { var fa = fired; fired = false; if (fa === true || Date.now() - fa > 1000) return; e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".comment-bubble[data-lp-cid]")) e.preventDefault(); });
   }
   function setupViewerSwipe() {
@@ -2306,13 +2313,21 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return out;
   }
   /* bouton S'abonner (bleu) / Abonné (gris), comme sur Instagram */
-  function canFollow(id) { return id && id !== ME_ID && state.users[id] && !isBlocked(id); }
+  /* moi : mon id local, mon id serveur, ou un profil avec mon pseudo */
+  function isMe(id) {
+    if (!id) return false; if (id === ME_ID) return true;
+    try { if (typeof SBU !== "undefined" && SBU && id === SBU) return true; } catch (e) {}
+    var u = state.users[id], me = state.users[ME_ID];
+    return !!(u && me && u.handle && me.handle && u.handle.toLowerCase() === me.handle.toLowerCase());
+  }
+  function canFollow(id) { return id && !isMe(id) && state.users[id] && !isBlocked(id); }
   function folBtn(id, cls) {
-    if (!canFollow(id)) return id === ME_ID ? '<span style="font-size:12px;color:var(--muted);font-weight:800">Toi</span>' : "";
+    if (!canFollow(id)) return isMe(id) ? '<span style="font-size:12px;color:var(--muted);font-weight:800">Toi</span>' : "";
     var on = state.following.indexOf(id) > -1;
     return '<button type="button" class="fol-btn' + (on ? " on" : "") + (cls ? " " + cls : "") + '" data-action="fol" data-uid="' + esc(id) + '">' + (on ? "Abonné" : "S’abonner") + "</button>";
   }
   function toggleFollow(id) {
+    if (isMe(id)) { showBanner("C’est ton propre profil 🙂"); return false; }
     var i = state.following.indexOf(id);
     if (i > -1) state.following.splice(i, 1); else { state.following.push(id); rewardOnce("follow:" + id, 3, "Abonnement"); if (persoOn()) { state.affin = state.affin || {}; state.affin[id] = clampN((state.affin[id] || 0) + 8, -12, 60); } }
     persistState();
@@ -4509,7 +4524,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par Opositif</h4><p>Opositif ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans Opositif ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
     { id: "rules", t: "Règles de la communauté et modération", h: "<p>Opositif est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
     { id: "report", t: "Signalement, blocage et recours", h: "<h4>Signaler</h4><p>Utilisez 🚩 sur une publication, un commentaire, un Times, un message ou un profil. Choisissez un motif (dont « Droits d’auteur / musique ») et ajoutez des précisions. Chaque signalement est examiné ; les contenus manifestement illicites sont retirés rapidement et vous êtes informé de la décision.</p><h4>Contenus gravement illicites</h4><p>Pédocriminalité, terrorisme, haine : signalez aussi sur <b>PHAROS</b> (internet-signalement.gouv.fr). Cyberharcèlement : <b>3018</b> (gratuit, anonyme). Danger immédiat : <b>17</b> ou <b>112</b>.</p><h4>Bloquer</h4><p>Un utilisateur bloqué ne voit plus vos contenus et vous ne voyez plus les siens. Vous retrouvez et débloquez les personnes dans Réglages → Utilisateurs bloqués.</p><h4>Décisions de modération</h4><p>Quand un de vos contenus est retiré ou votre compte restreint, vous recevez une explication : ce qui est reproché, la règle concernée, si la décision a été prise automatiquement, et comment la contester.</p><h4>Recours</h4><p>Réglages → Faire un recours, gratuitement, dans les 6 mois. Votre demande est réexaminée par un humain et vous recevez une réponse motivée.</p><h4>Médiation</h4><p>En cas de désaccord persistant, vous pouvez saisir un organe de règlement extrajudiciaire des litiges certifié : <b>[ORGANE]</b>, ou le juge.</p>" },
-    { id: "plus", t: "O+, O++, positrons et badges", h: "<h4>O+ et O++</h4><p><b>O+</b> : abonnement de <b>0,99 € TTC par mois</b> : 8 334 positrons versés chaque mois (100 000 par an), boost de visibilité, positrons ×5, récompense quotidienne ×5, anneau doré, commentaires vocaux, réorganisation du profil, sections d’accueil colorables, lecture discrète des messages, textes Verbe jusqu’à 1 000 caractères.</p><p><b>O++</b> : abonnement de <b>4,99 € TTC par mois</b> : tout O+, plus 83 334 positrons versés chaque mois (1 000 000 par an), anneau diamant, 3 super likes par jour (un seul par publication, jamais sur la sienne, qui mettent la publication en avant pendant 48 h), vidéos jusqu’à 10 minutes (Prisme) et 1 minute (Flash), textes Verbe jusqu’à 5 000 caractères, positrons ×10, aucune publicité, idées comptées double, signalements traités en priorité (la décision de modération reste la même pour tous).</p><p>Sans engagement, résiliables à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
+    { id: "plus", t: "O+, O++, positrons et badges", h: "<h4>O+ et O++</h4><p><b>O+</b> : abonnement de <b>0,99 € TTC par mois</b> : 8 334 positrons versés chaque mois (100 000 par an), boost de visibilité, positrons ×5, positrons achetés ×10, récompense quotidienne ×5, anneau doré, commentaires vocaux, réorganisation du profil, sections d’accueil colorables, lecture discrète des messages, textes Verbe jusqu’à 1 000 caractères.</p><p><b>O++</b> : abonnement de <b>4,99 € TTC par mois</b> : tout O+, plus 83 334 positrons versés chaque mois (1 000 000 par an), anneau diamant, 3 super likes par jour (un seul par publication, jamais sur la sienne, qui mettent la publication en avant pendant 48 h), vidéos jusqu’à 10 minutes (Prisme) et 1 minute (Flash), textes Verbe jusqu’à 5 000 caractères, positrons ×10, positrons achetés ×100, aucune publicité, idées comptées double, signalements traités en priorité (la décision de modération reste la même pour tous).</p><p>Sans engagement, résiliables à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
     { id: "donations", t: "Dons aux associations", h: "<p>Opositif n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
     { id: "ads", t: "Publicité et personnalisation", h: "<p>Les publicités sont clairement marquées <b>« Sponsorisé »</b>. Leur choix repose sur vos centres d’intérêt, <b>calculés sur votre appareil</b> à partir de ce que vous aimez, commentez, regardez et choisissez.</p><p>Vous pouvez à tout moment modifier vos centres d’intérêt, effacer le profil ou <b>désactiver la personnalisation</b> dans Réglages. Aucune donnée n’est vendue à des annonceurs. Dans cette version, les publicités sont des démonstrations sans annonceur réel.</p>" },
     { id: "minors", t: "Protection des mineurs", h: "<p>Opositif est ouvert à partir de <b>13 ans</b>. La date de naissance est demandée à l’inscription. <b>Avant 15 ans</b>, l’accord d’un parent ou tuteur est obligatoire : son adresse e-mail et son autorisation sont enregistrées avec le compte. Pour les mineurs : <b>compte privé par défaut</b>, pas de publicité personnalisée, contenus sensibles floutés, signalement en un geste.</p><p>Un parent peut demander à tout moment la suppression du compte de son enfant en écrivant à <b>[ADRESSE E-MAIL DE CONTACT]</b>.</p><p>Les contenus sexuels, violents ou mettant en danger des mineurs sont interdits, supprimés et, si nécessaire, transmis aux autorités. Signalez toute situation préoccupante avec 🚩.</p><p>Besoin d’aide : <b>119</b> (Enfance en danger, 24h/24), <b>3018</b> (cyberharcèlement), <b>17</b> ou <b>112</b> en cas de danger immédiat.</p>" },
@@ -5025,6 +5040,20 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     try { persistState(); refreshHeader(); } catch (e) {}
   }
   var plusTab = 1;
+  /* Boutique : chaque abonnement ajoute un zéro aux positrons achetés (O+ ×10, O++ ×100) */
+  function shopMult() { var t = plusTier(); return t >= 2 ? 100 : t >= 1 ? 10 : 1; }
+  function renderShop() {
+    var box = $("shop-list"); if (!box) return;
+    var m = shopMult(), t = plusTier(), f = function (n) { return n.toLocaleString("fr-FR"); };
+    var packs = [[1000, "1,00 €", "", "", ""], [10000, "7,00 €", "10,00 €", "−30 %", "hot"], [100000, "50,00 €", "100,00 €", "−50 %", "best"]];
+    box.innerHTML = (m > 1 ? '<div class="shop-boost">✨ ' + PLUS_NAMES[t] + " : tes positrons achetés sont <b>×" + m + "</b></div>" : "") + packs.map(function (p) {
+      var got = p[0] * m;
+      return '<button type="button" class="shop-offer ' + p[4] + '" data-action="buy-positrons" data-pack="' + p[0] + '">' + (p[3] ? '<span class="so-tag">' + p[3] + "</span>" : "") +
+        '<div class="so-main">' + (m > 1 ? '<s class="so-base">' + f(p[0]) + " ✨</s>" : "") + "<b>" + f(got) + " ✨</b>" +
+        (m > 1 ? '<small class="so-x">×' + m + " grâce à " + PLUS_NAMES[t] + "</small>" : '<small class="so-up">O+ : ' + f(p[0] * 10) + " ✨ · O++ : " + f(p[0] * 100) + " ✨</small>") +
+        '</div><div class="so-price">' + (p[2] ? "<s>" + p[2] + "</s>" : "") + "<b>" + p[1] + "</b></div></button>";
+    }).join("") + (m < 100 ? '<button type="button" class="shop-up-btn" data-action="open-plus-modal">' + (m === 1 ? "Ajoute un zéro avec O+ (×10) ou deux avec O++ (×100) ›" : "Passe à O++ : ×100 au lieu de ×10 ›") + "</button>" : "");
+  }
   function openPlusModal(t) { plusTab = t || Math.max(1, plusTier()); renderPlusModal(); openModal("modal-plus-backdrop"); }
   function renderPlusModal() {
     var t = plusTab, cur = plusTier(), me = state.users[ME_ID] || {}, ini = esc((me.name || "O").charAt(0).toUpperCase());
@@ -5033,12 +5062,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ? '<div class="pl-head"><div class="pl-av" style="background:conic-gradient(#fde68a,#f59e0b,#fff7c2,#d97706,#fde68a)"><span>' + ini + '</span></div><h3>O+</h3><p><b>0,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(234,179,8,.06));border:1px solid rgba(245,158,11,.4)"><span style="font-size:26px">✨</span><div><b>100 000 positrons par an</b><small>8 334 versés chaque mois, comme un salaire</small></div></div>' +
         '<div class="pl-list">' + row("🎤", "Vocaux dans les commentaires", "30 s, vérifiés avant envoi : une première sur un réseau social") + row("👑", "Anneau doré autour de ta photo") + row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") +
-        row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
+        row("🛍️", "Positrons achetés ×10", "un zéro de plus : 1 € = 10 000 ✨ au lieu de 1 000") + row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
         row("🎛️", "Colore tes sections", "et toute l’appli suit ta couleur") + row("🤫", "Lecture discrète", "lis tes messages sans afficher « Vu »") + row("✍️", "Verbe jusqu’à 1 000 lettres") + "</div>"
       : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">✨</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
         '<div class="pl-list"><div class="pl-inc">✓ Tout ce qu’il y a dans O+, et en plus :</div>' + row("💠", "Anneau Diamant animé", "argent poli, une étoile fait le tour de ta photo") +
-        row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
+        row("🛍️", "Positrons achetés ×100", "deux zéros de plus : 1 € = 100 000 ✨, 50 € = 10 millions") + row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
         row("✨", "×10 positrons sur chaque action positive") + row("🚫", "Zéro publicité") + row("🗳️", "Ta voix compte plus", "tes idées pour l’avenir d’Opositif comptent double") + row("🛡️", "Signalements prioritaires", "traités en premier par la modération") + "</div>";
     var cta = cur === t ? '<button type="button" class="pl-cta btn-soft" disabled>✓ Ton abonnement actuel</button>'
       : cur > t ? '<button type="button" class="pl-cta btn-soft" disabled>Inclus dans ton O++</button>'
@@ -5055,7 +5084,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     L.slice().sort(function (a, c) { return a.t - c.t; }).forEach(function (x, k) { var age = (now - x.t) / 3600000; if (age < 48) b += 30 / (1 + k * 0.6) * (1 - age / 48); });
     return Math.min(120, b);
   }
-  function hasSL(p) { return (p.sl || []).some(function (x) { return x.u === ME_ID; }); }
+  function hasSL(p) { return !!(state.mySL || {})[p.id] || (p.sl || []).some(function (x) { return x.u === ME_ID; }); }
   function superLike(pid) {
     if (!PAID_ON) return false;
     var post = state.posts.find(function (x) { return x.id === pid; }); if (!post) return false;
@@ -5065,7 +5094,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var left = slLeft();
     if (left <= 0) { showBanner("💛 Tu as utilisé tes " + SL_DAY + " super likes du jour. Ils reviennent demain !"); return true; }
     state.slDay = { d: dayKey(), n: SL_DAY - left + 1 };
-    post.sl = post.sl || []; post.sl.push({ u: ME_ID, t: Date.now() });
+    post.sl = post.sl || []; post.sl.push({ u: ME_ID, t: Date.now() }); state.mySL = state.mySL || {}; state.mySL[post.id] = Date.now();
     if ((post.likes || []).indexOf(ME_ID) < 0) { post.likes = post.likes || []; post.likes.push(ME_ID); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
     learnFrom(post, 5); state.slDirty = state.slDirty || {}; state.slDirty[post.id] = 1;
     try { notifyUser(post.uid, "💛 " + ((state.users[ME_ID] || {}).name || "Quelqu’un") + " a mis un super like à ta publication : elle est mise en avant !", post.id); } catch (e) {}
@@ -5088,12 +5117,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     document.addEventListener("pointerdown", function (e) {
       var b = e.target.closest && e.target.closest('[data-paction="like"][data-pid]'); if (!b || !PAID_ON) return;
       fired = false; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
-      timer = setTimeout(function () { fired = superLike(b.dataset.pid); }, 480);
+      timer = setTimeout(function () { fired = superLike(b.dataset.pid) ? Date.now() : false; }, 480);
     }, true);
     var cancel = function () { clearTimeout(timer); };
     document.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel(); }, true);
     document.addEventListener("pointerup", cancel, true); document.addEventListener("pointercancel", cancel, true);
-    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener("click", function (e) { if (fired) { var fa = fired; fired = false; if (fa === true || Date.now() - fa > 1000) return; e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener("contextmenu", function (e) { if (PAID_ON && e.target.closest && e.target.closest('[data-paction="like"]')) e.preventDefault(); });
   }
   /* ---------- Réorganiser son profil (O+) : appui long sur une publication, puis glisser ---------- */
@@ -5106,7 +5135,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (viewedProfileId !== ME_ID || profileCategoryTab !== "all") return;
       var q = pt(e); sx = q.x; sy = q.y; fired = false; clearTimeout(timer);
       timer = setTimeout(function () {
-        fired = true;
+        fired = Date.now();
         if (plusTier() < 1) { showBanner("🧩 Réorganiser ton profil : réservé à O+"); openPlusModal(1); return; }
         drag = c; c.parentNode.classList.add("pf-reorder"); c.classList.add("pf-drag");
         try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {}
@@ -5131,7 +5160,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     document.addEventListener("touchstart", start, { capture: true, passive: true }); document.addEventListener("mousedown", start, true);
     document.addEventListener("touchmove", move, { capture: true, passive: false }); document.addEventListener("mousemove", move, true);
     document.addEventListener("touchend", end, true); document.addEventListener("touchcancel", end, true); document.addEventListener("mouseup", end, true);
-    document.addEventListener("click", function (e) { if (fired) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener("click", function (e) { if (fired) { var fa = fired; fired = false; if (fa === true || Date.now() - fa > 1000) return; e.stopPropagation(); e.preventDefault(); } }, true);
   }
   function isBlocked(uid) { return (state.blocked || []).indexOf(uid) > -1; }
   function startOnboarding() { if (!state.session) { showAuth(); return; } if (!state.consent) openConsent(); else if (!state.onboarded) openInterests(); }
@@ -5978,7 +6007,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function actionBtns(post, liked, reposted) {
     checkAllActs(post);
-    return '<button type="button" class="post-action-btn pa' + (liked ? " liked" : "") + (hasSL(post) ? " sl" : "") + '" data-action="post-act" data-paction="like" data-pid="' + esc(post.id) + '" aria-label="J’aime">' + paIcon("like", liked) + (post.likes || []).length + ((post.sl || []).length ? '<span class="sl-n">💛' + post.sl.length + "</span>" : "") + "</button>" +
+    return '<button type="button" class="post-action-btn pa' + (liked ? " liked" : "") + (hasSL(post) ? " sl" : "") + '" data-action="post-act" data-paction="like" data-pid="' + esc(post.id) + '" aria-label="J’aime">' + paIcon("like", liked) + (post.likes || []).length + "</button>" +
       '<button type="button" class="post-action-btn pa" data-action="open-post" data-pid="' + esc(post.id) + '" aria-label="Commenter">' + paIcon("cm", myCommented(post)) + (post.comments || []).length + "</button>" +
       '<button type="button" class="post-action-btn pa' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + esc(post.id) + '" aria-label="Republier">' + paIcon("rp", reposted) + (post.reposts || []).length + "</button>" +
       '<button type="button" class="post-action-btn pa" data-action="post-act" data-paction="share" data-pid="' + esc(post.id) + '" aria-label="Partager">' + paIcon("sh", isShared(post)) + "Partager</button>" +
@@ -6069,7 +6098,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function flashActionsHtml(post) {
     var liked = (post.likes || []).indexOf(ME_ID) > -1, reposted = (post.reposts || []).indexOf(ME_ID) > -1, pid = esc(post.id);
     checkAllActs(post);
-    return '<button type="button" class="fl-act' + (liked ? " liked" : "") + (hasSL(post) ? " sl" : "") + '" data-action="post-act" data-paction="like" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("like", liked) + "</span>" + (post.likes || []).length + ((post.sl || []).length ? '<span class="sl-n">💛' + post.sl.length + "</span>" : "") + "</button>" +
+    return '<button type="button" class="fl-act' + (liked ? " liked" : "") + (hasSL(post) ? " sl" : "") + '" data-action="post-act" data-paction="like" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("like", liked) + "</span>" + (post.likes || []).length + "</button>" +
       '<button type="button" class="fl-act" data-action="open-post" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("cm", myCommented(post)) + '</span>' + (post.comments || []).length + "</button>" +
       '<button type="button" class="fl-act' + (reposted ? " reposted" : "") + '" data-action="post-act" data-paction="repost" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("rp", reposted) + '</span>' + (post.reposts || []).length + "</button>" +
       '<button type="button" class="fl-act" data-action="post-act" data-paction="share" data-pid="' + pid + '"><span class="fl-ic paw">' + paIcon("sh", isShared(post)) + '</span>Partager</button>' +
@@ -7852,12 +7881,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var q = homeInput.value.trim().toLowerCase();
       homeClear.style.display = q ? "block" : "none";
       if (!q) { homeMenu.classList.remove("open"); return; }
-      var matches = Object.keys(state.users).map(function (k) { return state.users[k]; }).filter(function (u) { return !isBlocked(u.id) && (u.name.toLowerCase().indexOf(q) > -1 || u.handle.toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return (b.id === ME_ID && state.isPlus ? 1 : 0) - (a.id === ME_ID && state.isPlus ? 1 : 0); });
+      var matches = Object.keys(state.users).map(function (k) { return state.users[k]; }).filter(function (u) { return !isBlocked(u.id) && (u.id === ME_ID || !isMe(u.id)) && (u.name.toLowerCase().indexOf(q) > -1 || u.handle.toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return (b.id === ME_ID && state.isPlus ? 1 : 0) - (a.id === ME_ID && state.isPlus ? 1 : 0); });
       homeMenu.innerHTML = matches.length ? matches.map(function (u) {
         var sub = state.following.indexOf(u.id) > -1;
         return '<div class="search-result-row"><button type="button" style="display:flex;align-items:center;gap:10px;text-align:left;flex:1" data-action="open-profile" data-uid="' + esc(u.id) + '">' + avatarHtml(u.id) +
           '<div style="pointer-events:none"><div style="font-weight:800;font-size:13.5px">' + esc(u.name) + vMark(u.id) + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(u.handle) + "</div></div></button>" +
-          (u.id !== ME_ID ? folBtn(u.id, "sm") : "") + "</div>";
+          (!isMe(u.id) ? folBtn(u.id, "sm") : "") + "</div>";
       }).join("") : '<div style="padding:12px;font-size:13px;color:var(--muted)">Aucun profil trouvé.</div>';
       homeMenu.classList.add("open");
     });
@@ -8150,10 +8179,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "dm-back") { activeDmContact = null; renderDmScreen(); return; }
       if (act === "mark-notifs-read") { state.notifs.forEach(function (n) { n.unread = false; }); persistState(); refreshHeader(); renderNotifsScreen(); return; }
 
-      if (act === "open-shop") { $("shop-balance").textContent = "✨ " + (state.positrons || 0); openModal("modal-shop-backdrop"); return; }
+      if (act === "open-shop") { $("shop-balance").textContent = "✨ " + (state.positrons || 0); renderShop(); openModal("modal-shop-backdrop"); return; }
       if (act === "buy-positrons") {
         if (payBlocked()) return;
-        var pack = parseInt(tr.dataset.pack, 10) || 0;
+        var pack = (parseInt(tr.dataset.pack, 10) || 0) * shopMult();
         state.positrons = (state.positrons || 0) + pack;
         state.notifs.unshift({ id: "n_" + Date.now(), text: "Achat de " + pack.toLocaleString("fr-FR") + " ✨ (démo)", unread: true });
         persistState(); refreshHeader(); $("shop-balance").textContent = "✨ " + state.positrons;
@@ -8531,6 +8560,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (!post) return;
         if (pa === "like") {
           var li = post.likes.indexOf(ME_ID);
+          if (li > -1 && hasSL(post)) { showBanner("💛 Super like donné : il reste pour toujours."); return; }
           if (li > -1) { post.likes.splice(li, 1); learnFrom(post, -2); } else { post.likes.push(ME_ID); learnFrom(post, 3); rewardOnce("like:" + rootOf(post).id, 3, "Like envoyé"); }
           syncPostGroup(post); persistState(); afterPostAction(pid); return;
         }
@@ -9658,7 +9688,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   /* Mode aperçu : activé tout seul pour les modérateurs (sauf s'ils l'ont quitté) */
   function previewToggle(auto) {
-    var PK = ["positrons", "isPlus", "plusTier", "plusSince", "plusPaidN", "slDay", "pOrder", "badges", "ghostRead"];
+    var PK = ["positrons", "isPlus", "plusTier", "plusSince", "plusPaidN", "slDay", "pOrder", "badges", "ghostRead", "mySL"];
     try {
       if (!PREVIEW) {
         var snap = {}; PK.forEach(function (k) { snap[k] = state[k] === undefined ? null : JSON.parse(JSON.stringify(state[k])); });
