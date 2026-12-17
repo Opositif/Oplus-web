@@ -20,7 +20,8 @@
 <style>
 :root{--st:env(safe-area-inset-top,0px)}
 /* iPhone : barre noire en haut, assez haute pour passer sous le flou de la barre d’état */
-@media (pointer:coarse){:root{--st:max(calc(env(safe-area-inset-top,0px) + 18px),78px)}}
+@media (pointer:coarse) and (display-mode:standalone){:root{--st:max(calc(env(safe-area-inset-top,0px) + 18px),78px)}}
+html.is-native{--st:max(calc(env(safe-area-inset-top,0px) + 12px),60px)}
 :root{--bg:#fff;--surface:#fff;--surface-2:#f1f3f6;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--verbe:#16a34a;--flash:#e11d48;--eclair:#eab308;--prisme:#2563eb;--header-h:58px;--shadow:0 8px 22px rgba(15,23,42,.08)}
 body[data-theme="dark"]{--bg:#000;--surface:#000;--surface-2:#16181c;--text:#e7e9ea;--muted:#8b98a5;--border:#2f3336;--shadow:0 10px 26px rgba(0,0,0,.55)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1568,7 +1569,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP || PREVIEW;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
-  var APP_BUILD = "17/12 · 59";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
+  var APP_BUILD = "17/12 · 60";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -4386,7 +4388,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (me.dur < 1 || !me.chunks.length) msg = "Vocal trop court. Touche ↺ Refaire.";
     else if (me.text.length >= 2) msg = "« " + me.text + " »";
     else if (/not-allowed|service-not-allowed/.test(me.srErr) && (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches))) msg = "Apple bloque la dictée quand Opositif est ouvert depuis l’icône de l’écran d’accueil. Ouvre le site dans Safari pour tester (dans l’appli App Store, ça marchera). [" + me.srErr + "]";
-    else if (/not-allowed|service-not-allowed/.test(me.srErr)) msg = "Dictée refusée par le téléphone : vérifie Réglages → Général → Clavier → « Dictée », et Réglages → Safari → Micro → Autoriser, puis ↺ Refaire. [" + me.srErr + "]";
+    else if (/not-allowed|service-not-allowed/.test(me.srErr)) msg = "Dictée refusée par l’iPhone : Réglages → Confidentialité et sécurité → Reconnaissance vocale → active Safari. Vérifie aussi que Siri est activé, puis ↺ Refaire. [" + me.srErr + "]";
     else if (me.srErr && me.srErr !== "no-speech" && me.srErr !== "aborted") msg = "La dictée n’a pas marché (" + me.srErr + "). Touche ↺ Refaire.";
     else msg = "On n’a pas compris les mots. Parle un peu plus fort, près du micro, puis ↺ Refaire.";
     if (me.dur < 1) me.text = "";
