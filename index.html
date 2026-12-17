@@ -234,6 +234,12 @@ body[data-theme="dark"] .eclair-new-btn{background:#16181c!important;border:1px 
 .mention{color:#2563eb;font-weight:800;background:none;padding:0;border:0;font:inherit;cursor:pointer}
 #auth-screen{position:fixed;inset:0;z-index:200;background:#000;color:#fff;display:none;overflow-y:auto;padding:28px 22px}
 #auth-screen.open{display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + min(24px,2.5dvh));padding-bottom:calc(env(safe-area-inset-bottom,0px) + min(24px,2.5dvh))}
+.sp-acts{display:flex;justify-content:space-around;align-items:flex-start;flex-wrap:nowrap;gap:2px;margin:0 -6px 10px}
+.sp-a{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1 1 0;min-width:0;max-width:76px;padding:4px 0;background:none;border:0;color:#fff;font-size:10.5px;font-weight:600;line-height:1.2}
+.sp-a i{font-style:normal;font-size:23px;line-height:28px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.sp-a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.92}
+.sp-a.on i{transform:scale(1.08)}.sp-a.arm span{color:#fb7185}
+@keyframes spPop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}.sp-a.pop i{animation:spPop .35s ease}
 #auth-screen.open::before,#auth-screen.open::after{content:"";flex:1 0 0}#auth-screen>*{flex-shrink:0}
 /* page de connexion : écran bloqué, sans barres de défilement, tout tient dans l'écran */
 html:has(#auth-screen.open),html:has(#auth-screen.open) body{overflow:hidden!important;height:100%;overscroll-behavior:none}
@@ -1324,13 +1330,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div class="sp-bottom" style="position:relative;z-index:2;padding:40px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.45) 60%,transparent)">
     <div id="story-player-caption" style="font-size:14px;margin-bottom:10px;text-align:center"></div>
     <div style="text-align:center"><button type="button" id="story-ref-btn" data-action="story-ref" class="btn-dark" style="display:none;margin:0 auto 10px;padding:10px 18px;font-size:13px;background:#fff;color:#000">↗ Voir la publication</button></div>
-    <div id="story-own-actions" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button type="button" id="story-save-btn" data-action="story-save" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">💾 Enregistrer dans mes photos</button>
-      <button type="button" id="story-views-btn" data-action="story-views" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">👁️ 0 vue</button>
-      <button type="button" id="story-report-btn" data-action="story-report" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">🚩 Signaler</button>
-      <button type="button" id="story-keep-btn" data-action="story-keep" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">📁 Garder sur mon profil</button>
-      <button type="button" id="story-pin-btn" data-action="story-pin" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">📌 Épingler</button>
-      <button type="button" id="story-del-btn" data-action="story-del" class="btn-soft" style="display:none;font-size:12px;padding:8px 12px">🗑️ Supprimer</button>
+    <div id="story-own-actions" class="sp-acts">
+      <button type="button" id="story-like-btn" data-action="story-like" class="sp-a" style="display:none"><i>🤍</i><span>J’aime</span></button>
+      <button type="button" id="story-views-btn" data-action="story-views" class="sp-a" style="display:none"><i>👁️</i><span>0</span></button>
+      <button type="button" id="story-save-btn" data-action="story-save" class="sp-a" style="display:none"><i>💾</i><span>Enregistrer</span></button>
+      <button type="button" id="story-keep-btn" data-action="story-keep" class="sp-a" style="display:none"><i>📁</i><span>Garder</span></button>
+      <button type="button" id="story-pin-btn" data-action="story-pin" class="sp-a" style="display:none"><i>📌</i><span>Épingler</span></button>
+      <button type="button" id="story-del-btn" data-action="story-del" class="sp-a" style="display:none"><i>🗑️</i><span>Supprimer</span></button>
+      <button type="button" id="story-report-btn" data-action="story-report" class="sp-a" style="display:none"><i>🚩</i><span>Signaler</span></button>
     </div>
     <div style="display:flex;gap:8px">
       <input type="text" id="story-reply-input" placeholder="Répondre en message privé (+5 ✨)…" style="flex:1;min-width:0;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;outline:none" />
@@ -1548,11 +1555,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var ME_ID = "user_me";
   /* PAIEMENTS EN PAUSE : abonnement O+ et achat de positrons cachés (tout le code est gardé).
      Pour les remettre, au moment de la micro-entreprise : passer PAID_ON à true (ou window.OPLUS_IAP = true dans l’appli native). */
-  var PAID_ON = !!window.OPLUS_IAP;
+  /* MODE APERÇU (modérateur, sur un seul téléphone) : montre abonnements, achats et pubs pour tester le rendu. Aucun vrai paiement. */
+  var PREVIEW = false; try { PREVIEW = localStorage.getItem("oplus_preview") === "1"; } catch (e) {}
+  var PAID_ON = !!window.OPLUS_IAP || PREVIEW;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
-  var ADS_ON = false, CALLS_ON = false;
-  var APP_BUILD = "17/12 · 53";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var ADS_ON = PREVIEW, CALLS_ON = false;
+  var APP_BUILD = "17/12 · 54";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
+  if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
   /* ---------- Visuels IA générés sur canvas ---------- */
   function renderAiScene(key) {
@@ -4462,13 +4472,30 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }).join("") : '<div style="padding:26px;text-align:center;color:var(--muted)">Personne pour l’instant.</div>';
     peopleCtx = null; openModal("modal-people-backdrop");
   }
+  function storyCounts(st) {
+    if (!st) return;
+    var n = (st.viewers || []).length, l = (st.likes || []).length, mineLk = (st.likes || []).indexOf(ME_ID) > -1;
+    $("story-views-btn").innerHTML = "<i>👁️</i><span>" + n + (l ? " · ❤️ " + l : "") + "</span>";
+    var lb = $("story-like-btn"); lb.classList.toggle("on", mineLk); lb.innerHTML = "<i>" + (mineLk ? "❤️" : "🤍") + "</i><span>J’aime</span>";
+  }
+  function storyLike() {
+    var st = activeStoryObj; if (!st || st.uid === ME_ID) return;
+    st.likes = st.likes || []; var k = st.likes.indexOf(ME_ID), on = k < 0;
+    if (on) st.likes.push(ME_ID); else st.likes.splice(k, 1);
+    storyCounts(st); var lb = $("story-like-btn"); lb.classList.remove("pop"); void lb.offsetWidth; if (on) lb.classList.add("pop");
+    if (on) { try { notifyUser(st.uid, "❤️ " + ((state.users[ME_ID] || {}).name || "Quelqu’un") + " a aimé ton Times"); } catch (e) {} rewardOnce("slike:" + st.id, 2, "J’aime sur un Times"); }
+    try { sbStoryLike(st, on); } catch (e) {}
+    persistState();
+  }
   function showStoryViews() {
     var s = activeStoryObj; if (!s) return;
-    var v = s.viewers || [];
-    $("people-title").textContent = "👁️ " + v.length + " vue" + (v.length > 1 ? "s" : "") + " sur ta story";
+    var lk = s.likes || [], v = (s.viewers || []).slice();
+    lk.forEach(function (id) { if (v.indexOf(id) < 0) v.push(id); });
+    v.sort(function (a, b) { return (lk.indexOf(b) > -1) - (lk.indexOf(a) > -1); });
+    $("people-title").textContent = "👁️ " + v.length + " vue" + (v.length > 1 ? "s" : "") + " · ❤️ " + lk.length + " j’aime";
     $("people-list").innerHTML = v.length ? v.map(function (id) {
       var u = state.users[id]; if (!u) return "";
-      return '<div class="people-row"><button type="button" class="people-main" data-action="open-profile" data-uid="' + esc(id) + '">' + avatarHtml(id) + '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(u.name) + vMark(id) + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(u.handle) + "</div></div></button>" + folBtn(id) + "</div>";
+      return '<div class="people-row"><button type="button" class="people-main" data-action="open-profile" data-uid="' + esc(id) + '">' + avatarHtml(id) + '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(u.name) + vMark(id) + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(u.handle) + "</div></div></button>" + (lk.indexOf(id) > -1 ? '<span style="font-size:18px;margin-right:6px" title="A aimé">❤️</span>' : "") + folBtn(id) + "</div>";
     }).join("") : '<div style="padding:26px;text-align:center;color:var(--muted)">Personne n’a encore vu cette story.</div>';
     peopleCtx = null; openModal("modal-people-backdrop");
   }
@@ -5402,6 +5429,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var R = state.reports || [], A = state.appeals || [], I = state.ideas || [], m = modState();
     var sec = function (t, body) { return '<div class="mod-card" style="margin-top:0;margin-bottom:12px"><b>' + t + "</b>" + body + "</div>"; };
     $("admin-content").innerHTML =
+      sec("👁️ Mode aperçu" + (PREVIEW ? " · ACTIVÉ" : ""), '<div style="font-size:12.5px;color:var(--muted);margin:4px 0 8px;line-height:1.45">Affiche les abonnements O+ / O++, l’achat de positrons et les publicités <b>sur ce téléphone seulement</b>, pour voir le rendu final. Aucun vrai paiement : les achats sont simulés. En quittant, tes positrons et ton abonnement reviennent comme avant.</div><button type="button" class="btn-soft" data-action="preview-toggle" style="width:100%;' + (PREVIEW ? "background:#e11d48;color:#fff" : "") + '">' + (PREVIEW ? "Quitter le mode aperçu" : "Activer le mode aperçu") + "</button>") +
       sec("🚩 Signalements (" + R.length + ")", R.length ? R.slice(0, 20).map(function (x) {
         return '<div class="adm-row"><b>' + esc(x.reason) + "</b> · " + esc(x.type) + (x.details ? " — " + esc(x.details) : "") + '<div style="color:var(--muted)">' + new Date(x.at).toLocaleString("fr-FR") + " · statut : " + esc(x.status) + '</div><div class="actions"><button type="button" class="btn-soft" data-action="adm-report" data-id="' + x.id + '" data-do="done">✅ Traité</button>' + (x.pid ? '<button type="button" class="btn-soft" data-action="adm-report" data-id="' + x.id + '" data-do="remove">🗑️ Retirer le contenu</button>' : "") + (x.uid ? '<button type="button" class="btn-soft" data-action="block-user" data-uid="' + esc(x.uid) + '">🚫 Bloquer</button>' : "") + "</div></div>";
       }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucun signalement.</div>') +
@@ -7304,8 +7332,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* ---------- Lecteur Times & recadrage ---------- */
   var storyTimer = null, activeStoryObj = null, storyQueue = [], storyIdx = 0, storyDelArm = false;
   function storyBtnLabels(s) {
-    $("story-keep-btn").textContent = s.saved ? "📁 Gardé sur mon profil ✓" : "📁 Garder sur mon profil";
-    $("story-pin-btn").textContent = s.pinned ? "📌 Épinglé ✓" : "📌 Épingler";
+    $("story-keep-btn").innerHTML = "<i>📁</i><span>" + (s.saved ? "Gardé ✓" : "Garder") + "</span>";
+    $("story-pin-btn").innerHTML = "<i>📌</i><span>" + (s.pinned ? "Épinglé ✓" : "Épingler") + "</span>";
+    storyCounts(s);
   }
   function openStoryPlayer(id, qtype) {
     var cutoff = Date.now() - 86400000, q;
@@ -7325,7 +7354,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     state.seenStories = state.seenStories || {}; state.seenStories[found.id] = true;
     var mine = found.uid === ME_ID;
     try { if (mine) sbStoryViewers(found); else sbStoryView(found); } catch (e) {}
-    $("story-save-btn").style.display = mine ? "inline-block" : "none";
+    $("story-save-btn").style.display = mine ? "flex" : "none";
     // contenu repartagé : on montre à qui il appartient, et un appui ouvre la publication d’origine
     var rpo = $("story-repost");
     if (found.ref) {
@@ -7336,14 +7365,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     } else rpo.classList.remove("on");
     $("story-ref-btn").style.display = found.ref ? "inline-block" : "none";
     if (mine) prepStoryFile(found);
-    $("story-del-btn").style.display = mine ? "inline-block" : "none";
-    $("story-keep-btn").style.display = mine ? "inline-block" : "none";
-    $("story-pin-btn").style.display = mine ? "inline-block" : "none";
-    $("story-views-btn").style.display = mine ? "inline-block" : "none";
-    $("story-report-btn").style.display = mine ? "none" : "inline-block";
-    $("story-views-btn").textContent = "👁️ " + (found.viewers || []).length + " vue" + ((found.viewers || []).length > 1 ? "s" : "");
+    $("story-del-btn").style.display = mine ? "flex" : "none";
+    $("story-keep-btn").style.display = mine ? "flex" : "none";
+    $("story-pin-btn").style.display = mine ? "flex" : "none";
+    $("story-views-btn").style.display = mine ? "flex" : "none";
+    $("story-report-btn").style.display = mine ? "none" : "flex";
+    $("story-like-btn").style.display = mine ? "none" : "flex";
     storyBtnLabels(found);
-    storyDelArm = false; $("story-del-btn").textContent = "🗑️ Supprimer";
+    storyDelArm = false; $("story-del-btn").classList.remove("arm"); $("story-del-btn").innerHTML = "<i>🗑️</i><span>Supprimer</span>";
     var u = state.users[found.uid] || { name: "Membre" };
     $("story-player-author").innerHTML = '<button type="button" data-action="open-profile" data-uid="' + esc(found.uid) + '" style="display:flex;align-items:center;gap:10px;color:#fff">' + avatarHtml(found.uid) + '<b style="pointer-events:none">' + esc(u.name) + vMark(found.uid) + "</b></button>" + agoHtml(found, "sp-ago");
     $("story-player-caption").textContent = (aiOf(found) ? (aiOf(found) === "yes" ? "🤖 Contenu IA · " : "🤖 Possiblement IA · ") : "") + (found.caption || "");
@@ -7737,7 +7766,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function deleteStory() {
     var s = activeStoryObj; if (!s || s.uid !== ME_ID) return;
     var btn = $("story-del-btn");
-    if (!storyDelArm) { storyDelArm = true; btn.textContent = "Supprimer ?"; setTimeout(function () { storyDelArm = false; btn.textContent = "🗑️ Supprimer"; }, 3000); return; }
+    if (!storyDelArm) { storyDelArm = true; btn.classList.add("arm"); btn.innerHTML = "<i>🗑️</i><span>Confirmer ?</span>"; setTimeout(function () { storyDelArm = false; btn.classList.remove("arm"); btn.innerHTML = "<i>🗑️</i><span>Supprimer</span>"; }, 3000); return; }
     sbForget(s);
     state.stories = state.stories.filter(function (x) { return x.id !== s.id; });
     storyQueue.splice(storyIdx, 1); persistState(); showBanner("Story supprimée");
@@ -8292,6 +8321,22 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "don-proof") { donTarget = tr.dataset.ass; $("don-proof").click(); return; }
       if (act === "save-file") { if (activeStoryObj) { srcToBlob(activeStoryObj.media).then(function (b) { var t = b.type || "", ext = /png/.test(t) ? "png" : /video/.test(t) ? "mp4" : "jpg"; saveViaDownloads("times-" + Date.now() + "." + ext, b); }); } return; }
       if (act === "story-views") { showStoryViews(); return; }
+      if (act === "story-like") { storyLike(); return; }
+      if (act === "preview-toggle") {
+        var PK = ["positrons", "isPlus", "plusTier", "plusSince", "plusPaidN", "slDay", "pOrder", "badges", "ghostRead"];
+        try {
+          if (!PREVIEW) {
+            var snap = {}; PK.forEach(function (k) { snap[k] = state[k] === undefined ? null : JSON.parse(JSON.stringify(state[k])); });
+            localStorage.setItem("oplus_preview_snap", JSON.stringify(snap)); localStorage.setItem("oplus_preview", "1");
+          } else {
+            var sn = JSON.parse(localStorage.getItem("oplus_preview_snap") || "{}");
+            PK.forEach(function (k) { if (k in sn) { if (sn[k] === null) delete state[k]; else state[k] = sn[k]; } });
+            (state.posts || []).forEach(function (p) { if (p.sl) p.sl = p.sl.filter(function (x) { return x.u !== ME_ID; }); });
+            persistState(); localStorage.removeItem("oplus_preview"); localStorage.removeItem("oplus_preview_snap");
+          }
+        } catch (e) { showBanner("Impossible : " + e.message); return; }
+        showBanner(PREVIEW ? "Mode aperçu quitté…" : "Mode aperçu activé…"); setTimeout(function () { location.reload(); }, 600); return;
+      }
       if (act === "frame-mode") { studio.frame.mode = tr.dataset.m; renderFrameChips(); layoutFrame(); return; }
       if (act === "consent-ok") {
         if (!$("cs-age").checked || !$("cs-cgu").checked) { showBanner("Coche les deux premières cases pour continuer."); return; }
@@ -8973,15 +9018,21 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     svSent[st.id] = 1;
     SB.from("story_views").upsert({ story_id: st.id, viewer: SBU }, { onConflict: "story_id,viewer", ignoreDuplicates: true }).then(function (r) { if (r && r.error) { delete svSent[st.id]; mlog("Vue Times non envoyée : " + sbErrMsg(r.error)); } }, function () { delete svSent[st.id]; });
   }
+  function sbStoryLike(st, on) {
+    if (typeof SB === "undefined" || !SB || !SBU || !st || !st._r || !sbIsUid(st.uid)) return;
+    SB.from("story_views").upsert({ story_id: st.id, viewer: SBU, liked: !!on }, { onConflict: "story_id,viewer" }).then(function (r) { if (r && r.error) mlog("J’aime du Times non envoyé : " + sbErrMsg(r.error)); });
+  }
   function sbStoryViewers(st) {
     if (typeof SB === "undefined" || !SB || !SBU || !st || !st._r) return;
-    SB.from("story_views").select("viewer,created_at").eq("story_id", st.id).order("created_at", { ascending: false }).limit(1000).then(function (r) {
+    var q = function (cols) { return SB.from("story_views").select(cols).eq("story_id", st.id).order("created_at", { ascending: false }).limit(1000); };
+    q("viewer,created_at,liked").then(function (r) { return r && r.error ? q("viewer,created_at") : r; }).then(function (r) {
       if (!r || r.error || !r.data) return;
       st.viewers = r.data.map(function (x) { return sbLocal(x.viewer); }).filter(function (id) { return id !== ME_ID; });
+      st.likes = r.data.filter(function (x) { return x.liked; }).map(function (x) { return sbLocal(x.viewer); }).filter(function (id) { return id !== ME_ID; });
       var upd = function () {
         if (activeStoryObj !== st) return;
-        var n = st.viewers.length; $("story-views-btn").textContent = "👁️ " + n + " vue" + (n > 1 ? "s" : "");
-        if ($("modal-people-backdrop").classList.contains("open") && /sur ta story/.test($("people-title").textContent)) showStoryViews();
+        storyCounts(st);
+        if ($("modal-people-backdrop").classList.contains("open") && /j’aime$/.test($("people-title").textContent)) showStoryViews();
       };
       var miss = st.viewers.filter(function (id) { return sbIsUid(id) && !state.users[id]; });
       if (!miss.length) { upd(); return; }
@@ -9320,7 +9371,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }));
     });
     /* positrons visibles par les autres sur mon profil (colonne ajoutée par supabase/v11.sql) */
-    if ((state.positrons || 0) !== sbPosSent) { var pv = state.positrons || 0; jobs.push(sbTry("pos", SB.from("profiles").update({ positrons: pv }).eq("id", SBU)).then(function (ok) { if (ok === true) sbPosSent = pv; })); }
+    if (!PREVIEW && (state.positrons || 0) !== sbPosSent) { var pv = state.positrons || 0; jobs.push(sbTry("pos", SB.from("profiles").update({ positrons: pv }).eq("id", SBU)).then(function (ok) { if (ok === true) sbPosSent = pv; })); }
     /* données personnelles (positrons, badges, réglages) */
     var pers = JSON.stringify(sbPersonal());
     if (pers !== snap.personal) jobs.push(sbTry("state", SB.from("user_state").upsert({ id: SBU, data: JSON.parse(pers), updated_at: new Date().toISOString() })));
