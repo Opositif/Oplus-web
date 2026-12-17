@@ -1568,7 +1568,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var PAID_ON = !!window.OPLUS_IAP || PREVIEW;
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
-  var APP_BUILD = "17/12 · 58";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "17/12 · 59";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -4337,6 +4337,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }
     vcBar("rec", "Parle, ton texte s’écrit ici…");
     $("vr-time").textContent = "0:00";
+    // on laisse la dictée prendre le micro d’abord, puis on lance l’enregistrement
+    var go = function () { if (me.goDone) return; me.goDone = true; vcRecord(me); };
+    if (me.sr) { me.sr.addEventListener("audiostart", go); me.sr.addEventListener("start", function () { setTimeout(go, 250); }); setTimeout(go, 900); } else go();
+  }
+  function vcRecord(me) {
+    if (vc !== me) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       if (vc !== me) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       var mt = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); })[0] || "";
@@ -4379,7 +4385,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var msg;
     if (me.dur < 1 || !me.chunks.length) msg = "Vocal trop court. Touche ↺ Refaire.";
     else if (me.text.length >= 2) msg = "« " + me.text + " »";
-    else if (/not-allowed|service-not-allowed/.test(me.srErr)) msg = "La dictée de l’iPhone est désactivée : Réglages → Général → Clavier → active « Dictée », puis ↺ Refaire.";
+    else if (/not-allowed|service-not-allowed/.test(me.srErr) && (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches))) msg = "Apple bloque la dictée quand Opositif est ouvert depuis l’icône de l’écran d’accueil. Ouvre le site dans Safari pour tester (dans l’appli App Store, ça marchera). [" + me.srErr + "]";
+    else if (/not-allowed|service-not-allowed/.test(me.srErr)) msg = "Dictée refusée par le téléphone : vérifie Réglages → Général → Clavier → « Dictée », et Réglages → Safari → Micro → Autoriser, puis ↺ Refaire. [" + me.srErr + "]";
+    else if (me.srErr && me.srErr !== "no-speech" && me.srErr !== "aborted") msg = "La dictée n’a pas marché (" + me.srErr + "). Touche ↺ Refaire.";
     else msg = "On n’a pas compris les mots. Parle un peu plus fort, près du micro, puis ↺ Refaire.";
     if (me.dur < 1) me.text = "";
     vcBar("review", msg);
@@ -8829,6 +8837,29 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     setTimeout(webUpdateCheck, 1500);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") webUpdateCheck(); });
   }
+  /* ---------- La musique d’une publication s’arrête dès qu’on n’est plus dessus ---------- */
+  function onScreen(el) {
+    if (!el || !el.isConnected || !el.getClientRects().length) return false;
+    var r = el.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth;
+    var h = Math.min(r.bottom, vh) - Math.max(r.top, 0); if (h < Math.min(r.height, vh) * 0.4) return false;
+    var x = Math.min(Math.max(r.left + r.width / 2, 1), vw - 1), y = Math.min(Math.max(r.top + Math.max(h, 2) / 2 + Math.max(0, -r.top), 1), vh - 1);
+    var hit = document.elementFromPoint(x, y), box = el.closest(".post-card,.media-wrap,.pv-body,article,div") || el.parentNode;
+    return !!hit && (hit === el || el.contains(hit) || (box && box.contains(hit)));
+  }
+  function overlayOpen(id) { var e = $(id); return !!e && (e.classList.contains("open") || getComputedStyle(e).display !== "none"); }
+  setInterval(function () {
+    if (!playingTrack || !myAudio || myAudio.paused) return;
+    if (activeScreen === "flash" || document.hidden) return;
+    if (["studio-sheet", "music-sheet", "editor-sheet", "story-player-modal"].some(overlayOpen) || document.querySelector("#modal-sound-backdrop.open")) return;
+    var ok = false;
+    document.querySelectorAll("video.av").forEach(function (v) { if (!ok && v._musOn && v.dataset.music === playingTrack && onScreen(v)) ok = true; });
+    if (!ok && amCur && amCur.dataset.amusic === playingTrack && onScreen(amCur)) ok = true;
+    if (!ok) document.querySelectorAll(".audio-play-btn.playing,.mp-play.playing").forEach(function (b) { if (!ok && onScreen(b)) ok = true; });
+    if (!ok) {
+      document.querySelectorAll("video.av").forEach(function (v) { if (v._musOn) { v._musOn = false; var b = v.parentNode && v.parentNode.querySelector(".av-snd"); if (b) b.innerHTML = sndIcon(false); } });
+      stopMusicPreview();
+    }
+  }, 700);
   /* ---------- Musique des posts photo : démarre seule quand le post est à l’écran ---------- */
   var amObs = null, amCur = null;
   function amPlay(el) { amCur = el; if (el._off) return; if (playingTrack !== el.dataset.amusic) musicFromStart(el.dataset.amusic, parseFloat(el.dataset.mvol)); }
