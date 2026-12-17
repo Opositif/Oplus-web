@@ -640,7 +640,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .vr-time{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}.vr-max{color:var(--muted);font-size:12px;font-weight:700}
 .vr-tx{min-height:38px;max-height:90px;overflow:auto;margin:10px 0;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--muted);font-style:italic}
 .vr-row{display:flex;justify-content:space-between;gap:10px}.vr-row button{flex:1;padding:11px;border-radius:999px;font-weight:900;font-size:14px}
-.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}.vr-send:disabled{opacity:.4}.vr-row{gap:8px}.vr-row button{font-size:13.5px;padding:11px 6px}.vr-row button[aria-label="Supprimer"]{flex:0 0 46px}
+.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}.vr-send:disabled{opacity:.4}.vr-prog{display:none;align-items:center;gap:10px;margin:-2px 2px 10px}.vr-prog.on{display:flex}.vr-track{flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;cursor:pointer}.vr-track i{display:block;height:100%;width:0;background:#7c3aed;border-radius:99px}#vr-pt{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}.cm-voice{position:relative;overflow:hidden}.cm-voice .vt{position:absolute;left:0;bottom:0;height:3px;width:0;background:#a78bfa}.cm-voice .vtm{font-variant-numeric:tabular-nums}.vr-row{gap:8px}.vr-row button{font-size:13.5px;padding:11px 6px}.vr-row button[aria-label="Supprimer"]{flex:0 0 46px}
 .fol-btn{background:#2563eb;color:#fff;font-weight:800;font-size:12.5px;padding:7px 15px;border-radius:10px;white-space:nowrap;flex-shrink:0;line-height:1.2}.fol-btn.on{background:var(--surface-2);color:var(--text)}.fol-btn.sm{padding:4px 10px;font-size:11.5px;border-radius:8px}.pa-wrap{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-right:38px}.pa-wrap .post-author-row{margin-bottom:0;min-width:0}.fl-auth-row{display:flex;align-items:center;gap:8px}.fl-fol{border:1.5px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:8px;text-shadow:none;background:rgba(0,0,0,.15)}.fl-fol.on{opacity:.75}
 .people-row{padding-left:6px!important;padding-right:2px}.liked-by .u-link{font:inherit;color:inherit;padding:0;background:none}.liked-by .lb-av{padding:2px;flex-shrink:0}
 .people-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
@@ -1224,7 +1224,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     </section>
   </main>
 
-  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · tu pourras l’écouter avant d’envoyer</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
+  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · tu pourras l’écouter avant d’envoyer</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-prog" id="vr-prog"><div class="vr-track"><i id="vr-fill"></i></div><span id="vr-pt">0:00</span></div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
   <div id="tag-sheet" role="dialog" aria-label="Identifier des personnes">
     <div class="tg-top"><button type="button" data-action="tag-cancel">Annuler</button><b>Identifier des personnes</b><button type="button" class="tg-ok" data-action="tag-ok">OK ✓</button></div>
     <div class="tg-stage"><div class="tg-media" id="tg-media"></div></div>
@@ -1570,7 +1570,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "17/12 · 60";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "17/12 · 61";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3215,7 +3215,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + "" + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + [6, 12, 9, 15, 7, 13, 10, 5, 11, 8].map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + "</span>" + fmtT(c.dur || 0) + '</button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + "" + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + [6, 12, 9, 15, 7, 13, 10, 5, 11, 8].map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + "</span>" + '<span class="vtm" data-d="' + (c.dur || 0) + '">' + fmtT(c.dur || 0) + '</span><i class="vt"></i></button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
       '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
       (mine && !c.voice ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
@@ -4309,6 +4309,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ? '<button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">■ Arrêter</button>'
       : '<button type="button" class="vr-cancel" data-action="vc-cancel" aria-label="Supprimer">🗑️</button><button type="button" class="vr-cancel" data-action="vc-listen">▶ Écouter</button><button type="button" class="vr-cancel" data-action="vc-redo">↺ Refaire</button><button type="button" class="vr-send" data-action="vc-send"' + (ok ? "" : " disabled") + ">✓ Envoyer</button>";
     if (msg != null) $("vr-tx").textContent = msg;
+    $("vr-prog").classList.toggle("on", mode === "review" && !!(vc && vc.url));
+    if (mode === "review") vcProg();
     bar.classList.add("open");
   }
   function vcText() { return vc ? (window.__vcFakeTx || (vc.acc + " " + vc.fin + " " + vc.tmp)).replace(/\s+/g, " ").trim().slice(0, 1000) : ""; }
@@ -4395,12 +4397,21 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     vcBar("review", msg);
     $("vr-time").textContent = fmtT(me.dur || 0);
   }
+  function vcProg() {
+    var me = vc, a = me && me.audio, d = (a && isFinite(a.duration) && a.duration) || (me && me.dur) || 0, t = a ? a.currentTime : 0;
+    var f = $("vr-fill"); if (f) f.style.width = (d ? Math.min(100, t / d * 100) : 0) + "%";
+    var pt = $("vr-pt"); if (pt) pt.textContent = fmtT(Math.floor(t)) + " / " + fmtT(Math.round(d));
+    var b = document.querySelector('#vrec-bar [data-action="vc-listen"]'); if (b) b.textContent = a && !a.paused ? "❚❚ Pause" : "▶ Écouter";
+  }
   function vcListen() {
     var me = vc; if (!me || !me.url) return;
-    if (me.audio && !me.audio.paused) { me.audio.pause(); return; }
-    me.audio = me.audio || new Audio(me.url);
-    try { me.audio.currentTime = 0; } catch (e) {}
-    me.audio.play().catch(function () { showBanner("Lecture impossible."); });
+    if (!me.audio) {
+      me.audio = new Audio(me.url);
+      ["timeupdate", "play", "pause", "loadedmetadata"].forEach(function (ev) { me.audio.addEventListener(ev, function () { if (vc === me) vcProg(); }); });
+      me.audio.addEventListener("ended", function () { try { me.audio.currentTime = 0; } catch (e) {} if (vc === me) vcProg(); });
+    }
+    if (!me.audio.paused) { me.audio.pause(); return; }
+    me.audio.play().then(vcProg).catch(function () { showBanner("Lecture impossible."); });
   }
   function vcRedo() { if (!vc) return; var pid = vc.pid; vcStop(false); vcStart(pid); }
   function vcSend() {
@@ -4420,11 +4431,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function vcPlay(btn) {
     var src = btn.dataset.src;
-    if (vcAudio && vcAudio._btn === btn && !vcAudio.paused) { vcAudio.pause(); return; }
+    if (vcAudio && vcAudio._btn === btn) { if (vcAudio.paused) vcAudio.play().catch(function () {}); else vcAudio.pause(); return; }
     if (vcAudio) { try { vcAudio.pause(); } catch (e) {} }
     var a = new Audio(src); a._btn = btn; vcAudio = a;
     var set = function (on) { btn.classList.toggle("playing", on); btn.querySelector(".vp").textContent = on ? "❚❚" : "▶"; };
-    a.onplay = function () { set(true); }; a.onpause = a.onended = function () { set(false); };
+    var bar = btn.querySelector(".vt"), tm = btn.querySelector(".vtm"), d0 = parseFloat(tm && tm.dataset.d) || 0;
+    var prog = function () { var d = (isFinite(a.duration) && a.duration) || d0; if (bar) bar.style.width = (d ? Math.min(100, a.currentTime / d * 100) : 0) + "%"; if (tm) tm.textContent = fmtT(Math.floor(a.currentTime)) + " / " + fmtT(Math.round(d)); };
+    a.ontimeupdate = prog;
+    a.onplay = function () { set(true); prog(); }; a.onpause = function () { set(false); };
+    a.onended = function () { set(false); if (bar) bar.style.width = "0%"; if (tm) tm.textContent = fmtT(d0); };
     a.play().catch(function () { set(false); showBanner("Lecture impossible."); });
   }
   /* ---------- Identifier des personnes sur une photo ou une vidéo ---------- */
