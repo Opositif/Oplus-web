@@ -269,8 +269,8 @@ html:has(#auth-screen.open),html:has(#auth-screen.open) body{overflow:hidden!imp
 .cms-card button{height:52px;border-radius:14px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text);border:1px solid var(--border)}
 .cms-card .cms-rep{color:#dc2626}
 .pf-other>button{white-space:nowrap;padding-left:12px!important;padding-right:12px!important}
-.spy-btn{display:inline-flex;align-items:center;justify-content:center;min-width:46px;border-radius:18px!important;font-size:18px;filter:grayscale(1);opacity:.75}
-.spy-btn.on{filter:none;opacity:1;background:rgba(236,72,153,.22)!important;border:1.5px solid #ec4899!important;box-shadow:0 0 12px rgba(236,72,153,.55)}
+.spy-btn{display:inline-flex;align-items:center;justify-content:center;min-width:46px;border-radius:18px!important;font-size:18px;background:rgba(236,72,153,.16)!important;border:1.5px solid rgba(236,72,153,.55)!important}
+.spy-btn.on{background:#ec4899!important;box-shadow:0 0 16px rgba(236,72,153,.55)}
 .gift-btn{display:inline-flex;align-items:center;justify-content:center;min-width:46px;border-radius:18px!important;background:rgba(249,115,22,.16)!important;color:#f97316!important;border:1.5px solid rgba(249,115,22,.55)!important}
 .gift-btn.on{background:#f97316!important;color:#fff!important;box-shadow:0 0 16px rgba(249,115,22,.5)}
 .gift-card{background:var(--surface);border-top-left-radius:24px;border-top-right-radius:24px;border:1px solid var(--border);gap:12px!important}
@@ -1572,7 +1572,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 64";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 65";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -5188,7 +5188,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ? '<div class="pl-head"><div class="pl-av" style="background:conic-gradient(#fde68a,#f59e0b,#fff7c2,#d97706,#fde68a)"><span>' + ini + '</span></div><h3>O+</h3><p><b>0,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(234,179,8,.06));border:1px solid rgba(245,158,11,.4)"><span style="font-size:26px">✨</span><div><b>100 000 positrons par an</b><small>8 334 versés chaque mois, comme un salaire</small></div></div>' +
         '<div class="pl-list">' + row("🎤", "Vocaux dans les commentaires", "30 s, vérifiés avant envoi : une première sur un réseau social") + row("👑", "Anneau doré autour de ta photo") + row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") +
-        row("🛍️", "Positrons achetés ×10", "un zéro de plus : 1 € = 10 000 ✨ au lieu de 1 000") + row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
+        row("🥷", "Mode espion", "bouton ninja sur un profil : sois alerté de ses likes, commentaires, publications et partages (une personne à la fois)") + row("🛍️", "Positrons achetés ×10", "un zéro de plus : 1 € = 10 000 ✨ au lieu de 1 000") + row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
         row("🎛️", "Colore tes sections", "et toute l’appli suit ta couleur") + row("🤫", "Lecture discrète", "lis tes messages sans afficher « Vu »") + row("✍️", "Verbe jusqu’à 1 000 lettres") + "</div>"
       : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">✨</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
@@ -5568,6 +5568,18 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("idea-body").innerHTML = '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">💡 Boîte à idées</h3><p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Une suggestion pour améliorer Opositif ? Dis-nous tout (reste positif 😊).</p><textarea class="fld" id="idea-text" rows="5" maxlength="500" placeholder="Mon idée…"></textarea><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="idea-submit">Envoyer mon idée</button>';
     openModal("modal-idea-backdrop");
   }
+  function openQuestion() {
+    $("idea-body").innerHTML = '<h3 style="font-size:17px;font-weight:900;margin-bottom:6px">❓ Boîte à questions</h3><p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Une question sur Opositif ? Écris-la ici : l’équipe te répondra en message.</p><textarea class="fld" id="question-text" rows="5" maxlength="500" placeholder="Ma question…"></textarea><button type="button" class="btn-dark" style="width:100%;padding:12px" data-action="question-submit">Envoyer ma question</button>';
+    openModal("modal-idea-backdrop");
+  }
+  function submitQuestion() {
+    var tx = ($("question-text").value || "").trim(); if (tx.length < 5) { showBanner("Écris ta question en quelques mots."); return; }
+    aiGate(tx).then(function (ok) {
+      if (!ok) return;
+      state.ideas = state.ideas || []; state.ideas.unshift({ id: newCid(), text: tx, txt: "QUESTION", q: 1, at: Date.now(), status: "reçue" });
+      persistState(); closeModal("modal-idea-backdrop"); showBanner("Question envoyée ✓ On te répond en message.");
+    });
+  }
   function submitIdea() {
     var tx = ($("idea-text").value || "").trim(); if (tx.length < 5) { showBanner("Écris ton idée en quelques mots."); return; }
     aiGate(tx).then(function (ok) {
@@ -5607,6 +5619,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<button type="button" class="set-btn" data-action="logout">🚪 Se déconnecter (' + esc((state.users[ME_ID]||{}).handle || "") + ') <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="open-login">🎁 Récompenses de connexion <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="open-idea">💡 Boîte à idées <span>›</span></button>' +
+      '<button type="button" class="set-btn" data-action="open-question">❓ Boîte à questions <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="go-screen" data-target="admin">🛠️ Espace modération <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="legal-open">⚖️ Informations légales <span>›</span></button>' +
       '<button type="button" class="set-btn" data-action="invite-friends">🎁 Inviter des amis <span>›</span></button>' +
@@ -8569,6 +8582,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "appeal-submit") { submitAppeal(); return; }
       if (act === "open-idea") { openIdea(); return; }
       if (act === "idea-submit") { submitIdea(); return; }
+      if (act === "open-question") { openQuestion(); return; }
+      if (act === "question-submit") { submitQuestion(); return; }
       if (act === "adm-report") {
         var rr = (state.reports || []).filter(function (x) { return x.id === tr.dataset.id; })[0]; if (!rr) return;
         if (tr.dataset["do"] === "remove" && rr.pid) { state.posts = state.posts.filter(function (p) { return p.id !== rr.pid && p.sourceId !== rr.pid; }); rr.status = "contenu retiré"; }
@@ -9958,7 +9973,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     ]).then(function (res) {
       if (res[0].error) mlog("Signalements non chargés : " + sbErrMsg(res[0].error));
       var reps = (res[0].data || []).sort(function (a, b) { return (b.prio ? 1 : 0) - (a.prio ? 1 : 0); }), logs = (res[1].data || []), fbOk = !res[2].error, fb = res[2].data || [];
-      var apps = fb.filter(function (x) { return x.kind === "appeal"; }), ideas = fb.filter(function (x) { return x.kind === "idea"; }).sort(function (a, b) { return (b.weight || 1) - (a.weight || 1); });
+      var apps = fb.filter(function (x) { return x.kind === "appeal"; }), ques = fb.filter(function (x) { return x.kind === "idea" && x.context === "QUESTION"; }), ideas = fb.filter(function (x) { return x.kind === "idea" && x.context !== "QUESTION"; }).sort(function (a, b) { return (b.weight || 1) - (a.weight || 1); });
       var fbAuthors = {}; fb.forEach(function (x) { fbAuthors[x.author] = 1; });
       var miss = Object.keys(fbAuthors).filter(function (id) { return !state.users[sbLocal(id)]; });
       var profP = miss.length ? SB.from("profiles").select("id,handle,name").in("id", miss.slice(0, 150)).then(function (r) { ((r && r.data) || []).forEach(function (p) { var id = sbLocal(p.id); state.users[id] = Object.assign(state.users[id] || { id: id, bio: "" }, { name: p.name, handle: "@" + p.handle }); }); }).catch(function () {}) : null;
@@ -9990,6 +10005,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             return '<div class="adm-row' + (x.status === "lu" ? '" style="opacity:.6' : "") + '">' + (x.weight > 1 ? '<span class="st-pill-wait">×' + x.weight + " O++</span> " : "") + esc(x.body) + '<div style="color:var(--muted)">' + (u ? esc(u.name) + " " + esc(u.handle || "") + " · " : "") + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
               (x.status === "nouveau" ? '<div class="actions"><button type="button" class="btn-soft" data-action="sba-fb" data-id="' + x.id + '" data-st="lu">✓ Marquer comme lue</button></div>' : "") + "</div>";
           }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucune idée pour l’instant.</div>')) +
+          card("❓ Questions (" + ques.filter(function (x) { return x.status === "nouveau"; }).length + " à lire)", ques.length ? ques.map(function (x) {
+            var u = state.users[sbLocal(x.author)];
+            return '<div class="adm-row' + (x.status === "lu" ? '" style="opacity:.6' : "") + '">' + esc(x.body) + '<div style="color:var(--muted)">' + (u ? esc(u.name) + " " + esc(u.handle || "") + " · " : "") + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
+              '<div class="actions"><button type="button" class="btn-soft" data-action="open-dm" data-uid="' + esc(sbLocal(x.author)) + '">💬 Répondre en message</button>' + (x.status === "nouveau" ? '<button type="button" class="btn-soft" data-action="sba-fb" data-id="' + x.id + '" data-st="lu">✓ Marquer comme lue</button>' : "") + "</div></div>";
+          }).join("") : '<div style="color:var(--muted);font-size:12.5px;margin-top:4px">Aucune question pour l’instant.</div>') +
           card("🤖 Décisions récentes (IA et modérateurs)", logs.length ? logs.map(function (x) {
             return '<div class="adm-row">' + (x.by_ai ? "🤖 IA" : "🛡️ Modérateur") + " · <b>" + esc(x.action) + "</b> · " + esc(x.target_type) + (x.reason ? " — " + esc(x.reason) : "") +
               '<div style="color:var(--muted)">' + new Date(x.created_at).toLocaleString("fr-FR") + "</div>" +
