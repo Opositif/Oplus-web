@@ -1575,7 +1575,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 68";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 69";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3406,10 +3406,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
     ["affin", "tagAff"].forEach(function (n) { var o = state[n]; if (!o) return; var ks = Object.keys(o); if (ks.length > 400) ks.sort(function (a, b) { return Math.abs(o[a]) - Math.abs(o[b]); }).slice(0, ks.length - 400).forEach(function (k) { delete o[k]; }); });
   }
+  function srvView(post) { if (post && window.__oplusView && post.uid !== ME_ID && String(post.uid).indexOf("ai_") !== 0) window.__oplusView(post.id); }
   function seenMark(post) {
+    srvView(post);
     if (!post || post.uid === ME_ID) return;
     var S = state.seenP = state.seenP || {}; S[post.id] = (S[post.id] || 0) + 1;
-    if (window.__oplusView && post._r && String(post.uid).indexOf("ai_") !== 0) window.__oplusView(post.id);
     var ks = Object.keys(S); if (ks.length > 4000) ks.slice(0, 1000).forEach(function (k) { delete S[k]; });
   }
   function rankJitter(id) { var h = RANK_SEED; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000; }
@@ -3848,7 +3849,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   
   function bumpViewOnce(post) {
-    if (!post) return; state.rewarded = state.rewarded || {};
+    if (!post) return; srvView(post); state.rewarded = state.rewarded || {};
     var k = "view:" + post.id + ":" + dayKey(); if (state.rewarded[k]) return; state.rewarded[k] = 1;
     bumpInterest(post.caption, 1); seenMark(post);
     if (post.uid !== ME_ID && !post._r) post.views = (post.views || 0) + 1;
@@ -9234,7 +9235,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     viewT = setTimeout(function () {
       var ids = Object.keys(viewQ); viewQ = {}; if (!ids.length) return;
       SB.from("post_views").upsert(ids.map(function (k) { return { post_id: k }; }), { onConflict: "post_id,viewer", ignoreDuplicates: true }).then(function (r) {
-        if (r && r.error && !/duplicate|23505/.test(r.error.message || r.error.code || "")) { mlog("Vues : " + sbErrMsg(r.error)); return; }
+        if (r && r.error && !/duplicate|23505/.test(r.error.message || r.error.code || "")) { mlog("Vues : " + sbErrMsg(r.error)); window.__oplusViewErr = sbErrMsg(r.error); return; }
         ids.forEach(function (k) { V[k] = 1; var po = (state.posts || []).filter(function (x) { return x.id === k; })[0]; if (po) po.views = (po.views || 0) + 1; });
         var ks = Object.keys(V); if (ks.length > 5000) ks.slice(0, 1500).forEach(function (k) { delete V[k]; });
         persistState();
