@@ -1575,7 +1575,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 70";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 71";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -4120,6 +4120,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ["Lecture HEVC (iPhone)", can('video/mp4; codecs="hvc1"')],
       ["Lecture WebM", can("video/webm")],
       ["Compression vidéo", rm ? "✅ " + rm.split(";")[0] : "❌ indisponible"],
+      ["Vues (vues / envoyées / reçues)", window.__oplusViewStat ? window.__oplusViewStat.calls + " / " + window.__oplusViewStat.sent + " / " + window.__oplusViewStat.ok + (window.__oplusViewStat.err ? " · erreur : " + window.__oplusViewStat.err : "") : "serveur non branché"],
       ["Appareil", (navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/) || ["?"])[0] + (IN_ARTIFACT ? " · aperçu Claude" : "")]
     ];
     $("acc-modal-body").innerHTML = '<div class="warn-head">🩺</div><h3 style="font-size:18px;font-weight:900;text-align:center;margin:4px 0 10px">Diagnostic photos et vidéos</h3>' +
@@ -9079,7 +9080,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_KEY = "sb_publishable_ziJklUmRxUVzPwnNEJvUJg_3PfwblM3"; /* clé publique : normale dans l'appli. Jamais la clé « secret ». */
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
-  var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "viewSent", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
+  var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "viewSent2", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
     "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
@@ -9228,19 +9229,27 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   /* vues (v20.sql) : une par personne et par publication, envoyées par petits paquets */
   var viewQ = {}, viewT = null;
+  window.__oplusViewStat = { calls: 0, sent: 0, ok: 0, err: "" };
   window.__oplusView = function (id) {
-    if (!SB || !SBU || !id) return;
-    var V = state.viewSent = state.viewSent || {}; if (V[id] || viewQ[id]) return;
+    window.__oplusViewStat.calls++;
+    if (!SB || !SBU || !id) { window.__oplusViewStat.err = "pas connecté au serveur"; return; }
+    var V = state.viewSent2 = state.viewSent2 || {}; if (V[id] || viewQ[id]) return;
     viewQ[id] = 1; if (viewT) return; // pas de minuterie relancée à chaque appel : le paquet part toujours
     viewT = setTimeout(function () {
       viewT = null;
       var ids = Object.keys(viewQ); viewQ = {}; if (!ids.length) return;
-      SB.from("post_views").upsert(ids.map(function (k) { return { post_id: k, viewer: SBU }; }), { onConflict: "post_id,viewer", ignoreDuplicates: true, defaultToNull: false }).then(function (r) {
-        if (r && r.error && !/duplicate|23505/.test(r.error.message || r.error.code || "")) { mlog("Vues : " + sbErrMsg(r.error)); window.__oplusViewErr = sbErrMsg(r.error); return; }
-        ids.forEach(function (k) { V[k] = 1; var po = (state.posts || []).filter(function (x) { return x.id === k; })[0]; if (po) po.views = (po.views || 0) + 1; });
-        var ks = Object.keys(V); if (ks.length > 5000) ks.slice(0, 1500).forEach(function (k) { delete V[k]; });
-        persistState();
-      }, function (e) { mlog("Vues : " + sbErrMsg(e)); });
+      var VS = window.__oplusViewStat;
+      ids.forEach(function (k) {
+        VS.sent++;
+        SB.from("post_views").insert({ post_id: k, viewer: SBU }).then(function (r) {
+          var e = r && r.error, dup = e && /duplicate|23505|409/.test(String(e.code || "") + " " + (e.message || ""));
+          if (e && !dup) { VS.err = (e.code ? e.code + " " : "") + sbErrMsg(e); mlog("Vues : " + VS.err); return; }
+          VS.ok++; V[k] = 1;
+          if (!dup) { var po = (state.posts || []).filter(function (x) { return x.id === k; })[0]; if (po) po.views = (po.views || 0) + 1; }
+          var ks = Object.keys(V); if (ks.length > 5000) ks.slice(0, 1500).forEach(function (j) { delete V[j]; });
+          persistState();
+        }, function (e) { VS.err = sbErrMsg(e); mlog("Vues : " + VS.err); });
+      });
     }, 1500);
   };
   function sbPullViews(ids) {
