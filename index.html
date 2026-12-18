@@ -630,7 +630,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .cm-voice{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:5px 12px 5px 6px;font-weight:800;font-size:12.5px;color:var(--text);margin:4px 0 2px;vertical-align:middle}
 .cm-voice .vp{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px}
 .cm-voice .vw{display:inline-flex;gap:2px;align-items:center;height:16px}.cm-voice .vw i{width:3px;border-radius:2px;background:#a78bfa;display:block}
-.cm-voice.playing .vw i{animation:vwave .9s ease-in-out infinite alternate}.cm-voice.playing .vw i:nth-child(2n){animation-delay:.3s}
+.cm-voice .vw{height:22px}.cm-voice .vw i{background:rgba(167,139,250,.35);transition:background .15s}.cm-voice .vw i.on{background:#c4b5fd}
 @keyframes vwave{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
 .cm-vtx{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:1px}
 #vrec-bar{position:fixed;left:0;right:0;bottom:0;z-index:150;max-width:520px;margin:0 auto;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -10px 30px rgba(0,0,0,.18);border-radius:20px 20px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:none}
@@ -640,7 +640,7 @@ body.on-flash #floating-home-btn{left:auto!important;right:14px;transform:none}
 .vr-time{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}.vr-max{color:var(--muted);font-size:12px;font-weight:700}
 .vr-tx{min-height:38px;max-height:90px;overflow:auto;margin:10px 0;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:13px;color:var(--muted);font-style:italic}
 .vr-row{display:flex;justify-content:space-between;gap:10px}.vr-row button{flex:1;padding:11px;border-radius:999px;font-weight:900;font-size:14px}
-.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}.vr-send:disabled{opacity:.4}.vr-prog{display:none;align-items:center;gap:10px;margin:-2px 2px 10px}.vr-prog.on{display:flex}.vr-track{flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;cursor:pointer}.vr-track i{display:block;height:100%;width:0;background:#7c3aed;border-radius:99px}#vr-pt{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}.cm-voice{position:relative;overflow:hidden}.cm-voice .vt{position:absolute;left:0;bottom:0;height:3px;width:0;background:#a78bfa}.cm-voice .vtm{font-variant-numeric:tabular-nums}.vr-row{gap:8px}.vr-row button{font-size:13.5px;padding:11px 6px}.vr-row button[aria-label="Supprimer"]{flex:0 0 46px}
+.vr-cancel{background:var(--surface-2);color:var(--text)}.vr-send{background:#7c3aed;color:#fff}.vr-send:disabled{opacity:.4}#mention-pop{position:fixed;z-index:9500;display:none;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.45);padding:6px;max-height:300px;overflow-y:auto}#mention-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:12px;text-align:left;color:var(--text)}#mention-pop button:active{background:var(--surface-2)}#mention-pop .mp-av .avatar-circle{width:34px;height:34px;font-size:14px}#mention-pop .mp-tx{display:flex;flex-direction:column;min-width:0}#mention-pop .mp-tx b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mention-pop .mp-tx small{font-size:12px;color:var(--muted)}.vr-prog{display:none;align-items:center;gap:10px;margin:-2px 2px 10px}.vr-prog.on{display:flex}.vr-wave{flex:1;display:flex;align-items:center;justify-content:space-between;height:30px;gap:2px}.vr-wave i{flex:1;max-width:5px;border-radius:3px;background:rgba(124,58,237,.3);transition:background .15s}.vr-wave i.on{background:#8b5cf6}#vr-pt{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}.cm-voice{position:relative;overflow:hidden}.cm-voice .vt{position:absolute;left:0;bottom:0;height:3px;width:0;background:#a78bfa}.cm-voice .vtm{font-variant-numeric:tabular-nums}.vr-row{gap:8px}.vr-row button{font-size:13.5px;padding:11px 6px}.vr-row button[aria-label="Supprimer"]{flex:0 0 46px}
 .fol-btn{background:#2563eb;color:#fff;font-weight:800;font-size:12.5px;padding:7px 15px;border-radius:10px;white-space:nowrap;flex-shrink:0;line-height:1.2}.fol-btn.on{background:var(--surface-2);color:var(--text)}.fol-btn.sm{padding:4px 10px;font-size:11.5px;border-radius:8px}.pa-wrap{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-right:38px}.pa-wrap .post-author-row{margin-bottom:0;min-width:0}.fl-auth-row{display:flex;align-items:center;gap:8px}.fl-fol{border:1.5px solid rgba(255,255,255,.9);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:8px;text-shadow:none;background:rgba(0,0,0,.15)}.fl-fol.on{opacity:.75}
 .people-row{padding-left:6px!important;padding-right:2px}.liked-by .u-link{font:inherit;color:inherit;padding:0;background:none}.liked-by .lb-av{padding:2px;flex-shrink:0}
 .people-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
@@ -1224,7 +1224,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     </section>
   </main>
 
-  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · tu pourras l’écouter avant d’envoyer</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-prog" id="vr-prog"><div class="vr-track"><i id="vr-fill"></i></div><span id="vr-pt">0:00</span></div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
+  <div id="vrec-bar" role="dialog" aria-label="Vocal"><div class="vr-top"><span class="vr-dot"></span><span class="vr-time" id="vr-time">0:00</span><span class="vr-max">/ 0:30 · tu pourras l’écouter avant d’envoyer</span></div><div class="vr-tx" id="vr-tx">Parle, ton texte s’écrit ici…</div><div class="vr-prog" id="vr-prog"><div class="vr-wave" id="vr-wave"></div><span id="vr-pt">0:00</span></div><div class="vr-row"><button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">✓ Envoyer</button></div></div>
   <div id="tag-sheet" role="dialog" aria-label="Identifier des personnes">
     <div class="tg-top"><button type="button" data-action="tag-cancel">Annuler</button><b>Identifier des personnes</b><button type="button" class="tg-ok" data-action="tag-ok">OK ✓</button></div>
     <div class="tg-stage"><div class="tg-media" id="tg-media"></div></div>
@@ -1570,7 +1570,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "17/12 · 61";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 62";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3215,7 +3215,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (editingComment === key) {
       return '<form class="comment-edit-form" data-edit-pid="' + esc(post.id) + '" data-edit-cid="' + esc(c.id) + '"><input type="text" value="' + esc(c.text) + '" maxlength="280" required /><button type="submit">OK</button><button type="button"' + at + ' data-cact="cancel">✕</button></form>';
     }
-    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + "" + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + [6, 12, 9, 15, 7, 13, 10, 5, 11, 8].map(function (h) { return '<i style="height:' + h + 'px"></i>'; }).join("") + "</span>" + '<span class="vtm" data-d="' + (c.dur || 0) + '">' + fmtT(c.dur || 0) + '</span><i class="vt"></i></button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
+    return '<div class="comment-bubble' + (isReply ? " reply" : "") + '" ' + 'data-lp-pid="' + esc(post.id) + '" data-lp-cid="' + esc(c.id) + '" data-lp-uid="' + esc(c.uid) + '"' + (mine ? ' data-lp-mine="1"' : "") + '><div class="cm-text">' + (c.replyTo ? '<span class="cm-to cm-' + post.cat + '">↩ ' + esc(c.replyTo) + "</span> " : "") + '<b><button type="button" class="cm-au" data-action="open-profile" data-uid="' + esc(c.uid) + '">' + esc(cu.name) + "</button>" + vMark(c.uid) + "" + " :</b> " + (c.voice ? '<br><button type="button" class="cm-voice" data-action="vc-play" data-src="' + esc(c.voice) + '"><span class="vp">▶</span><span class="vw">' + vWave(c.id, 26) + "</span>" + '<span class="vtm" data-d="' + (c.dur || 0) + '">' + fmtT(c.dur || 0) + '</span></button><div class="cm-vtx">« ' + esc(c.text) + " »</div>" : mentionize(esc(c.text))) + (c.edited ? ' <span class="cm-edited">(modifié)</span>' : "") + "</div>" +
       '<div class="cm-actions"><button type="button" class="cm-btn pa' + (liked ? " liked" : "") + '"' + at + ' data-cact="like" aria-label="J’aime">' + paIcon("like", liked) + (likes.length ? likes.length : "") + "</button>" +
       '<button type="button" class="cm-btn pi" data-action="comment-reply" data-pid="' + esc(post.id) + '" data-cid="' + esc(c.id) + '" aria-label="Répondre">' + paIcon("re", replied) + "</button>" +
       (mine && !c.voice ? '<button type="button" class="cm-btn pi"' + at + ' data-cact="edit" aria-label="Modifier">' + paIcon("ed", !!c.edited) + "</button>" : "") +
@@ -3404,7 +3404,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function seenMark(post) {
     if (!post || post.uid === ME_ID) return;
     var S = state.seenP = state.seenP || {}; S[post.id] = (S[post.id] || 0) + 1;
-    var ks = Object.keys(S); if (ks.length > 900) ks.slice(0, 300).forEach(function (k) { delete S[k]; });
+    var ks = Object.keys(S); if (ks.length > 4000) ks.slice(0, 1000).forEach(function (k) { delete S[k]; });
   }
   function rankJitter(id) { var h = RANK_SEED; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000; }
   function persoScore(p) {
@@ -3423,7 +3423,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (fm.indexOf("photos") > -1 && p.mediaType === "image") sc += 12;
       if (fm.indexOf("textes") > -1 && p.cat === "verbe") sc += 12;
     }
-    var seen = (state.seenP || {})[p.id]; if (seen && p.uid !== ME_ID) sc -= 22 * Math.min(3, seen); // déjà vu : laisse la place au nouveau
+    var seen = (state.seenP || {})[p.id]; if (seen && p.uid !== ME_ID) sc -= 600 + 40 * Math.min(3, seen); // déjà vu : passe après tout ce que tu n’as pas encore vu
     if ((p.likes || []).indexOf(ME_ID) > -1) sc -= 8;
     if (isPlusUser(p.uid)) sc += 200;
     sc += slBoost(p);
@@ -4399,7 +4399,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function vcProg() {
     var me = vc, a = me && me.audio, d = (a && isFinite(a.duration) && a.duration) || (me && me.dur) || 0, t = a ? a.currentTime : 0;
-    var f = $("vr-fill"); if (f) f.style.width = (d ? Math.min(100, t / d * 100) : 0) + "%";
+    var w = $("vr-wave"); if (w) { if (w._for !== me) { w._for = me; w.innerHTML = vWave(me.t0 || 1, 38); } vWaveSet(w.querySelectorAll("i"), d ? t / d : 0); }
     var pt = $("vr-pt"); if (pt) pt.textContent = fmtT(Math.floor(t)) + " / " + fmtT(Math.round(d));
     var b = document.querySelector('#vrec-bar [data-action="vc-listen"]'); if (b) b.textContent = a && !a.paused ? "❚❚ Pause" : "▶ Écouter";
   }
@@ -4429,17 +4429,24 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       showBanner("🎤 Vocal publié");
     }).catch(function () { showBanner("Envoi du vocal impossible."); });
   }
+  /* onde du vocal (façon Instagram) : les barres s’allument au fur et à mesure de l’écoute */
+  function vWave(seed, n) {
+    var h = 7; for (var k = 0; k < String(seed).length; k++) h = (h * 31 + String(seed).charCodeAt(k)) | 0;
+    var out = ""; for (var i = 0; i < n; i++) { h = (h * 1103515245 + 12345) | 0; var r = ((h >>> 8) % 1000) / 1000; var env = 0.55 + 0.45 * Math.sin(Math.PI * (i + 0.5) / n); out += '<i style="height:' + Math.round(4 + r * 16 * env + 2) + 'px"></i>'; }
+    return out;
+  }
+  function vWaveSet(bars, pct) { var k = Math.round(Math.max(0, Math.min(1, pct)) * bars.length); for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("on", i < k); }
   function vcPlay(btn) {
     var src = btn.dataset.src;
     if (vcAudio && vcAudio._btn === btn) { if (vcAudio.paused) vcAudio.play().catch(function () {}); else vcAudio.pause(); return; }
     if (vcAudio) { try { vcAudio.pause(); } catch (e) {} }
     var a = new Audio(src); a._btn = btn; vcAudio = a;
     var set = function (on) { btn.classList.toggle("playing", on); btn.querySelector(".vp").textContent = on ? "❚❚" : "▶"; };
-    var bar = btn.querySelector(".vt"), tm = btn.querySelector(".vtm"), d0 = parseFloat(tm && tm.dataset.d) || 0;
-    var prog = function () { var d = (isFinite(a.duration) && a.duration) || d0; if (bar) bar.style.width = (d ? Math.min(100, a.currentTime / d * 100) : 0) + "%"; if (tm) tm.textContent = fmtT(Math.floor(a.currentTime)) + " / " + fmtT(Math.round(d)); };
+    var bars = btn.querySelectorAll(".vw i"), tm = btn.querySelector(".vtm"), d0 = parseFloat(tm && tm.dataset.d) || 0;
+    var prog = function () { var d = (isFinite(a.duration) && a.duration) || d0; vWaveSet(bars, d ? a.currentTime / d : 0); if (tm) tm.textContent = fmtT(Math.floor(a.currentTime)) + " / " + fmtT(Math.round(d)); };
     a.ontimeupdate = prog;
     a.onplay = function () { set(true); prog(); }; a.onpause = function () { set(false); };
-    a.onended = function () { set(false); if (bar) bar.style.width = "0%"; if (tm) tm.textContent = fmtT(d0); };
+    a.onended = function () { set(false); vWaveSet(bars, 0); if (tm) tm.textContent = fmtT(d0); };
     a.play().catch(function () { set(false); showBanner("Lecture impossible."); });
   }
   /* ---------- Identifier des personnes sur une photo ou une vidéo ---------- */
@@ -5265,6 +5272,41 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     document.addEventListener("touchend", end, true); document.addEventListener("touchcancel", end, true); document.addEventListener("mouseup", end, true);
     document.addEventListener("click", function (e) { if (fired) { var fa = fired; fired = false; if (fa === true || Date.now() - fa > 1000) return; e.stopPropagation(); e.preventDefault(); } }, true);
   }
+  /* ---------- @ : liste des profils qui s’affiche quand on écrit @ (commentaires, Verbe, légendes, messages) ---------- */
+  var MENTION_SEL = ".comment-input-form input, #verbe-textarea, #studio-caption-input, #dm-text-input, #story-reply-input";
+  var mentionSt = null;
+  function mentionNorm(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function mentionClose() { var pop = $("mention-pop"); if (pop) pop.style.display = "none"; mentionSt = null; }
+  function mentionUpdate(el) {
+    var pos = el.selectionStart == null ? el.value.length : el.selectionStart, before = el.value.slice(0, pos);
+    var m = /(^|[^\w@])@([A-Za-z0-9._\u00C0-\u017F]{0,20})$/.exec(before); if (!m) { mentionClose(); return; }
+    var q = mentionNorm(m[2]), fol = state.following || [];
+    var list = Object.keys(state.users).map(function (k) { return state.users[k]; }).filter(function (u) {
+      if (!u || !u.id || !u.handle || isMe(u.id) || isBlocked(u.id)) return false;
+      if (!q) return fol.indexOf(u.id) > -1;
+      return mentionNorm(u.handle).replace(/^@/, "").indexOf(q) === 0 || mentionNorm(u.name).split(/\s+/).some(function (w) { return w.indexOf(q) === 0; });
+    }).sort(function (a, b) { return (fol.indexOf(b.id) > -1) - (fol.indexOf(a.id) > -1) || a.name.localeCompare(b.name); }).slice(0, 6);
+    if (!list.length) { mentionClose(); return; }
+    var pop = $("mention-pop");
+    if (!pop) { pop = document.createElement("div"); pop.id = "mention-pop"; document.body.appendChild(pop);
+      pop.addEventListener("pointerdown", function (e) { var b = e.target.closest("[data-mh]"); if (!b) return; e.preventDefault(); mentionPick(b.getAttribute("data-mh")); }); }
+    mentionSt = { el: el, start: pos - m[2].length - 1, end: pos };
+    pop.innerHTML = list.map(function (u) { return '<button type="button" data-mh="' + esc(u.handle.replace(/^@/, "")) + '"><span class="mp-av">' + avatarHtml(u.id) + '</span><span class="mp-tx"><b>' + esc(u.name) + vMark(u.id) + "</b><small>" + esc(u.handle) + "</small></span></button>"; }).join("");
+    pop.style.display = "block";
+    var r = el.getBoundingClientRect(), w = Math.max(240, Math.min(r.width, 420)), left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    pop.style.width = w + "px"; pop.style.left = left + "px";
+    var hgt = pop.offsetHeight; pop.style.top = (r.top - hgt - 6 > 8 ? r.top - hgt - 6 : r.bottom + 6) + "px";
+  }
+  function mentionPick(handle) {
+    var st = mentionSt; if (!st) return; var el = st.el, v = el.value;
+    var ins = "@" + handle + " "; el.value = v.slice(0, st.start) + ins + v.slice(st.end);
+    var c = st.start + ins.length; try { el.focus(); el.setSelectionRange(c, c); } catch (e) {}
+    mentionClose(); try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+  }
+  document.addEventListener("input", function (e) { var el = e.target; if (el && el.matches && el.matches(MENTION_SEL)) { try { mentionUpdate(el); } catch (er) {} } }, true);
+  document.addEventListener("focusout", function (e) { if (e.target && e.target.matches && e.target.matches(MENTION_SEL)) setTimeout(function () { if (mentionSt && document.activeElement !== mentionSt.el) mentionClose(); }, 200); }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mentionSt) mentionClose(); }, true);
+  window.addEventListener("scroll", function () { if (mentionSt) { try { mentionUpdate(mentionSt.el); } catch (e) {} } }, true);
   function isBlocked(uid) { return (state.blocked || []).indexOf(uid) > -1; }
   function startOnboarding() { if (!state.session) { showAuth(); return; } if (!state.consent) openConsent(); else if (!state.onboarded) openInterests(); }
   function openConsent() { $("cs-age").checked = false; $("cs-cgu").checked = false; $("cs-pers").checked = false; $("cs-pers-row").style.display = state.ageInfo && state.ageInfo.minor ? "none" : ""; openModal("modal-consent-backdrop"); }
@@ -5538,7 +5580,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Visibilité du compte</b><div style="font-size:12px;color:var(--muted)">Public ou réservé aux abonnés</div></div><button type="button" class="btn-soft" data-action="toggle-privacy">' + (state.isPrivate ? "🔒 Privé" : "🌐 Public") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto", "fr:Français", "en:English", "es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
-      '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div></div>" +
+      '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "0,99 €/mois") + "</button></div></div>" +
       (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>🤫 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · O+</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
       modCardHtml() + appealsCardHtml() + blockedCardHtml() +
       interestsCardHtml() + '<button type="button" class="set-btn" data-action="open-interests">🎯 Choisir mes centres d’intérêt <span>›</span></button>' +
@@ -6182,7 +6224,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var transBtn = loc.canToggle
       ? '<button type="button" class="translate-link" data-action="post-act" data-paction="toggle-lang" data-pid="' + esc(post.id) + '">' + (loc.showingRaw ? "🌐 Traduire" : "🌐 Traduit auto · Voir l’original") + "</button>" : "";
     var comments = full ? commentsHtml(post) : commentsPreviewHtml(post);
-    return '<article class="post-card">' + repostBadge + postMenuHtml(post) +
+    return '<article class="post-card" data-sp="' + esc(post.id) + '">' + repostBadge + postMenuHtml(post) +
       '<div class="pa-wrap"><button type="button" class="post-author-row" data-action="open-profile" data-uid="' + esc(post.uid) + '">' + avatarHtml(post.uid) +
         '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(author.name) + vMark(post.uid) + "" + (post.uid === ME_ID ? equippedMini() : "") + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(author.handle) + agoHtml(post) + "" + (isPlusUser(post.uid) ? '<span class="boost-tag">🚀 Boosté</span>' : "") + "</div></div></button>" + (canFollow(post.uid) && state.following.indexOf(post.uid) < 0 ? folBtn(post.uid, "sm") : "") + "</div>" +
       mediaBlock + audioBtn +
@@ -6387,7 +6429,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var shown = list.slice(0, filLimit);
     var card = function (p) {
       var c = FIL_CAT[p.cat];
-      return buildFeedCard(p).replace('<article class="post-card">', '<article class="post-card"><button type="button" class="fil-cat c-' + p.cat + '" data-action="open-section" data-s="' + p.cat + '">' + c[0] + " " + c[1] + "</button><br>");
+      var fc = '<button type="button" class="fil-cat c-' + p.cat + '" data-action="open-section" data-s="' + p.cat + '">' + c[0] + " " + c[1] + "</button><br>";
+      return buildFeedCard(p).replace(/<article class="post-card"[^>]*>/, function (m) { return m + fc; });
     };
     $("fil-feed").innerHTML = shown.length ? withAds(shown, card) + (list.length > shown.length ? '<button type="button" class="fil-more" data-action="fil-more">Voir plus</button>' : "")
       : '<div style="padding:32px;text-align:center;color:var(--muted)">' + (filMode === "following" ? "Les publications des personnes que tu suis apparaîtront ici." : "Aucune publication pour le moment.") + "</div>";
@@ -6447,7 +6490,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!isSelf && GIFT_ON) actions = actions.replace('gap:8px;margin-top:8px"', 'gap:6px;margin-top:8px" class="pf-other"').replace('<button type="button" class="btn-soft" data-action="report" data-type="profile"', '<button type="button" class="btn-soft gift-btn' + ((state.gifted || {})[uid] ? " on" : "") + '" data-action="gift-open" data-uid="' + esc(uid) + '" aria-label="Donner des positrons">' + giftIcon(!!(state.gifted || {})[uid], 18) + '</button><button type="button" class="btn-soft" data-action="report" data-type="profile"');
     if (!isSelf && canVerify()) actions += '<div style="display:flex;justify-content:center;margin-top:8px"><button type="button" class="btn-soft" data-action="verify-toggle" data-uid="' + esc(uid) + '">' + (user.verified ? "Retirer le badge officiel" : "✓ Certifier ce compte") + "</button></div>";
     var plus = isSelf
-      ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (plusTier() ? "✨ " + PLUS_NAMES[plusTier()] + " actif (×" + plusMult() + " ✨)" : "✨ O+ et O++") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" : "";
+      ? '<div class="plus-card-banner"><div><div style="font-weight:900;font-size:13.5px">' + (plusTier() ? "✨ " + PLUS_NAMES[plusTier()] + " actif (×" + plusMult() + " ✨)" : "✨ O+ et O++") + '</div><div style="font-size:11.5px;opacity:.85">Solde : ✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "0,99 €/mois") + "</button></div>" : "";
     var locked = !isSelf && user.isPrivate && !isFollowing;
     $("profile-content").innerHTML =
       '<div class="profile-header-card">' + photoHtml +
@@ -6497,7 +6540,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Flou des médias sensibles</b><div style="font-size:12px;color:var(--muted)">Protection automatique</div></div><button type="button" class="btn-soft" data-action="toggle-blur">' + (state.blurSensitive ? "👁️ Activé" : "Désactivé") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto","fr:Français","en:English","es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
-      '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "1 €/mois") + "</button></div>" +
+      '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "0,99 €/mois") + "</button></div>" +
       '<button type="button" class="btn-soft" data-action="reset-app" style="color:#e11d48">↺ Réinitialiser l’application</button></div>';
   }
   function renderNotifsScreen() {
@@ -8895,10 +8938,23 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }
     document.querySelectorAll("[data-amusic]:not([data-amo])").forEach(function (el) { el.setAttribute("data-amo", "1"); amObs.observe(el); });
   }
+  /* ---------- Contenu vu : une publication restée 1 s à l’écran est « vue » (l’algorithme propose d’abord ce que tu n’as pas vu) ---------- */
+  var spObs = null, spDone = {};
+  function seenSetup() {
+    if (!("IntersectionObserver" in window)) return;
+    if (!spObs) spObs = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        var el = en.target, id = el.getAttribute("data-sp");
+        if (en.isIntersecting && en.intersectionRatio >= 0.5) { clearTimeout(el._spT); el._spT = setTimeout(function () { if (spDone[id]) return; spDone[id] = 1; var po = state.posts.find(function (x) { return x.id === id; }); if (po) { seenMark(po); persistState(); } }, 1000); }
+        else clearTimeout(el._spT);
+      });
+    }, { threshold: [0, 0.5] });
+    document.querySelectorAll("article[data-sp]:not([data-spo])").forEach(function (el) { el.setAttribute("data-spo", "1"); spObs.observe(el); });
+  }
   /* ---------- Lecture automatique des vidéos dans les fils ---------- */
   var avObs = null;
   function avSetup() {
-    amSetup();
+    amSetup(); try { seenSetup(); } catch (e) {}
     if (!("IntersectionObserver" in window)) { document.querySelectorAll("video.av").forEach(function (v) { v.autoplay = true; }); return; }
     if (!avObs) avObs = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
