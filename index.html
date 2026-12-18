@@ -1570,7 +1570,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 62";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 63";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -9911,11 +9911,12 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     box.innerHTML = '<div class="mod-card">Chargement des signalements…</div>';
     var card = function (t, body) { return '<div class="mod-card" style="margin-top:0;margin-bottom:12px"><b>' + t + "</b>" + body + "</div>"; };
     Promise.all([
-      (PAID_ON ? SB.from("reports").select("*").eq("status", "ouvert").order("prio", { ascending: false }).order("created_at", { ascending: false }).limit(40) : SB.from("reports").select("*").eq("status", "ouvert").order("created_at", { ascending: false }).limit(40)),
+      SB.from("reports").select("*").eq("status", "ouvert").order("created_at", { ascending: false }).limit(80),
       SB.from("mod_log").select("*").order("created_at", { ascending: false }).limit(30),
       SB.from("feedback").select("*").order("created_at", { ascending: false }).limit(60)
     ]).then(function (res) {
-      var reps = (res[0].data || []), logs = (res[1].data || []), fbOk = !res[2].error, fb = res[2].data || [];
+      if (res[0].error) mlog("Signalements non chargés : " + sbErrMsg(res[0].error));
+      var reps = (res[0].data || []).sort(function (a, b) { return (b.prio ? 1 : 0) - (a.prio ? 1 : 0); }), logs = (res[1].data || []), fbOk = !res[2].error, fb = res[2].data || [];
       var apps = fb.filter(function (x) { return x.kind === "appeal"; }), ideas = fb.filter(function (x) { return x.kind === "idea"; }).sort(function (a, b) { return (b.weight || 1) - (a.weight || 1); });
       var fbAuthors = {}; fb.forEach(function (x) { fbAuthors[x.author] = 1; });
       var miss = Object.keys(fbAuthors).filter(function (id) { return !state.users[sbLocal(id)]; });
