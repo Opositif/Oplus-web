@@ -1575,7 +1575,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 66";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 67";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3409,6 +3409,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function seenMark(post) {
     if (!post || post.uid === ME_ID) return;
     var S = state.seenP = state.seenP || {}; S[post.id] = (S[post.id] || 0) + 1;
+    if (window.__oplusView) window.__oplusView(post.id);
     var ks = Object.keys(S); if (ks.length > 4000) ks.slice(0, 1000).forEach(function (k) { delete S[k]; });
   }
   function rankJitter(id) { var h = RANK_SEED; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000; }
@@ -3607,7 +3608,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var sender = c.group && !mine ? '<div class="dm-sender">' + esc((state.users[m.from] || { name: "Membre" }).name) + "</div>" : "";
         var med = m.media ? '<div style="position:relative;margin-bottom:6px;border-radius:12px;overflow:hidden">' + (m.mediaType === "video" ? '<video src="' + esc(m.media) + '" controls playsinline class="' + (blurred ? "media-blurred" : "") + '"></video>' : '<img src="' + esc(m.media) + '" class="' + (blurred ? "media-blurred" : "") + '" alt="">') +
           (blurred ? '<div class="blur-overlay-gate"><span>⚠️ Contenu susceptible d’être choquant ou explicite</span><button type="button" data-action="post-act" data-paction="reveal" data-pid="' + key + '">Afficher</button></div>' : "") + "</div>" : "";
-        var vo = m.voice ? '<audio controls preload="metadata" src="' + esc(m.voice) + '"></audio>' + (m.dur ? '<div style="font-size:10.5px;opacity:.75">🎤 ' + fmtT(m.dur) + "</div>" : "") : "";
+        var vo = m.voice ? '<button type="button" class="cm-voice dm-voice" data-action="vc-play" data-src="' + esc(m.voice) + '"><span class="vp">▶</span><span class="vw">' + vWave(m.id || m.time || 1, 26) + '</span><span class="vtm" data-d="' + (m.dur || 0) + '">' + fmtT(m.dur || 0) + "</span></button>" : "";
         var k = esc(dmKey(m)), pcd = m.pcard || null;
         // publication partagée : on voit directement la photo / la vidéo (lecture sur place), le lien ouvre la publication
         var pvid = pcd && pcd.v && /^https?:/.test(pcd.v) ? pcd.v : "";
@@ -3620,7 +3621,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           (mi === lastMine && m.seen ? '<div class="dm-seen">Vu</div>' : "");
       }).join("") + "</div>" +
       '<form id="dm-send-form" class="dm-composer-bar"><div class="dm-plus-wrap"><button type="button" class="dm-plus" data-action="dm-plus" aria-label="Ajouter">+</button><div id="dm-plus-menu" class="dm-menu"><label for="dm-file">🖼️ Photo / Vidéo</label><label for="dm-voice-file">🎙️ Importer un vocal</label></div></div>' +
-      '<input type="text" id="dm-text-input" placeholder="Écrire un message positif…" /><button type="button" class="dm-mic" id="dm-mic-btn" aria-label="Maintiens pour enregistrer un vocal">🎤</button><button type="submit" class="btn-dark">Envoyer</button></form>';
+      '<input type="text" id="dm-text-input" placeholder="Écrire un message positif…" /><button type="button" class="dm-mic" id="dm-mic-btn" data-action="vc-start" data-pid="dm:' + esc(String(activeDmContact || "")) + '" aria-label="Enregistrer un vocal">🎤</button><button type="submit" class="btn-dark">Envoyer</button></form>';
     var sc = $("dm-thread-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
   }
   function scheduleReplies(id) {
@@ -3774,23 +3775,6 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function setupDm() {
     $("dm-file").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; sendDmFile(f); });
     $("dm-voice-file").addEventListener("change", function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) sendVoiceBlob(f, 0); });
-    /* Maintenir = enregistrer puis relâcher pour envoyer ; toucher brièvement = mode mains libres (re-toucher pour envoyer) */
-    var vDownAt = 0, vTapMode = false, vWantStop = false;
-    document.addEventListener("pointerdown", function (e) {
-      var b = e.target.closest && e.target.closest("#dm-mic-btn"); if (!b) return;
-      e.preventDefault();
-      if (voiceRec || vTapMode) { vTapMode = false; vWantStop = false; stopVoice(); return; }
-      vDownAt = Date.now(); vWantStop = false; vTapMode = false; startVoice();
-    });
-    var vUp = function () {
-      if (!vDownAt) return;
-      var held = Date.now() - vDownAt; vDownAt = 0;
-      if (held < 450) { vTapMode = true; showBanner("🎙️ Enregistrement… touche 🎤 pour envoyer"); return; }
-      if (voiceRec) stopVoice(); else vWantStop = true;
-    };
-    document.addEventListener("pointerup", vUp);
-    document.addEventListener("pointercancel", vUp);
-    window.__voiceStarted = function () { if (vWantStop) { vWantStop = false; setTimeout(stopVoice, 300); } };
     document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("#dm-mic-btn")) e.preventDefault(); });
   }
 
@@ -3867,7 +3851,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!post) return; state.rewarded = state.rewarded || {};
     var k = "view:" + post.id + ":" + dayKey(); if (state.rewarded[k]) return; state.rewarded[k] = 1;
     bumpInterest(post.caption, 1); seenMark(post);
-    if (post.uid !== ME_ID) post.views = (post.views || 0) + 1;
+    if (post.uid !== ME_ID && !post._r) post.views = (post.views || 0) + 1;
   }
   function flashLikedBy(post) {
     var out = '<div class="fl-music">👁️ ' + (post.views || 0).toLocaleString("fr-FR") + " vues</div>";
@@ -4308,7 +4292,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function vcSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   /* Vocal en commentaire : 1) on enregistre (la dictée écrit le texte), 2) on arrête, on écoute, puis on envoie */
   function vcBar(mode, msg) {
-    var bar = $("vrec-bar"), row = bar.querySelector(".vr-row"), ok = vc && vc.text && vc.text.length >= 2;
+    var bar = $("vrec-bar"), row = bar.querySelector(".vr-row"), ok = vc && (vc.dm ? vc.dur >= 1 && vc.chunks.length : vc.text && vc.text.length >= 2);
     bar.querySelector(".vr-dot").style.visibility = mode === "rec" ? "visible" : "hidden";
     row.innerHTML = mode === "rec"
       ? '<button type="button" class="vr-cancel" data-action="vc-cancel">✕ Annuler</button><button type="button" class="vr-send" data-action="vc-stop">■ Arrêter</button>'
@@ -4320,13 +4304,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function vcText() { return vc ? (window.__vcFakeTx || (vc.acc + " " + vc.fin + " " + vc.tmp)).replace(/\s+/g, " ").trim().slice(0, 1000) : ""; }
   function vcStart(pid) {
-    if (!PAID_ON) return;
-    if (!state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openPlusModal(1); return; }
+    var dm = String(pid || "").indexOf("dm:") === 0;
+    if (!dm && !PAID_ON) return;
+    if (!dm && !state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openPlusModal(1); return; }
     if (vc) return;
-    var SR = vcSR();
-    if (!SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
+    var SR = dm ? null : vcSR();
+    if (!dm && !SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { showBanner("Micro indisponible sur cet appareil."); return; }
-    vc = { pid: pid, phase: "rec", chunks: [], t0: Date.now(), acc: "", fin: "", tmp: "", sr: null, srDone: !SR, recDone: false, srErr: "" };
+    vc = { pid: pid, dm: dm, max: dm ? 120 : 30, phase: "rec", chunks: [], t0: Date.now(), acc: "", fin: "", tmp: "", sr: null, srDone: !SR, recDone: false, srErr: "" };
     var me = vc;
     // la dictée doit démarrer tout de suite, au moment du toucher (sinon l'iPhone la bloque)
     if (SR) {
@@ -4344,7 +4329,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       };
       startSR();
     }
-    vcBar("rec", "Parle, ton texte s’écrit ici…");
+    var vmx = document.querySelector("#vrec-bar .vr-max"); if (vmx) vmx.textContent = "/ " + fmtT(me.max) + " · tu pourras l’écouter avant d’envoyer";
+    $("vr-tx").style.display = dm ? "none" : "";
+    vcBar("rec", dm ? "" : "Parle, ton texte s’écrit ici…");
     $("vr-time").textContent = "0:00";
     // on laisse la dictée prendre le micro d’abord, puis on lance l’enregistrement
     var go = function () { if (me.goDone) return; me.goDone = true; vcRecord(me); };
@@ -4363,7 +4350,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       clearInterval(vcStart._t); vcStart._t = setInterval(function () {
         if (vc !== me || me.phase !== "rec") { clearInterval(vcStart._t); return; }
         var sec = Math.floor((Date.now() - me.t0) / 1000); $("vr-time").textContent = fmtT(sec);
-        if (sec >= 30) vcStop(true);
+        if (sec >= me.max) vcStop(true);
       }, 250);
     }).catch(function () { vcStop(false); showBanner("Autorise le micro dans les réglages du téléphone pour enregistrer un vocal."); });
   }
@@ -4380,7 +4367,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!vc) return;
     if (!send) { var x = vc; vc = null; vcCleanup(x); $("vrec-bar").classList.remove("open"); return; }
     if (vc.phase !== "rec") return;
-    var me = vc; me.phase = "stopping"; me.dur = Math.min(30, Math.round((Date.now() - me.t0) / 1000));
+    var me = vc; me.phase = "stopping"; me.dur = Math.min(me.max || 30, Math.round((Date.now() - me.t0) / 1000));
     clearInterval(vcStart._t); vcBar("wait", "⏳ Un instant…");
     try { if (me.rec && me.rec.state !== "inactive") me.rec.stop(); else me.recDone = true; } catch (e) { me.recDone = true; }
     try { if (me.sr) me.sr.stop(); } catch (e) { me.srDone = true; }
@@ -4393,6 +4380,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     try { me.url = URL.createObjectURL(me.blob); } catch (e) {}
     var msg;
     if (me.dur < 1 || !me.chunks.length) msg = "Vocal trop court. Touche ↺ Refaire.";
+    else if (me.dm) msg = "";
     else if (me.text.length >= 2) msg = "« " + me.text + " »";
     else if (/not-allowed|service-not-allowed/.test(me.srErr) && (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches))) msg = "Apple bloque la dictée quand Opositif est ouvert depuis l’icône de l’écran d’accueil. Ouvre le site dans Safari pour tester (dans l’appli App Store, ça marchera). [" + me.srErr + "]";
     else if (/not-allowed|service-not-allowed/.test(me.srErr)) msg = "Dictée refusée par l’iPhone : Réglages → Confidentialité et sécurité → Reconnaissance vocale → active Safari. Vérifie aussi que Siri est activé, puis ↺ Refaire. [" + me.srErr + "]";
@@ -4421,6 +4409,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function vcRedo() { if (!vc) return; var pid = vc.pid; vcStop(false); vcStart(pid); }
   function vcSend() {
     var x = vc; if (!x || x.phase !== "review") return;
+    if (x.dm) {
+      if (x.dur < 1 || !x.chunks.length) { showBanner("Vocal trop court : touche ↺ Refaire."); return; }
+      var bd = x.blob, dd = x.dur; vc = null; x.url = ""; vcCleanup(x); $("vrec-bar").classList.remove("open");
+      sendVoiceBlob(bd, dd); return;
+    }
     var tx = x.text || "";
     if (tx.length < 2) { showBanner("🎤 Pas de texte reconnu : touche ↺ Refaire."); return; }
     var ck = guardText(tx); if (!ck.ok) { showBanner("🛡️ Vocal refusé : " + ck.msg); return; }
@@ -8032,25 +8025,29 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.35) { if (dx > 0) openStudioSheet("eclair", false); else goToScreen("dm", { peer: null }); }
       else if (dy < -70 && Math.abs(dy) > Math.abs(dx) * 1.35 && homeEl.scrollHeight - homeEl.clientHeight - homeEl.scrollTop < 6 && !(e.target.closest && e.target.closest("#home-search-results"))) goToScreen("fil");
     }, { passive: true });
-    /* profil : balayer vers la droite pour revenir là où on était */
-    var prEl = $("screen-profile"), px0 = 0, py0 = 0, pOn = false, pDx = 0;
-    prEl.addEventListener("touchstart", function (e) {
-      var t = e.touches && e.touches[0]; pOn = false; pDx = 0; if (!t || e.touches.length > 1) return;
-      if (e.target.closest && e.target.closest("input,textarea,.sugg-row,.car-track,.profile-tabs,[data-noswipe]")) return;
-      px0 = t.clientX; py0 = t.clientY; pOn = true;
-    }, { passive: true });
-    prEl.addEventListener("touchmove", function (e) {
-      if (!pOn) return; var t = e.touches[0], dx = t.clientX - px0, dy = t.clientY - py0;
-      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { pOn = false; prEl.style.transform = ""; return; }
-      if (dx > 10 && dx > Math.abs(dy) * 1.3) { pDx = dx; prEl.style.transition = "none"; prEl.style.transform = "translateX(" + Math.min(dx * 0.6, 160) + "px)"; }
-    }, { passive: true });
-    var prEnd = function () {
-      if (!pOn) return; pOn = false;
-      prEl.style.transition = "transform .18s ease"; prEl.style.transform = "";
-      setTimeout(function () { prEl.style.transition = ""; }, 200);
-      if (pDx > 80) goBack();
+    /* profil et messages : balayer vers la droite pour revenir à la page d'avant */
+    var swipeBack = function (prEl, back) {
+      var px0 = 0, py0 = 0, pOn = false, pDx = 0;
+      prEl.addEventListener("touchstart", function (e) {
+        var t = e.touches && e.touches[0]; pOn = false; pDx = 0; if (!t || e.touches.length > 1) return;
+        if (e.target.closest && e.target.closest("input,textarea,.sugg-row,.car-track,.profile-tabs,[data-noswipe],#vrec-bar,.dpc-media,video")) return;
+        px0 = t.clientX; py0 = t.clientY; pOn = true;
+      }, { passive: true });
+      prEl.addEventListener("touchmove", function (e) {
+        if (!pOn) return; var t = e.touches[0], dx = t.clientX - px0, dy = t.clientY - py0;
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { pOn = false; prEl.style.transform = ""; return; }
+        if (dx > 10 && dx > Math.abs(dy) * 1.3) { pDx = dx; prEl.style.transition = "none"; prEl.style.transform = "translateX(" + Math.min(dx * 0.6, 160) + "px)"; }
+      }, { passive: true });
+      var prEnd = function () {
+        if (!pOn) return; pOn = false;
+        prEl.style.transition = "transform .18s ease"; prEl.style.transform = "";
+        setTimeout(function () { prEl.style.transition = ""; }, 200);
+        if (pDx > 80) back();
+      };
+      prEl.addEventListener("touchend", prEnd, { passive: true }); prEl.addEventListener("touchcancel", function () { pOn = false; prEl.style.transform = ""; }, { passive: true });
     };
-    prEl.addEventListener("touchend", prEnd, { passive: true }); prEl.addEventListener("touchcancel", function () { pOn = false; prEl.style.transform = ""; }, { passive: true });
+    swipeBack($("screen-profile"), function () { goBack(); });
+    swipeBack($("screen-dm"), function () { if (vc && vc.dm) return; if (activeDmContact) { activeDmContact = null; renderDmScreen(); } else goBack(); });
     var filEl = $("screen-fil"), fy0 = 0, fTop = false;
     filEl.addEventListener("touchstart", function (e) { if (e.touches && e.touches[0]) { fy0 = e.touches[0].clientY; fTop = filEl.scrollTop <= 0; } }, { passive: true });
     filEl.addEventListener("touchend", function (e) { if (!fTop || !e.changedTouches || !e.changedTouches[0]) return; if (e.changedTouches[0].clientY - fy0 > 110 && filEl.scrollTop <= 0) goToScreen("home"); }, { passive: true });
@@ -9081,7 +9078,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_KEY = "sb_publishable_ziJklUmRxUVzPwnNEJvUJg_3PfwblM3"; /* clé publique : normale dans l'appli. Jamais la clé « secret ». */
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
-  var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
+  var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "viewSent", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
     "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
@@ -9223,10 +9220,34 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var cids = flat(m[2]).map(function (c) { return c.id; });
           // likes des commentaires (table ajoutée par v6.sql ; si elle n’existe pas encore, on garde ceux du téléphone)
           var clP = cids.length ? Promise.all(sbChunks(cids, 150).map(function (c) { return q(SB.from("comment_likes").select("comment_id,user_id").in("comment_id", c)); })).then(flat).catch(function () { return null; }) : Promise.resolve([]);
-          return clP.then(function (cl) { sbMerge(profs, rows, flat(m[1]), flat(m[2]), r[3], follows, r[4], r[5], since, cl); sbPullTags(ids, since); sbPullSL(ids); });
+          return clP.then(function (cl) { sbMerge(profs, rows, flat(m[1]), flat(m[2]), r[3], follows, r[4], r[5], since, cl); sbPullTags(ids, since); sbPullSL(ids); sbPullViews(ids); });
         });
       });
     }).catch(function (e) { if (!quiet) showBanner("Serveur injoignable : tu vois la dernière version enregistrée."); mlog("Serveur : " + sbErrMsg(e)); });
+  }
+  /* vues (v20.sql) : une par personne et par publication, envoyées par petits paquets */
+  var viewQ = {}, viewT = null;
+  window.__oplusView = function (id) {
+    if (!SB || !SBU || !id || /^(p_|ai_)/.test(id)) return;
+    var V = state.viewSent = state.viewSent || {}; if (V[id]) return;
+    viewQ[id] = 1; clearTimeout(viewT);
+    viewT = setTimeout(function () {
+      var ids = Object.keys(viewQ); viewQ = {}; if (!ids.length) return;
+      SB.from("post_views").upsert(ids.map(function (k) { return { post_id: k }; }), { onConflict: "post_id,viewer", ignoreDuplicates: true }).then(function (r) {
+        if (r && r.error && !/duplicate|23505/.test(r.error.message || r.error.code || "")) { mlog("Vues : " + sbErrMsg(r.error)); return; }
+        ids.forEach(function (k) { V[k] = 1; var po = (state.posts || []).filter(function (x) { return x.id === k; })[0]; if (po) po.views = (po.views || 0) + 1; });
+        var ks = Object.keys(V); if (ks.length > 5000) ks.slice(0, 1500).forEach(function (k) { delete V[k]; });
+        persistState();
+      });
+    }, 1500);
+  };
+  function sbPullViews(ids) {
+    if (!ids.length) return;
+    Promise.all(sbChunks(ids, 150).map(function (c) { return SB.from("post_view_counts").select("post_id,n").in("post_id", c).then(function (r) { if (r.error) throw r.error; return r.data || []; }); })).then(function (rs) {
+      var by = {}; [].concat.apply([], rs).forEach(function (x) { by[x.post_id] = x.n; });
+      var ch = false; (state.posts || []).forEach(function (p) { if (by[p.id] != null && p.views !== by[p.id]) { p.views = by[p.id]; ch = true; } });
+      if (ch) { try { rerenderSoft(); } catch (e) {} }
+    }).catch(function () {});
   }
   function sbChunks(a, n) { var out = []; for (var i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
   /* Recherche de membres sur le serveur (pas seulement ceux déjà chargés) */
