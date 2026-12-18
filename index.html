@@ -1576,7 +1576,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 74";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 75";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3369,7 +3369,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return out;
   }
   function bumpInterest(text, pts) {
-    if (state.adsOn === false) return;
+    if (!persoOn()) return;
     var t = topicsOf(text); if (!t.length) return;
     state.interests = state.interests || {};
     t.forEach(function (k) { state.interests[k] = (state.interests[k] || 0) + pts / t.length * 1.5; });
@@ -3387,13 +3387,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
      et du temps passé sur chaque Flash (regardé jusqu’au bout = tu aimes, passé tout de suite = moins).
      Sans consentement (ou pour les mineurs) : seulement fraîcheur, popularité et abonnements. */
   var RANK_SEED = (Math.random() * 1e9) | 0, rankCache = {};
-  function persoOn() { return state.adsOn !== false; }
+  function persoOn() { return !(state.ageInfo && state.ageInfo.minor) && state.persoFeed !== false; }
+  /* sujets sensibles (religion, santé, orientation, politique…) : on peut en parler, mais ils ne servent jamais à personnaliser le fil (RGPD, art. 9) */
+  var SENS_RX = /^(relig|dieu|allah|jesus|christ|chretien|catho|protestant|islam|musulman|coran|juif|juive|judai|bouddh|hindou|priere|eglise|mosquee|synagogue|ramadan|careme|bible|torah|spiritu|sante|malad|cancer|diabet|depress|anxiet|handicap|therap|medic|hopital|grossesse|enceinte|ivg|vih|sida|psychiatr|lgbt|gay|lesbi|transgenre|queer|bisex|homosex|pride|politi|election|electoral|syndic|manifestation|militant|ethni|racial)|^(foi|trans|parti|partis|vote|voter|gauche|droite)$/;
+  function sensTag(t) { var x = String(t || "").toLowerCase(); try { x = x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return SENS_RX.test(x); }
   function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function learnFrom(post, w) {
     if (!post || !persoOn() || post.uid === ME_ID) return;
     var A = state.affin = state.affin || {}, T = state.tagAff = state.tagAff || {}, it = state.interests = state.interests || {};
     A[post.uid] = clampN((A[post.uid] || 0) + w, -12, 60);
-    tagsOf(post).forEach(function (t) { T[t] = clampN((T[t] || 0) + w, -12, 60); });
+    tagsOf(post).forEach(function (t) { if (!sensTag(t)) T[t] = clampN((T[t] || 0) + w, -12, 60); });
     if (w > 0) bumpInterest(post.caption, w);
     else topicsOf(post.caption).forEach(function (k) { it[k] = Math.max(0, (it[k] || 0) + w * 0.6); });
   }
@@ -3424,7 +3427,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (state.following.indexOf(p.uid) > -1) sc += 14;                              // comptes suivis
     if (persoOn()) {
       topicsOf(p.caption).forEach(function (k) { sc += Math.min(40, (it[k] || 0) * 2); });
-      tagsOf(p).forEach(function (t) { sc += clampN((T[t] || 0) * 1.5, -20, 25); });
+      tagsOf(p).forEach(function (t) { if (!sensTag(t)) sc += clampN((T[t] || 0) * 1.5, -20, 25); });
       sc += clampN((A[p.uid] || 0) * 1.5, -25, 45);                                 // créateurs que tu apprécies
       var fm = pr.formats || [];
       if (fm.indexOf("videos") > -1 && p.mediaType === "video") sc += 12;
@@ -4610,6 +4613,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "storage", t: "Stockage local et cookies", h: "<p>Opositif utilise le <b>stockage local de votre appareil</b> (localStorage, IndexedDB), strictement nécessaire au fonctionnement : session, publications et médias en cache, brouillons, réglages. Ce stockage ne demande pas de consentement car il est indispensable au service demandé.</p><p>Opositif ne dépose <b>aucun cookie publicitaire ni traceur tiers</b>. Les liens vers des sites externes (associations, etc.) relèvent de leurs propres politiques.</p>" },
     { id: "copyright", t: "Droit d’auteur et musique", h: "<h4>Musiques proposées par Opositif</h4><p>Opositif ne propose <b>aucune musique du commerce</b> et ne détient aucune licence d’auteurs-compositeurs (SACEM ou autre). La bibliothèque intégrée contient uniquement des musiques sous <b>licence libre Creative Commons Attribution 4.0</b> (CC BY 4.0), qui autorise leur usage, y compris commercial et dans des vidéos, à condition de citer l’auteur. Le crédit est affiché automatiquement sous chaque vidéo et dans le sélecteur de sons.</p><h4>Crédits musicaux</h4><p>Musiques de <b>Kevin MacLeod (incompetech.com)</b>, sous licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/) : Carefree, Monkeys Spinning Monkeys, Fluffing a Duck, Happy Alley, Life of Riley, Merry Go, Hyperfun, Pixel Peeker Polka (faster), Easy Lemon, Inspired, Dreamer, Wholesome, Bossa Antigua, Daily Beetle, Funkorama, Feelin Good, Local Forecast (Elevator), Overcast, Upbeat Forever, Wallpaper, Itty Bitty 8 Bit. Extraits de 60 secondes avec fondu de fin (modification).</p><h4>Sons originaux et sons des membres</h4><p>Les autres sons sont ajoutés par <b>les utilisateurs eux-mêmes</b> : son importé, voix off, son enregistré dans leur vidéo. Le son d’origine d’un Flash public peut être <b>réutilisé par les autres membres</b> dans leurs propres Flash (« Utiliser ce son »), avec le nom de son auteur affiché. En publiant un Flash public avec son son d’origine, vous autorisez cette réutilisation dans Opositif ; pour l’éviter, coupez le son d’origine dans le montage ou utilisez une musique de la bibliothèque. Si vous supprimez votre Flash, son son n’est plus proposé.</p><h4>Vos obligations</h4><ul><li>N’ajoutez que des sons et images dont vous êtes l’auteur, ou pour lesquels vous avez une autorisation, ou sous licence libre dont vous respectez les conditions (par exemple citer l’auteur).</li><li>Avant chaque import de son, vous certifiez détenir ces droits.</li><li><b>Interdit :</b> musique du commerce, extraits de films, séries, émissions, matchs, ou toute œuvre protégée sans autorisation — même quelques secondes, même en fond sonore.</li><li>Respectez le droit à l’image des personnes filmées.</li></ul><h4>Notification de retrait (titulaires de droits)</h4><p>Écrivez à <b>[ADRESSE E-MAIL DE CONTACT]</b> ou utilisez 🚩 → « Droits d’auteur / musique », en indiquant : (1) vos nom et coordonnées, (2) l’œuvre concernée et votre qualité de titulaire ou de mandataire, (3) l’adresse précise du contenu, (4) une déclaration de bonne foi attestant que les informations sont exactes. Les notifications complètes sont traitées <b>en priorité</b> et le contenu est retiré promptement s’il est contrefaisant.</p><h4>Récidive</h4><p>Chaque retrait justifié compte comme un avertissement « droits d’auteur ». Au bout de <b>trois</b>, le compte peut être suspendu puis supprimé.</p><h4>Contre-notification</h4><p>Si votre contenu a été retiré par erreur (vous êtes l’auteur, vous avez une licence…), contestez la décision via Réglages → Faire un recours, avec vos justificatifs. Le contenu est rétabli si la contestation est fondée.</p><h4>Notification abusive</h4><p>Présenter sciemment comme illicite un contenu qui ne l’est pas est sanctionné par la loi (art. 6 de la loi pour la confiance dans l’économie numérique).</p>" },
     { id: "rules", t: "Règles de la communauté et modération", h: "<p>Opositif est <b>100 % positif ou neutre</b>. Sont refusés : insultes (même déguisées, abrégées ou codées), moqueries, critiques négatives, haine, harcèlement, violence, menaces, contenu sexuel, contenu choquant. <b>Parler de ses émotions est autorisé</b> (fatigue, tristesse, stress…) tant que ça ne vise ni n’attaque personne.</p><h4>Comment ça marche</h4><ul><li>Détection automatique (règles + intelligence artificielle) avant publication</li><li>Un contenu refusé est simplement bloqué, avec une explication</li><li>En cas d’insistance (3 tentatives en 24 h) : rappel amical, 2e avertissement à la 4e faute, sanction à la 5e (fautes comptées sur 24 h)</li><li>Échelle : 🟢 Vert → suspension 24 h → 🟡 Jaune → suspension 7 jours → 🟠 Orange → 🔴 fermeture définitive du compte, sans possibilité d’en recréer un</li><li>Pendant une suspension, on peut regarder mais pas publier, commenter ni envoyer de messages</li><li>Chaque niveau redescend d’un cran après 30 jours sans nouvelle sanction</li><li>Statut de bienveillance visible dans Réglages</li><li>Recours possible à chaque étape</li></ul><p>Les médias explicites ou choquants sont floutés automatiquement ; les médias violents ou haineux sont refusés.</p>" },
+    { id: "algo", t: "Comment ton fil est classé", h: "<p>Opositif classe les publications avec un système de recommandation simple. Voici les critères principaux, du plus au moins important.</p><h4>Pour tout le monde</h4><ul><li><b>Ce que tu n’as pas encore vu</b> passe avant ce que tu as déjà vu (une publication est « vue » après environ 1 seconde à l’écran).</li><li><b>Nouveauté</b> : les publications récentes sont mises en avant.</li><li><b>Comptes que tu suis</b>.</li><li><b>Popularité</b> : likes, commentaires et partages.</li><li><b>Mises en avant</b> : publications des abonnés O+ / O++ et publications ayant reçu un super like. Elles restent soumises aux mêmes règles de contenu.</li><li><b>Diversité</b> : jamais deux fois de suite le même créateur quand c’est possible, et une petite part de découverte.</li></ul><h4>Si le fil personnalisé est activé (adultes uniquement)</h4><ul><li>Les <b>sujets</b> et <b>hashtags</b> des publications que tu aimes, commentes ou regardes en entier.</li><li>Les <b>créateurs</b> avec qui tu interagis.</li><li>Tes <b>centres d’intérêt</b> choisis dans les Paramètres et le bouton « Moins de contenus comme ça ».</li></ul><p><b>Jamais utilisés pour personnaliser</b> : la religion, la santé, l’orientation sexuelle, les opinions politiques ou syndicales et l’origine. Tu peux publier et voir ces sujets, mais ils ne servent pas à te profiler.</p><h4>Ton choix</h4><p>Paramètres → <b>Fil personnalisé</b> : désactivé, le fil est classé seulement par nouveauté, abonnements et popularité. <b>Avant 18 ans</b>, le fil n’est jamais personnalisé et aucune publicité n’est ciblée.</p><h4>Bien-être</h4><p>Rappel de pause après 30 minutes, lecture automatique des vidéos désactivable, et pour les mineurs : rappel le soir et pas de notifications de 22 h à 7 h.</p>" },
     { id: "report", t: "Signalement, blocage et recours", h: "<h4>Signaler</h4><p>Utilisez 🚩 sur une publication, un commentaire, un Times, un message ou un profil. Choisissez un motif (dont « Droits d’auteur / musique ») et ajoutez des précisions. Chaque signalement est examiné ; les contenus manifestement illicites sont retirés rapidement et vous êtes informé de la décision.</p><h4>Contenus gravement illicites</h4><p>Pédocriminalité, terrorisme, haine : signalez aussi sur <b>PHAROS</b> (internet-signalement.gouv.fr). Cyberharcèlement : <b>3018</b> (gratuit, anonyme). Danger immédiat : <b>17</b> ou <b>112</b>.</p><h4>Bloquer</h4><p>Un utilisateur bloqué ne voit plus vos contenus et vous ne voyez plus les siens. Vous retrouvez et débloquez les personnes dans Réglages → Utilisateurs bloqués.</p><h4>Décisions de modération</h4><p>Quand un de vos contenus est retiré ou votre compte restreint, vous recevez une explication : ce qui est reproché, la règle concernée, si la décision a été prise automatiquement, et comment la contester.</p><h4>Recours</h4><p>Réglages → Faire un recours, gratuitement, dans les 6 mois. Votre demande est réexaminée par un humain et vous recevez une réponse motivée.</p><h4>Médiation</h4><p>En cas de désaccord persistant, vous pouvez saisir un organe de règlement extrajudiciaire des litiges certifié : <b>[ORGANE]</b>, ou le juge.</p>" },
     { id: "plus", t: "O+, O++, positrons et badges", h: "<h4>O+ et O++</h4><p><b>O+</b> : abonnement de <b>0,99 € TTC par mois</b> : 8 334 positrons versés chaque mois (100 000 par an), boost de visibilité, positrons ×5, positrons achetés ×10, récompense quotidienne ×5, anneau doré, commentaires vocaux, réorganisation du profil, sections d’accueil colorables, lecture discrète des messages, textes Verbe jusqu’à 1 000 caractères.</p><p><b>O++</b> : abonnement de <b>4,99 € TTC par mois</b> : tout O+, plus 83 334 positrons versés chaque mois (1 000 000 par an), anneau diamant, 3 super likes par jour (un seul par publication, jamais sur la sienne, qui mettent la publication en avant pendant 48 h), vidéos jusqu’à 10 minutes (Prisme) et 1 minute (Flash), textes Verbe jusqu’à 5 000 caractères, positrons ×10, positrons achetés ×10, aucune publicité, idées comptées double, signalements traités en priorité (la décision de modération reste la même pour tous).</p><p>Sans engagement, résiliables à tout moment ; la résiliation prend effet à la fin de la période payée. Dans les applications mobiles, l’achat et la résiliation se font via le compte App Store ou Google Play.</p><h4>Positrons et badges</h4><p>Les positrons sont une <b>monnaie virtuelle sans valeur monétaire</b>, non remboursable, non échangeable contre de l’argent et non transférable. Les badges sont des objets numériques de collection dont la rareté est indicative. Ils ne sont pas accordés en échange de dons.</p><h4>Rétractation</h4><p>Pour les contenus numériques fournis immédiatement avec votre accord exprès, le droit de rétractation de 14 jours ne s’applique plus dès l’exécution (art. L221-28 du Code de la consommation). Pour l’abonnement, vous pouvez vous rétracter dans les 14 jours.</p><p><i>Pour l’instant, les paiements sont simulés : aucun débit réel n’est effectué. Les achats réels seront ouverts plus tard.</i></p>" },
     { id: "donations", t: "Dons aux associations", h: "<p>Opositif n’est <b>ni collecteur ni intermédiaire de dons</b>. Les dons s’effectuent sur les sites officiels des associations, qui restent seules responsables de leur traitement, de leurs reçus fiscaux et de l’usage des fonds.</p>" },
@@ -5607,6 +5611,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Visibilité du compte</b><div style="font-size:12px;color:var(--muted)">Public ou réservé aux abonnés</div></div><button type="button" class="btn-soft" data-action="toggle-privacy">' + (state.isPrivate ? "🔒 Privé" : "🌐 Public") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto", "fr:Français", "en:English", "es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Fil personnalisé</b><div style="font-size:12px;color:var(--muted)">' + (state.ageInfo && state.ageInfo.minor ? "Toujours désactivé avant 18 ans" : "Classé selon ce que tu aimes · " + '<button type="button" style="text-decoration:underline;color:inherit;font-size:12px" data-action="legal-algo">comment ça marche</button>') + '</div></div><button type="button" class="btn-soft" data-action="toggle-perso"' + (state.ageInfo && state.ageInfo.minor ? " disabled" : "") + '>' + (persoOn() ? "✨ Activé" : "Désactivé") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Lecture automatique des vidéos</b><div style="font-size:12px;color:var(--muted)">Désactivée : tu touches la vidéo pour la lancer</div></div><button type="button" class="btn-soft" data-action="toggle-autoplay">' + (state.noAutoplay ? "Désactivée" : "▶️ Activée") + "</button></div>" +
       '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "0,99 €/mois") + "</button></div></div>" +
       (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>🤫 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · O+</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
@@ -8352,6 +8357,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "pause-stop") { closeModal("modal-pause-backdrop"); wb.act = 0; goToScreen("home"); return; }
       if (act === "pause-go") { closeModal("modal-pause-backdrop"); wb.act = 0; return; }
       if (act === "pause-more") { closeModal("modal-pause-backdrop"); wb.nightAgain = Date.now() + 5 * 60000; return; }
+      if (act === "toggle-perso") { if (state.ageInfo && state.ageInfo.minor) return; state.persoFeed = state.persoFeed === false; persistState(); renderSettingsScreen(); showBanner(state.persoFeed === false ? "Fil personnalisé désactivé : classement par nouveauté et popularité" : "Fil personnalisé activé ✨"); return; }
       if (act === "toggle-autoplay") { state.noAutoplay = !state.noAutoplay; persistState(); renderSettingsScreen(); showBanner(state.noAutoplay ? "Lecture automatique désactivée" : "Lecture automatique activée"); return; }
       if (act === "toggle-blur") { state.blurSensitive = !state.blurSensitive; persistState(); renderSettingsScreen(); return; }
       if (act === "ghost-toggle") { if (!ghostRead() && !(PAID_ON && state.isPlus)) return; state.ghostRead = !state.ghostRead; persistState(); renderSettingsScreen(); showBanner(state.ghostRead ? "🤫 Lecture discrète activée : l’autre ne verra plus « Vu »." : "Lecture discrète désactivée."); return; }
@@ -8382,8 +8388,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }
       if (act === "open-plus-modal") { openPlusModal(); return; }
       if (act === "activate-plus") {
-        if (payBlocked()) return;
         var nt = parseInt(tr.dataset.tier, 10) === 2 ? 2 : 1;
+        if (plusTier() !== nt && payBlocked(nt === 2 ? 4.99 : 0.99)) return;
+        if (plusTier() !== nt) minorSpent(nt === 2 ? 4.99 : 0.99);
         if (plusTier() !== nt) { state.plusSince = Date.now(); state.plusPaidN = 0; }
         state.isPlus = true; state.plusTier = nt; plusPayout();
         persistState(); closeModal("modal-plus-backdrop"); refreshHeader();
@@ -8409,7 +8416,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
       if (act === "open-shop") { $("shop-balance").textContent = "✨ " + (state.positrons || 0); renderShop(); openModal("modal-shop-backdrop"); return; }
       if (act === "buy-positrons") {
-        if (payBlocked()) return;
+        var pEur = { 1000: 1, 10000: 7, 100000: 50 }[parseInt(tr.dataset.pack, 10)] || 0;
+        if (payBlocked(pEur)) return;
+        minorSpent(pEur);
         var pack = (parseInt(tr.dataset.pack, 10) || 0) * shopMult();
         state.positrons = (state.positrons || 0) + pack;
         state.notifs.unshift({ id: "n_" + Date.now(), text: "Achat de " + pack.toLocaleString("fr-FR") + " ✨ (démo)", unread: true });
@@ -8608,6 +8617,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var sf = tr.dataset.uid; if (state.following.indexOf(sf) < 0) { state.following.push(sf); rewardOnce("follow:" + sf, 3, "Abonnement"); }
         persistState(); rerender(); return;
       }
+      if (act === "legal-algo") { goToScreen("legal"); legalDoc = "algo"; renderLegalScreen(); return; }
       if (act === "legal-open") { legalDoc = ""; goToScreen("legal"); return; }
       if (act === "legal-doc") { legalDoc = tr.dataset.d; renderLegalScreen(); $("screen-legal").scrollTop = 0; return; }
       if (act === "legal-list") { legalDoc = ""; renderLegalScreen(); return; }
@@ -9134,7 +9144,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
   var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "viewSent2", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
-    "adsOn", "consent", "blurSensitive", "noAutoplay", "nightAsk", "morningSum", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
+    "adsOn", "consent", "blurSensitive", "noAutoplay", "persoFeed", "minorSpend", "nightAsk", "morningSum", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
   function sbRemote(id) { return id === ME_ID ? SBU : id; }
@@ -9865,6 +9875,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     SBU = session.user.id; SBMAIL = session.user.email || ""; try { if (SB.auth.startAutoRefresh) SB.auth.startAutoRefresh(); } catch (e) {}
     setTimeout(sbLoadVerified, 1500); setTimeout(sbLoadMyVerify, 2600); setTimeout(sbLoadPlus, 1800);
     var meta = session.user.user_metadata || {};
+    if (meta.birth && ageOf(meta.birth) >= 0) { var ag0 = ageOf(meta.birth); state.ageInfo = Object.assign({}, state.ageInfo || {}, { birth: meta.birth, minor: ag0 < 18, under15: ag0 < 15 }); }
     var switched = state.sbUid !== SBU;
     if (switched) {
       /* nouveau compte sur ce téléphone : on repart d'un profil vierge (le contenu de démonstration IA reste) */
@@ -10312,10 +10323,18 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     });
   }
   /* Achats : dans l'appli des stores, uniquement par l'achat intégré Apple / Google */
-  function payBlocked() {
+  var MINOR_CAP = 10; // € par mois entre 15 et 17 ans
+  function payBlocked(eur) {
     if (!PAID_ON) { showBanner("🛒 Les achats arrivent bientôt dans l’appli. Merci de ta patience ✨"); return true; }
+    var ai = state.ageInfo || {};
+    if (ai.under15) { showBanner("🔒 Avant 15 ans, les achats ne sont pas possibles dans Opositif."); return true; }
+    if (ai.minor && eur) {
+      var mo = new Date().toISOString().slice(0, 7), sp = state.minorSpend && state.minorSpend.m === mo ? state.minorSpend.eur : 0;
+      if (sp + eur > MINOR_CAP + 0.001) { showBanner("🔒 Avant 18 ans, les achats sont limités à " + MINOR_CAP + " € par mois (déjà " + sp.toFixed(2).replace(".", ",") + " € ce mois-ci)."); return true; }
+    }
     return false;
   }
+  function minorSpent(eur) { if (!(state.ageInfo || {}).minor || !eur) return; var mo = new Date().toISOString().slice(0, 7); if (!state.minorSpend || state.minorSpend.m !== mo) state.minorSpend = { m: mo, eur: 0 }; state.minorSpend.eur += eur; }
   if (SB_ON) {
     SB = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "oplus_sb_auth", detectSessionInUrl: false } });
     aiClassifyImages = nativeImageCheck;
