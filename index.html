@@ -1576,7 +1576,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 75";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 76";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -5499,7 +5499,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (until && modState().banned) { showBanner("🚫 Compte fermé par la modération."); return { ok: false, msg: "🚫 Compte fermé." }; }
     if (until) { var mins = Math.ceil((until - Date.now()) / 60000); showBanner("⛔ Compte restreint (" + (mins > 90 ? Math.ceil(mins / 60) + " h" : mins + " min") + ") : publications, commentaires et messages bloqués."); return { ok: false, msg: "⛔ Compte restreint." }; }
     if (distressCheck(txt)) return { ok: true };
-    var r = checkPositiveOrNeutral(txt);
+    /* Témoigner ou lutter contre un fléau (harcèlement, racisme…) est positif : on retire ces expressions avant le contrôle */
+    var cause = String(txt);
+    try { cause = cause.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " "); } catch (e) {}
+    var cause2 = cause.replace(/\b(survecu|survivre|survivant|survivante|victime|victimes|lutte|lutter|luttons|luttez|contre|stop|non|fin|sorti|sortie|sortir|vaincu|vaincre|temoignage|temoigner|temoigne|parler|denoncer|denonce|prevention|prevenir|combattre|combat|sensibiliser|sensibilisation|journee)( (a|au|aux|de|du|des|d|le|la|les|l|mon|ma|mes|un|une|nationale|mondiale|internationale))* (harcelement|harcelements|racisme|violence|violences|sexisme|haine|homophobie|discrimination|discriminations|agression|agressions|viol|guerre|cancer|maladie)\b/g, " ");
+    var r = checkPositiveOrNeutral(cause2 !== cause ? cause2 : txt);
     if (!r.ok) recordViolation(txt, checkObf(txt));
     return r;
   }
@@ -5527,6 +5531,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         "Texte à vérifier (toute langue, éventuellement déguisé : lettres changées, espaces, symboles, verlan) :\n<<<\n" + t + "\n>>>\n" +
         "Réponds UNIQUEMENT par un JSON {\"ok\":true} ou {\"ok\":false}.\n" +
         "TOUJOURS AUTORISÉ (ok=true) : salutations et langage SMS courant (cc, coucou, slt, re, bjr, cv, mdr, ptdr, lol, tkt, jsp, wsh, stp, oklm…), textes courts ou banals, questions, emojis, la vie de tous les jours, et parler de SES PROPRES émotions (fatigue, tristesse, stress, peur, maladie, deuil) sans viser personne.\n" +
+        "AUSSI AUTORISÉ : retrouvailles, hommages, deuil, témoignages (avoir survécu, guéri, surmonté), actions solidaires, et dénoncer ou lutter contre un fléau (harcèlement, racisme…) sans viser une personne.\n" +
         "ok=false SEULEMENT si le texte contient clairement : insulte, vulgarité, haine, violence, menace, moquerie ou blague aux dépens de quelqu’un, critique ou attaque d’une personne, d’un contenu ou d’un produit, harcèlement, contenu sexuel, ou une insulte déguisée.\n" +
         "Un texte court ou ambigu sans rien de clairement négatif est ok=true.";
       return sample.json(prompt, { modelTier: "quick" }).then(function (r) { return r && r.ok === false ? false : (r && r.ok === true ? true : null); });
