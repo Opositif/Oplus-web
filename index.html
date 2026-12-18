@@ -1515,6 +1515,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="slGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset=".5" stop-color="#ff7a18"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs></svg>
 <div id="modal-report-backdrop" class="modal-backdrop"><div class="modal-card"><div id="report-body"></div></div></div>
 <div id="modal-appeal-backdrop" class="modal-backdrop"><div class="modal-card"><div id="appeal-body"></div></div></div>
+<div id="modal-pause-backdrop" class="modal-backdrop"><div class="modal-card" style="text-align:center"><div id="pause-body"></div></div></div>
 <div id="modal-idea-backdrop" class="modal-backdrop"><div class="modal-card"><div id="idea-body"></div></div></div>
 
 <div id="modal-login-backdrop" class="modal-backdrop"><div class="modal-card"><div id="login-body"></div></div></div>
@@ -1575,7 +1576,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 72";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 73";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -6050,7 +6051,48 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function $(id) { return document.getElementById(id); }
 
   // nouvelle notification pendant qu’on utilise l’appli : bandeau en haut, on touche → ça ouvre la publication
+  /* ---------- Bien-être : pause après 30 min, soirée et nuit des mineurs ---------- */
+  function isMinor() { return !!(state.ageInfo && state.ageInfo.minor); }
+  function minorNight() { var h = new Date().getHours(); return isMinor() && (h >= 22 || h < 7); }
+  function pauseShow(kind) {
+    var b = $("pause-body"); if (!b || $("modal-pause-backdrop").classList.contains("open")) return;
+    b.innerHTML = kind === "night"
+      ? '<div style="font-size:46px">🌙</div><h3 style="font-size:18px;font-weight:900;margin:6px 0">Il se fait tard</h3><p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px">Le sommeil, c’est ce qu’il y a de plus positif pour demain ✨ Opositif t’attendra.</p><button type="button" class="btn-dark" style="width:100%;padding:12px;margin-bottom:8px" data-action="pause-stop">Bonne nuit</button><button type="button" class="btn-soft" style="width:100%;padding:11px" data-action="pause-more">Encore 5 minutes</button>'
+      : '<div style="font-size:46px">☀️</div><h3 style="font-size:18px;font-weight:900;margin:6px 0">Petite pause ?</h3><p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px">Ça fait 30 minutes que tu es sur Opositif. Lève les yeux, respire, bois un verre d’eau 💧</p><button type="button" class="btn-dark" style="width:100%;padding:12px;margin-bottom:8px" data-action="pause-stop">Je fais une pause</button><button type="button" class="btn-soft" style="width:100%;padding:11px" data-action="pause-go">Continuer</button>';
+    try { flashStopAll(); } catch (e) {}
+    openModal("modal-pause-backdrop");
+  }
+  var wb = { act: 0, hiddenAt: 0, nightAgain: 0 };
+  function wellbeingTick() {
+    if (document.visibilityState !== "visible" || !state || !state.users || !state.users[ME_ID] || ($("auth-screen") && $("auth-screen").classList.contains("open"))) return;
+    wb.act += 15;
+    if (wb.act >= 1800) { wb.act = 0; pauseShow("pause"); }
+    if (isMinor() && minorNight()) {
+      var day = new Date(Date.now() - 7 * 3600000).toDateString();
+      if (state.nightAsk !== day || (wb.nightAgain && Date.now() >= wb.nightAgain)) { state.nightAsk = day; wb.nightAgain = 0; persistState(); pauseShow("night"); }
+    }
+    if (isMinor() && !minorNight() && state.morningSum !== new Date().toDateString()) morningSummary();
+  }
+  function morningSummary() {
+    state.morningSum = new Date().toDateString(); persistState();
+    var n = new Date(); n.setHours(7, 0, 0, 0); var end = n.getTime(), start = end - 9 * 3600000;
+    if (Date.now() < end) return;
+    var likes = 0, coms = 0, msgs = 0;
+    (state.notifs || []).forEach(function (x) { if (!x.unread || !x.at || x.at < start || x.at > end) return; if (x.kind === "like") likes += x.cnt || 1; else if (x.kind === "comment") coms += x.cnt || 1; });
+    Object.keys(state.dms || {}).forEach(function (k) { (state.dms[k] || []).forEach(function (m) { if (m.from !== ME_ID && !m.seen && m.time >= start && m.time <= end) msgs++; }); });
+    if (!likes && !coms && !msgs) return;
+    var parts = []; if (likes) parts.push(likes + " like" + (likes > 1 ? "s" : "")); if (coms) parts.push(coms + " commentaire" + (coms > 1 ? "s" : "")); if (msgs) parts.push(msgs + " message" + (msgs > 1 ? "s" : ""));
+    var txt = "🌅 Bonjour ! Pendant ta nuit : " + (parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0]) + ".";
+    state.notifs.unshift({ id: "n_morning" + Date.now(), text: txt, unread: true, at: Date.now(), pid: null });
+    persistState(); refreshHeader(); notifToast({ text: txt }, 1);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") wb.hiddenAt = Date.now();
+    else if (wb.hiddenAt && Date.now() - wb.hiddenAt > 5 * 60000) wb.act = 0;
+  });
+  setInterval(function () { try { wellbeingTick(); } catch (e) {} }, 15000);
   function notifToast(n, count) {
+    if (minorNight()) return; // la nuit, pas de bandeau pour les mineurs : tout est résumé au réveil
     var el = $("notif-toast");
     if (!el) { el = document.createElement("button"); el.type = "button"; el.id = "notif-toast"; document.body.appendChild(el);
       el.addEventListener("click", function () { var d = el._n || {}; el.classList.remove("on"); if (d.pid) openPostViewer(d.pid); else if (d.peer) goToScreen("dm", { peer: d.peer }); else if (d.uid) goToScreen("profile", { uid: d.uid }); else goToScreen("notifs"); }); }
@@ -8307,6 +8349,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (activeScreen === "profile") renderProfileScreen(); if (activeScreen === "settings") renderSettingsScreen();
         showBanner(state.isPrivate ? "Compte privé 🔒" : "Compte public 🌐"); return;
       }
+      if (act === "pause-stop") { closeModal("modal-pause-backdrop"); wb.act = 0; goToScreen("home"); return; }
+      if (act === "pause-go") { closeModal("modal-pause-backdrop"); wb.act = 0; return; }
+      if (act === "pause-more") { closeModal("modal-pause-backdrop"); wb.nightAgain = Date.now() + 5 * 60000; return; }
       if (act === "toggle-autoplay") { state.noAutoplay = !state.noAutoplay; persistState(); renderSettingsScreen(); showBanner(state.noAutoplay ? "Lecture automatique désactivée" : "Lecture automatique activée"); return; }
       if (act === "toggle-blur") { state.blurSensitive = !state.blurSensitive; persistState(); renderSettingsScreen(); return; }
       if (act === "ghost-toggle") { if (!ghostRead() && !(PAID_ON && state.isPlus)) return; state.ghostRead = !state.ghostRead; persistState(); renderSettingsScreen(); showBanner(state.ghostRead ? "🤫 Lecture discrète activée : l’autre ne verra plus « Vu »." : "Lecture discrète désactivée."); return; }
@@ -9089,7 +9134,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
   var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "viewSent2", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
-    "adsOn", "consent", "blurSensitive", "noAutoplay", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
+    "adsOn", "consent", "blurSensitive", "noAutoplay", "nightAsk", "morningSum", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
   function sbRemote(id) { return id === ME_ID ? SBU : id; }
