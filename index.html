@@ -1575,7 +1575,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "18/12 · 71";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "18/12 · 72";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -4121,6 +4121,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       ["Lecture WebM", can("video/webm")],
       ["Compression vidéo", rm ? "✅ " + rm.split(";")[0] : "❌ indisponible"],
       ["Vues (vues / envoyées / reçues)", window.__oplusViewStat ? window.__oplusViewStat.calls + " / " + window.__oplusViewStat.sent + " / " + window.__oplusViewStat.ok + (window.__oplusViewStat.err ? " · erreur : " + window.__oplusViewStat.err : "") : "serveur non branché"],
+      ["Compteurs de vues reçus", (function (x) { return !x ? "pas encore" : x.err ? "erreur : " + x.err : x.rows + " publication(s), " + x.tot + " vue(s) sur " + x.ids + " · " + x.at; })(window.__oplusViewPull)],
       ["Appareil", (navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/) || ["?"])[0] + (IN_ARTIFACT ? " · aperçu Claude" : "")]
     ];
     $("acc-modal-body").innerHTML = '<div class="warn-head">🩺</div><h3 style="font-size:18px;font-weight:900;text-align:center;margin:4px 0 10px">Diagnostic photos et vidéos</h3>' +
@@ -5605,6 +5606,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Visibilité du compte</b><div style="font-size:12px;color:var(--muted)">Public ou réservé aux abonnés</div></div><button type="button" class="btn-soft" data-action="toggle-privacy">' + (state.isPrivate ? "🔒 Privé" : "🌐 Public") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto", "fr:Français", "en:English", "es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Lecture automatique des vidéos</b><div style="font-size:12px;color:var(--muted)">Désactivée : tu touches la vidéo pour la lancer</div></div><button type="button" class="btn-soft" data-action="toggle-autoplay">' + (state.noAutoplay ? "Désactivée" : "▶️ Activée") + "</button></div>" +
       '<div class="plus-card-banner" style="margin:0"><div><b>✨ O+</b><div style="font-size:11.5px;opacity:.85">✨ ' + (state.positrons || 0) + ' Positrons</div></div><button type="button" class="plus-cta-btn" data-action="open-plus-modal">' + (state.isPlus ? "Actif ✓" : "0,99 €/mois") + "</button></div></div>" +
       (PAID_ON && state.isPlus ? '<div class="paid-only" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>🤫 Lecture discrète</b><div style="font-size:12px;color:var(--muted)">Lire les messages sans afficher « Vu » · O+</div></div><button type="button" class="btn-soft" data-action="ghost-toggle">' + (state.ghostRead ? "Activée" : "Désactivée") + "</button></div>" : "") +
       modCardHtml() + appealsCardHtml() + blockedCardHtml() +
@@ -6312,7 +6314,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }
   }
   function flashPostOf(el) { return state.posts.filter(function (p) { return p.id === el.dataset.pid; })[0]; }
-  function flashPlay(el) {
+  function flashPlay(el, user) {
+    if (state.noAutoplay && !user && !el._userPlay) { el.classList.add("paused"); try { bumpViewOnce(flashPostOf(el)); } catch (e) {} return; }
     var v = el.querySelector("video"), post = regPostSound(flashPostOf(el)), hasMusic = post && !post.baked && post.music && post.music !== "none" && MUSIC_CATALOG[post.music];
     el.classList.remove("paused");
     bumpViewOnce(post); if (!el._t0) flashWatchStart(el);
@@ -6334,6 +6337,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { try { flashStopAll(); } catch (e) {} } else if (activeScreen === "flash" && !$("studio-sheet").classList.contains("open")) { var fe = flashCurrentEl(); if (fe) try { flashPlay(fe); } catch (e) {} } });
   function flashPause(el) {
+    el._userPlay = false;
     var v = el.querySelector("video"), post = flashPostOf(el);
     try { flashWatchEnd(el, post); } catch (e) {}
     if (v) { if (v._cp) v._cp.stop(); else { try { v.pause(); } catch (e) {} } }
@@ -6564,6 +6568,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         '<button type="button" class="btn-soft" data-action="set-theme" data-theme="dark" style="' + on("theme","dark") + '">🌙 Sombre</button>' +
         '<button type="button" class="btn-soft" data-action="set-theme" data-theme="auto" style="' + on("theme","auto") + '">⚡ Auto</button></div></div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Visibilité du compte</b><div style="font-size:12px;color:var(--muted)">Public ou réservé aux abonnés</div></div><button type="button" class="btn-soft" data-action="toggle-privacy">' + (state.isPrivate ? "🔒 Privé" : "🌐 Public") + "</button></div>" +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><div><b>Lecture automatique des vidéos</b><div style="font-size:12px;color:var(--muted)">Désactivée : tu touches la vidéo pour la lancer</div></div><button type="button" class="btn-soft" data-action="toggle-autoplay">' + (state.noAutoplay ? "Désactivée" : "▶️ Activée") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Flou des médias sensibles</b><div style="font-size:12px;color:var(--muted)">Protection automatique</div></div><button type="button" class="btn-soft" data-action="toggle-blur">' + (state.blurSensitive ? "👁️ Activé" : "Désactivé") + "</button></div>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>Langue de traduction</b><div style="font-size:12px;color:var(--muted)">Traduit les langues étrangères</div></div><select id="select-lang-mode" style="padding:7px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)">' +
         ["auto:Auto","fr:Français","en:English","es:Español"].map(function (o) { var p = o.split(":"); return '<option value="' + p[0] + '"' + (state.lang === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
@@ -8302,6 +8307,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         if (activeScreen === "profile") renderProfileScreen(); if (activeScreen === "settings") renderSettingsScreen();
         showBanner(state.isPrivate ? "Compte privé 🔒" : "Compte public 🌐"); return;
       }
+      if (act === "toggle-autoplay") { state.noAutoplay = !state.noAutoplay; persistState(); renderSettingsScreen(); showBanner(state.noAutoplay ? "Lecture automatique désactivée" : "Lecture automatique activée"); return; }
       if (act === "toggle-blur") { state.blurSensitive = !state.blurSensitive; persistState(); renderSettingsScreen(); return; }
       if (act === "ghost-toggle") { if (!ghostRead() && !(PAID_ON && state.isPlus)) return; state.ghostRead = !state.ghostRead; persistState(); renderSettingsScreen(); showBanner(state.ghostRead ? "🤫 Lecture discrète activée : l’autre ne verra plus « Vu »." : "Lecture discrète désactivée."); return; }
       if (act === "set-theme") { state.theme = tr.dataset.theme; persistState(); applyThemeMode(); renderSettingsScreen(); return; }
@@ -8662,6 +8668,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "flash-tap") {
         var fel = tr.closest(".fl-item"), fv = fel.querySelector("video");
         var fpost = flashPostOf(fel), fmus = fpost && !fpost.baked && fpost.music && fpost.music !== "none" && MUSIC_CATALOG[fpost.music] ? fpost.music : "";
+        if (fv && fv.paused && state.noAutoplay && !fel._userPlay) { fel._userPlay = true; flashPlay(fel, true); return; }
         if (fv) {
           if (fv.paused) { fel.classList.remove("paused"); fv.play().catch(function () {}); if (fmus && flashSound) musicResume(fmus, fv, fpost.musicVol == null ? 1 : fpost.musicVol); }
           else { fv.pause(); fel.classList.add("paused"); if (fmus) musicPause(fmus); }
@@ -8993,6 +9000,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!avObs) avObs = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
         var v = en.target;
+        if (state.noAutoplay && !v._userPlay) { if (!v.controls) v.controls = true; if (!v._upl) { v._upl = 1; v.addEventListener("play", function () { v._userPlay = true; }); } try { if (!v._userPlay) v.pause(); } catch (e) {} return; }
         if (en.isIntersecting && en.intersectionRatio >= 0.5 && !document.hidden) { v.muted = v.muted !== false ? true : v.muted; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play().catch(function () {}); }); }
         else { try { v.pause(); } catch (e) {} }
       });
@@ -9081,7 +9089,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var SB_ON = Boolean((window.OPLUS_NATIVE || window.OPLUS_FORCE_SB) && window.supabase && window.supabase.createClient);
   var SB = null, SBU = null, SBMAIL = "", sbSnap = null, sbPushT = null, sbPushing = false, sbAgain = false, sbPullT = null, sbFails = {};
   var SB_PERSONAL = ["plusTier", "plusSince", "plusPaidN", "pOrder", "affin", "tagAff", "seenP", "rankDay", "plusGift", "themeV2", "tagSeen", "tagSeenInit", "gifted", "giftBonus", "giftsIn", "giftsInInit", "savedPosts", "spy", "viewSent2", "repAlert", "ghostRead", "dmHidden", "dmCleared", "positrons", "badges", "rewarded", "streaks", "isPlus", "interests", "mod", "login", "lastBonusDate", "prefs", "theme", "lang",
-    "adsOn", "consent", "blurSensitive", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
+    "adsOn", "consent", "blurSensitive", "noAutoplay", "tileColors", "tileOrder", "seenStories", "appeals", "ideas", "onboarded", "sharedPids", "soundRights", "groups", "isPrivate"];
   function sbIsUid(id) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || "")); }
   function sbLocal(uid) { return uid && uid === SBU ? ME_ID : uid; }
   function sbRemote(id) { return id === ME_ID ? SBU : id; }
@@ -9255,10 +9263,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function sbPullViews(ids) {
     if (!ids.length) return;
     Promise.all(sbChunks(ids, 150).map(function (c) { return SB.from("post_view_counts").select("post_id,n").in("post_id", c).then(function (r) { if (r.error) throw r.error; return r.data || []; }); })).then(function (rs) {
-      var by = {}; [].concat.apply([], rs).forEach(function (x) { by[x.post_id] = x.n; });
+      var by = {}, all = [].concat.apply([], rs); all.forEach(function (x) { by[x.post_id] = x.n; });
+      window.__oplusViewPull = { ids: ids.length, rows: all.length, tot: all.reduce(function (a, x) { return a + (x.n || 0); }, 0), at: new Date().toLocaleTimeString("fr-FR"), err: "" };
       var ch = false; (state.posts || []).forEach(function (p) { if (by[p.id] != null && p.views !== by[p.id]) { p.views = by[p.id]; ch = true; } });
       if (ch) { try { rerenderSoft(); } catch (e) {} }
-    }).catch(function () {});
+    }).catch(function (e) { window.__oplusViewPull = { err: sbErrMsg(e), at: new Date().toLocaleTimeString("fr-FR") }; mlog("Compteurs de vues : " + sbErrMsg(e)); });
   }
   function sbChunks(a, n) { var out = []; for (var i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
   /* Recherche de membres sur le serveur (pas seulement ceux déjà chargés) */
@@ -9508,6 +9517,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return p.then(function (r) { if (r && r.error) throw r.error; delete sbFails[key]; return true; }).catch(function (e) {
       var susp = sbSuspendMsg(e);
       if (susp) { sbFails[key] = 9; showBanner(susp); return "neg"; }
+      if (key.indexOf("dm:") === 0 && /row-level security|42501/.test(sbErrMsg(e) + " " + (e && e.code))) { sbFails[key] = 9; showBanner("🔒 Cette personne a moins de 18 ans : elle reçoit des messages seulement des comptes qu’elle suit."); return "neg"; }
       if (sbNegative(e)) { sbFails[key] = 9; showBanner("🌱 Refusé par le serveur : Opositif accepte uniquement le positif ou le neutre."); return "neg"; }
       sbFails[key] = (sbFails[key] || 0) + 1; mlog("Envoi au serveur impossible (" + key + ") : " + sbErrMsg(e)); return false;
     });
