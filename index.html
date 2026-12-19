@@ -1599,7 +1599,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "19/12 · 82";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "19/12 · 83";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -5253,7 +5253,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">✨</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
         '<div class="pl-list"><div class="pl-inc">✓ Tout ce qu’il y a dans O+, et en plus :</div>' + row("💠", "Anneau Diamant animé", "argent poli, une étoile fait le tour de ta photo") +
-        row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") + row("🎙️", "Bio en vocal", "30 s, vérifiée avant publication") + row("🎤", "Description en vocal", "ajoute ta voix à tes publications") +
+        row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") + row("🎙️", "Vocaux en bio et en description", "ta voix sur ton profil et tes publications, vérifiée avant publication") +
         row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
         row("✨", "×10 positrons sur chaque action positive") + row("🚫", "Zéro publicité") + row("🗳️", "Ta voix compte plus", "tes idées pour l’avenir d’Opositif comptent double") + row("🛡️", "Signalements prioritaires", "traités en premier par la modération") + "</div>";
     var cta = cur === t ? '<button type="button" class="pl-cta btn-soft" disabled>✓ Ton abonnement actuel</button>'
