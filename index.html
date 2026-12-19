@@ -1612,10 +1612,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   /* GIFs via GIPHY (gratuit, mention « Powered by GIPHY » obligatoire) : bouton visible dès qu’une clé est mise ici */
-  var GIPHY_KEY = "";
+  var GIPHY_KEY = "7qwF240pIlnBN2CS8DBJGjXbWCQ3Xs6b";
   var GIF_ON = !!GIPHY_KEY;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "19/12 · 84";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "20/12 · 85";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -4470,18 +4470,30 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       el.innerHTML = '<div class="gif-box"><div class="gif-top"><input type="search" id="gif-q" placeholder="Rechercher un GIF positif…" maxlength="50" enterkeyhint="search"><button type="button" data-action="gif-close" aria-label="Fermer">✕</button></div><div class="gif-grid" id="gif-grid"></div><div class="gif-by">Powered by GIPHY</div></div>';
       el.addEventListener("click", function (e) { if (e.target === el) gifClose(); });
       document.body.appendChild(el);
-      $("gif-q").addEventListener("input", function () { clearTimeout(gifTimer); gifTimer = setTimeout(gifSearch, 350); });
+      $("gif-q").addEventListener("input", function () { clearTimeout(gifTimer); gifTimer = setTimeout(gifSearch, 600); });
     }
     el.style.display = "flex"; $("gif-q").value = ""; gifSearch();
+  }
+  /* clé gratuite GIPHY = 100 appels par heure pour toute l’appli : chaque recherche est gardée 6 h sur le téléphone */
+  function gifFetch(k, url) {
+    var store = {}; try { store = JSON.parse(localStorage.getItem("oplus_gifc") || "{}"); } catch (e) {}
+    var hit = store[k || "_trend"]; if (hit && Date.now() - hit.t < 6 * 3600000) return Promise.resolve(hit.j);
+    return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      var slim = { data: ((j && j.data) || []).map(function (d) { var im = d.images || {}; return { id: d.id, rating: d.rating, images: { fixed_width: im.fixed_width, fixed_width_small: im.fixed_width_small } }; }) };
+      var ks = Object.keys(store); if (ks.length > 40) ks.sort(function (a, b) { return store[a].t - store[b].t; }).slice(0, ks.length - 40).forEach(function (x) { delete store[x]; });
+      store[k || "_trend"] = { t: Date.now(), j: slim }; try { localStorage.setItem("oplus_gifc", JSON.stringify(store)); } catch (e) {}
+      return slim;
+    }, function (e) { if (hit) return hit.j; throw e; });
   }
   function gifClose() { var el = $("gif-sheet"); if (el) el.style.display = "none"; gifTarget = null; }
   function gifSearch() {
     var grid = $("gif-grid"); if (!grid) return;
     var q = ($("gif-q").value || "").trim(), my = ++gifSeq;
+    if (q.length === 1) return;
     if (q) { var ck = guardText(q); if (!ck.ok) { grid.innerHTML = '<div class="gif-msg">🛡️ Recherche refusée : cherche quelque chose de positif.</div>'; return; } }
     grid.innerHTML = '<div class="gif-msg">Chargement…</div>';
     var url = "https://api.giphy.com/v1/gifs/" + (q ? "search" : "trending") + "?api_key=" + encodeURIComponent(GIPHY_KEY) + "&limit=30&rating=g&lang=fr" + (q ? "&q=" + encodeURIComponent(q) : "");
-    fetch(url).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    gifFetch(q.toLowerCase(), url).then(function (j) {
       if (my !== gifSeq) return;
       var items = ((j && j.data) || []).map(function (d) {
         var im = d.images || {}, f = im.fixed_width || {}, sm = im.fixed_width_small || f;
