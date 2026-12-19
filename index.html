@@ -437,6 +437,10 @@ body[data-theme="light"] #auth-screen .oplus-mark,body[data-theme="light"] #intr
 .st-cap{display:none}
 #studio-sheet.has-media .st-cap,#studio-sheet.textonly .st-cap{display:flex}
 .st-cap input{width:100%;padding:11px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;outline:none;font-size:14px}
+.st-cap{gap:8px;align-items:center}.st-cap-mic{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);font-size:18px;display:none}
+.st-cap-voice{align-items:center;gap:8px;justify-content:space-between;margin:6px 0 0;padding:6px 8px 6px 12px;border-radius:999px;background:rgba(124,58,237,.35);color:#fff;font-size:12.5px;font-weight:700}
+.st-cap-voice button{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:11px}
+.bio-voice{margin-top:6px}
 .st-cap input::placeholder{color:rgba(255,255,255,.7)}
 .st-size{align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0}
 .st-size input{flex:1}
@@ -1292,7 +1296,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <div class="st-bottom">
     <div id="studio-rule-msg" class="moderation-box"></div>
     <div id="st-size-row" class="st-size" style="display:none"><span>Taille</span><input type="range" id="studio-size-range" min="12" max="96" value="24" /><span id="studio-size-readout">24px</span></div>
-    <div class="st-cap"><input type="text" id="studio-caption-input" placeholder="Ajoute une légende… (+15 ✨)" maxlength="500" /></div>
+    <div class="st-cap"><input type="text" id="studio-caption-input" placeholder="Ajoute une légende… (+15 ✨)" maxlength="500" /><button type="button" id="st-cap-mic" class="st-cap-mic" data-action="vc-start" data-pid="cap:studio" aria-label="Description en vocal">🎤</button></div>
+    <div id="st-cap-voice" class="st-cap-voice" style="display:none"></div>
     <div class="st-import st-pre">
       <label class="st-imp st-photo-only" for="file-photo-capture"><span>📷</span><b>Prendre une photo</b><small>avec l’appareil photo de ton téléphone</small></label>
       <label class="st-imp" for="file-video-capture"><span>🎥</span><b>Filmer une vidéo</b><small>avec l’appareil photo de ton téléphone</small></label>
@@ -1407,7 +1412,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   <label style="font-size:12px;font-weight:800;color:var(--muted);display:block;margin-bottom:4px">Pseudo (@)</label>
   <input type="text" id="edit-profile-handle" autocapitalize="none" autocomplete="off" spellcheck="false" style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);margin-bottom:10px" />
   <label style="font-size:12px;font-weight:800;color:var(--muted);display:block;margin-bottom:4px">Bio</label>
-  <textarea id="edit-profile-bio" rows="3" style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);resize:none;margin-bottom:12px"></textarea>
+  <textarea id="edit-profile-bio" rows="3" style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);resize:none;margin-bottom:8px"></textarea>
+  <div id="edit-bio-voice" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
   <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" data-action="close-modal" data-modal="modal-edit-profile-backdrop" class="btn-soft">Annuler</button><button type="button" data-action="save-profile" class="btn-dark">Enregistrer</button></div>
 </div></div>
 
@@ -1590,7 +1596,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* Publicités et appels : cachés tant qu'il n'y a pas de vrais annonceurs / de vrai service d'appels (code gardé) */
   var ADS_ON = PREVIEW, CALLS_ON = false;
   if (window.OPLUS_NATIVE) document.documentElement.classList.add("is-native");
-  var APP_BUILD = "19/12 · 78";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
+  var APP_BUILD = "19/12 · 79";  /* à changer à chaque mise en ligne : sert à vérifier que le téléphone a la dernière version */
   if (!PAID_ON) document.documentElement.classList.add("noiap");
   if (PREVIEW) document.addEventListener("DOMContentLoaded", function () { var t = document.createElement("div"); t.id = "preview-tag"; t.textContent = "APERÇU · achats simulés"; t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:9999;background:#e11d48;color:#fff;font:800 10px system-ui;padding:3px 9px;border-radius:99px;pointer-events:none;opacity:.9"; document.body.appendChild(t); });
 
@@ -3503,7 +3509,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     { id: "a16", t: "cosmos", brand: "Étoile Filante", text: "Télescope pour débutants : observe Saturne depuis ton balcon.", e: "🔭", c: ["#4c1d95", "#1e1b4b"] },
     { id: "a17", t: "cafe", brand: "Torréfacteur du Coin", text: "Café en grains fraîchement torréfié, livré en 48 h.", e: "☕", c: ["#92400e", "#451a03"] },
     { id: "a18", t: "lecture", brand: "Page Neuve", text: "Abonnement livres : un roman par mois, sélectionné pour toi.", e: "📚", c: ["#0d9488", "#134e4a"] },
-    { id: "a19", t: "general", brand: "O+", text: "Boost de visibilité, positrons ×5 et anneau doré : 0,99 €/mois.", e: "✨", c: ["#a855f7", "#f59e0b"] },
+    { id: "a19", t: "general", brand: "O+", text: "Vocaux en commentaires, anneau doré et positrons ×5 : 0,99 €/mois.", e: "✨", c: ["#a855f7", "#f59e0b"] },
     { id: "a20", t: "general", brand: "Cœur d’Or", text: "Soutiens une association : fais un don sur son site officiel.", e: "💝", c: ["#ec4899", "#f43f5e"] }
   ];
   function pickAd(seed) {
@@ -4325,9 +4331,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function vcText() { return vc ? (window.__vcFakeTx || (vc.acc + " " + vc.fin + " " + vc.tmp)).replace(/\s+/g, " ").trim().slice(0, 1000) : ""; }
   function vcStart(pid) {
-    var dm = String(pid || "").indexOf("dm:") === 0;
+    var dm = String(pid || "").indexOf("dm:") === 0, pro = /^(bio|cap):/.test(String(pid || ""));
     if (!dm && !PAID_ON) return;
-    if (!dm && !state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openPlusModal(1); return; }
+    if (pro && plusTier() < 2) { showBanner(pid.indexOf("bio:") === 0 ? "🎙️ La bio en vocal est réservée à O++." : "🎤 La description en vocal est réservée à O++."); openPlusModal(2); return; }
+    if (!dm && !pro && !state.isPlus) { showBanner("🎤 Les vocaux dans les commentaires sont réservés à O+."); openPlusModal(1); return; }
     if (vc) return;
     var SR = dm ? null : vcSR();
     if (!dm && !SR && !window.__vcFakeTx) { showBanner("Les vocaux ne sont pas disponibles sur cet appareil (transcription impossible)."); return; }
@@ -4438,6 +4445,16 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var tx = x.text || "";
     if (tx.length < 2) { showBanner("🎤 Pas de texte reconnu : touche ↺ Refaire."); return; }
     var ck = guardText(tx); if (!ck.ok) { showBanner("🛡️ Vocal refusé : " + ck.msg); return; }
+    if (/^(bio|cap):/.test(x.pid)) {
+      if (x.blob.size > 5 * 1048576) { showBanner("Vocal trop lourd."); return; }
+      var vb = x.blob, vd = x.dur, isBio = x.pid.indexOf("bio:") === 0; vc = null; x.url = ""; vcCleanup(x); $("vrec-bar").classList.remove("open");
+      if (!isBio) { studio.capVoice = { blob: vb, dur: vd, text: tx }; capVoiceChip(); showBanner("🎤 Vocal ajouté à la description"); return; }
+      storeMedia(vb, "audio").then(function (src) {
+        var me = state.users[ME_ID]; me.bioVoice = { src: src, dur: vd, text: tx.slice(0, 300) }; persistState(); syncBioVoiceEdit();
+        if (activeScreen === "profile") renderProfileScreen(); showBanner("🎙️ Bio vocale enregistrée");
+      }).catch(function () { showBanner("Envoi du vocal impossible."); });
+      return;
+    }
     var po = state.posts.filter(function (p) { return p.id === x.pid; })[0]; if (!po) { vcStop(false); return; }
     if (x.blob.size > 5 * 1048576) { showBanner("Vocal trop lourd."); return; }
     var b = x.blob, dur = x.dur; vc = null; x.url = ""; vcCleanup(x); $("vrec-bar").classList.remove("open");
@@ -4447,6 +4464,27 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       syncPostGroup(po); persistState(); afterPostAction(po.id); rewardOnce("comment:" + po.id, 5, "Commentaire");
       showBanner("🎤 Vocal publié");
     }).catch(function () { showBanner("Envoi du vocal impossible."); });
+  }
+  function voiceBtnHtml(src, dur, seed, extra) { return '<button type="button" class="cm-voice' + (extra || "") + '" data-action="vc-play" data-src="' + esc(src) + '"><span class="vp">▶</span><span class="vw">' + vWave(seed || 1, 26) + '</span><span class="vtm" data-d="' + (dur || 0) + '">' + fmtT(dur || 0) + "</span></button>"; }
+  /* vocal de la bio et de la description (O++) : même enregistrement que les commentaires, texte dicté vérifié */
+  function capVoiceChip() {
+    var mic = $("st-cap-mic"); if (mic) mic.style.display = PAID_ON && studio.cat !== "eclair" ? "block" : "none";
+    var c = $("st-cap-voice"); if (!c) return;
+    var v = studio.capVoice;
+    c.innerHTML = v ? '<span>🎤 ' + fmtT(v.dur || 0) + ' · « ' + esc(String(v.text || "").slice(0, 40)) + (String(v.text || "").length > 40 ? "…" : "") + ' »</span><button type="button" data-action="cap-voice-del" aria-label="Retirer">✕</button>' : "";
+    c.style.display = v ? "flex" : "none";
+  }
+  function bioVoiceEditHtml() {
+    var me = state.users[ME_ID] || {}, v = me.bioVoice;
+    return v ? voiceBtnHtml(v.src, v.dur, "bio" + ME_ID) + '<button type="button" class="btn-soft" style="padding:6px 10px;font-size:12px" data-action="bio-voice-del">🗑️ Retirer</button>'
+      : '<button type="button" class="btn-soft" style="padding:7px 12px;font-size:12.5px" data-action="vc-start" data-pid="bio:me">🎙️ Enregistrer ma bio en vocal</button><small style="color:var(--muted);font-size:11px">O++ · 30 s</small>';
+  }
+  function syncBioVoiceEdit() { var b = $("edit-bio-voice"); if (b) { b.style.display = PAID_ON ? "flex" : "none"; b.innerHTML = bioVoiceEditHtml(); } }
+  var bioVoiceAsked = {};
+  function fetchBioVoice(uid) {
+    if (!SB_ON || !SB || bioVoiceAsked[uid] || uid === ME_ID) return; bioVoiceAsked[uid] = 1;
+    var sid = typeof sbRemote === "function" ? sbRemote(uid) : uid;
+    try { SB.from("profiles").select("bio_voice").eq("id", sid).maybeSingle().then(function (r) { var v = r && r.data && r.data.bio_voice; if (v && v.src) { (state.users[uid] = state.users[uid] || {}).bioVoice = v; if (activeScreen === "profile" && viewedProfileId === uid) renderProfileScreen(); } }, function () {}); } catch (e) {}
   }
   /* onde du vocal (façon Instagram) : les barres s’allument au fur et à mesure de l’écoute */
   function vWave(seed, n) {
@@ -5158,7 +5196,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function badgeSerialsSync() { try { Object.keys((state.badges || {}).owned || {}).forEach(function (id) { var o = state.badges.owned[id]; if (!o.srv && !(PREVIEW && o.pv)) badgeSerial(id); }); } catch (e) {} }
   function plusMult() { var t = plusTier(); return t >= 2 ? 10 : t >= 1 ? 5 : 1; }
   function ringCls(uid) { var t = userTier(uid); return t >= 2 ? "dia" : t >= 1 ? "gold" : ""; }
-  function isPlusUser(uid) { return userTier(uid) >= 1; }
+  /* boost de visibilité : réservé à O++ */
+  function isPlusUser(uid) { return userTier(uid) >= 2; }
   // positrons versés chaque mois, comme un salaire (le 1er versement à l’abonnement, puis tous les mois)
   function plusPayout() {
     var t = plusTier(); if (!t || !state.plusSince) return;
@@ -5205,12 +5244,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var body = t === 1
       ? '<div class="pl-head"><div class="pl-av" style="background:conic-gradient(#fde68a,#f59e0b,#fff7c2,#d97706,#fde68a)"><span>' + ini + '</span></div><h3>O+</h3><p><b>0,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(234,179,8,.06));border:1px solid rgba(245,158,11,.4)"><span style="font-size:26px">✨</span><div><b>100 000 positrons par an</b><small>8 334 versés chaque mois, comme un salaire</small></div></div>' +
-        '<div class="pl-list">' + row("🎤", "Vocaux dans les commentaires", "30 s, vérifiés avant envoi : une première sur un réseau social") + row("👑", "Anneau doré autour de ta photo") + row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") +
+        '<div class="pl-list">' + row("🎤", "Vocaux dans les commentaires", "30 s, vérifiés avant envoi : une première sur un réseau social") + row("👑", "Anneau doré autour de ta photo") +
         row("🥷", "Mode espion", "bouton ninja sur un profil : sois alerté de ses likes, commentaires, publications et partages (une personne à la fois)") + row("🛍️", "Positrons achetés ×10", "un zéro de plus : 1 € = 10 000 ✨ au lieu de 1 000") + row("✨", "×5 positrons sur chaque action positive") + row("🎁", "Récompense quotidienne ×5") + row("🧩", "Réorganise ton profil", "appui long sur une publication pour la placer où tu veux") +
         row("🎛️", "Colore tes sections", "et toute l’appli suit ta couleur") + row("🤫", "Lecture discrète", "lis tes messages sans afficher « Vu »") + row("✍️", "Verbe jusqu’à 1 000 lettres") + "</div>"
       : '<div class="pl-head"><div class="pl-av pf-ring dia" style="padding:4px"><span>' + ini + '</span></div><h3>O++</h3><p><b>4,99 €</b> / mois · sans engagement</p></div>' +
         '<div class="pl-gift" style="background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(148,163,184,.05));border:1px solid rgba(255,255,255,.3)"><span style="font-size:26px">✨</span><div><b>1 000 000 de positrons par an</b><small>83 334 versés chaque mois</small></div></div>' +
         '<div class="pl-list"><div class="pl-inc">✓ Tout ce qu’il y a dans O+, et en plus :</div>' + row("💠", "Anneau Diamant animé", "argent poli, une étoile fait le tour de ta photo") +
+        row("🚀", "Boost de visibilité", "tes posts et commentaires passent devant") + row("🎙️", "Bio en vocal", "30 s, vérifiée avant publication") + row("🎤", "Description en vocal", "ajoute ta voix à tes publications") +
         row("💛", "3 super likes par jour", "appui long sur le cœur : chaque super like booste le créateur") + row("🎬", "Vidéos longues", "Prisme jusqu’à 10 min · Flash jusqu’à 1 min") + row("✍️", "Verbe jusqu’à 5 000 lettres") +
         row("✨", "×10 positrons sur chaque action positive") + row("🚫", "Zéro publicité") + row("🗳️", "Ta voix compte plus", "tes idées pour l’avenir d’Opositif comptent double") + row("🛡️", "Signalements prioritaires", "traités en premier par la modération") + "</div>";
     var cta = cur === t ? '<button type="button" class="pl-cta btn-soft" disabled>✓ Ton abonnement actuel</button>'
@@ -6322,7 +6362,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div class="pa-wrap"><button type="button" class="post-author-row" data-action="open-profile" data-uid="' + esc(post.uid) + '">' + avatarHtml(post.uid) +
         '<div style="pointer-events:none"><div style="font-weight:800;font-size:14px">' + esc(author.name) + vMark(post.uid) + "" + (post.uid === ME_ID ? equippedMini() : "") + '</div><div style="font-size:11.5px;color:var(--muted)">' + esc(author.handle) + agoHtml(post) + "" + (isPlusUser(post.uid) ? '<span class="boost-tag">🚀 Boosté</span>' : "") + "</div></div></button>" + (canFollow(post.uid) && state.following.indexOf(post.uid) < 0 ? folBtn(post.uid, "sm") : "") + "</div>" +
       mediaBlock + audioBtn +
-      (editingPost === post.id ? postEditHtml(post) : (loc.text ? '<div class="post-caption">' + mentionize(esc(loc.text)) + "</div>" : "")) + transBtn +
+      (editingPost === post.id ? postEditHtml(post) : (loc.text ? '<div class="post-caption">' + mentionize(esc(loc.text)) + "</div>" : "")) + (post.capVoice && post.capVoice.src ? '<div class="cap-voice">' + voiceBtnHtml(post.capVoice.src, post.capVoice.dur, post.id) + "</div>" : "") + transBtn +
       '<div class="post-actions">' + actionBtns(post, liked, reposted) + "</div>" + likedByLine(post) +
       (full ? '<div class="comments-section cm-full"><div class="cm-title">💬 ' + (post.comments || []).length + " commentaire" + ((post.comments || []).length > 1 ? "s" : "") + "</div>" + (comments || '<div class="cm-empty">Sois le premier à commenter ✨</div>') + '<div class="cm-form-sticky">' + commentFormHtml(post) + "</div></div>"
         : (comments ? '<div class="comments-section">' + comments + "</div>" : "")) +
@@ -6363,7 +6403,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<button type="button" class="fl-tap" data-action="flash-tap" aria-label="Lecture / pause"></button>' + gate + aiChip(post) +
       '<div class="fl-actions">' + flashActionsHtml(post) + "</div>" +
       '<div class="fl-info"><div class="fl-auth-row"><button type="button" class="fl-author" data-action="open-profile" data-uid="' + esc(post.uid) + '">' + avatarHtml(post.uid) + "<b>" + esc(author.name) + vMark(post.uid) + "</b>" + agoHtml(post, "fl-ago") + "</button>" + (canFollow(post.uid) && state.following.indexOf(post.uid) < 0 ? '<button type="button" class="fl-fol" data-action="fol" data-uid="' + esc(post.uid) + '">S’abonner</button>' : "") + "</div>" +
-      '<div class="fl-cap">' + esc(loc.text) + "</div>" + flashWithHtml(post) + trans + music + flashLikedBy(post) + "</div></div>";
+      '<div class="fl-cap">' + esc(loc.text) + "</div>" + (post.capVoice && post.capVoice.src ? voiceBtnHtml(post.capVoice.src, post.capVoice.dur, post.id, " fl-voice") : "") + flashWithHtml(post) + trans + music + flashLikedBy(post) + "</div></div>";
   }
   function musicFromStart(key, vol) {
     if (vol != null) musicVol = vol;
@@ -6593,7 +6633,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       '<div class="profile-header-card">' + spyHtml + photoHtml +
       '<div style="font-size:19px;font-weight:900">' + esc(user.name) + vMark(uid, 1) + "" + (isSelf ? equippedMini() : "") + "</div>" +
       '<div style="font-size:12.5px;color:var(--muted);font-weight:700">' + esc(user.handle) + "" + "</div>" +
-      '<p style="font-size:13.5px;margin-top:6px">' + esc(user.bio || "") + "</p>" +
+      '<p style="font-size:13.5px;margin-top:6px">' + esc(user.bio || "") + "</p>" + (user.bioVoice && user.bioVoice.src ? '<div class="bio-voice">' + voiceBtnHtml(user.bioVoice.src, user.bioVoice.dur, "bio" + uid) + "</div>" : (fetchBioVoice(uid), "")) +
       '<div class="profile-metrics"><button type="button" data-action="open-people" data-kind="followers" data-uid="' + esc(uid) + '"><b>' + followersOf(uid).length + '</b><span>Abonnés</span></button><button type="button" data-action="open-people" data-kind="following" data-uid="' + esc(uid) + '"><b>' + followingOf(uid).length + '</b><span>Abonnements</span></button><div><b>✨ ' + (isSelf ? (state.positrons || 0) : profStats[uid] && profStats[uid].positrons != null ? profStats[uid].positrons : /^ai_/.test(uid) ? 310 : "…") + "</b><span>Positrons</span></div></div>" +
       actions + plus + "</div>" +
       '<div class="profile-tabs-strip">' + tabsHtml + "</div>" +
@@ -7320,6 +7360,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
 
   function openStudioSheet(cat, lock) {
+    studio.capVoice = null; setTimeout(capVoiceChip, 0);
     try { flashStopAll(); } catch (e) {}
     $("st-txt-edit").classList.remove("on"); $("studio-sheet").classList.remove("txt-editing");
     stopMusicPreview(); closeMusicSheet();
@@ -7628,7 +7669,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       mlog("Publication bloquée : média " + (stp.media ? "prêt" : "en attente") + ", photos en plus " + (stp.extras ? "prêtes" : "en attente"));
       showBanner("La publication prend trop de temps : réessaie (vérifie ta connexion).");
     }, 20000);
-    Promise.all([prepareMedia().then(function (x) { stp.media = 1; return x; }), modFast, quick(soundUploadFor(mus), 800, null), prepareExtras(extras).then(function (x) { stp.extras = 1; return x; }), quick(metaP, 600, "")]).then(function (r) {
+    var cvo = dest !== "eclair" && studio.capVoice ? studio.capVoice : null;
+    Promise.all([prepareMedia().then(function (x) { stp.media = 1; return x; }), modFast, quick(soundUploadFor(mus), 800, null), prepareExtras(extras).then(function (x) { stp.extras = 1; return x; }), quick(metaP, 600, ""), cvo ? storeMedia(cvo.blob, "audio").catch(function () { return ""; }) : Promise.resolve("")]).then(function (r) {
+      var capV = r[5] && cvo ? { src: r[5], dur: cvo.dur, text: String(cvo.text || "").slice(0, 500) } : undefined;
       if (gone) throw new Error("late");
       var res = r[0], mm = r[1] || {}, musSrc = r[2] || "", gal = r[3] || [], meta = r[4] || "";
       var aiV = aiDecl ? "yes" : meta === "yes" ? "yes" : aiLevel(meta, mm.ai), aiSrc = aiDecl ? "declared" : meta === "yes" ? "meta" : aiV ? "auto" : "";
@@ -7651,7 +7694,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             media: res.media || null, mediaType: res.media ? kind : undefined, clips: res.clips || null, aspect: res.aspect || null, frame: res.vframe || null, thumb: thumb || null,
             muteOrig: baked ? false : mute, baked: baked || undefined, overlays: ovs, draw: drw, fit: fit, musicVol: mv, music: mus, musicTitle: musTitle, musicSrc: musSrc, sensitive: auto,
             overlayText: studio.overlayText, textStyle: studio.textStyle, textColor: studio.textColor, textSize: studio.textSize, textX: studio.textX, textY: studio.textY,
-            caption: cap || "Partage positif sur Opositif ✨", likes: [], reposts: [], comments: [], gallery: gal.length ? gal : undefined, ai: aiV || undefined, aiSrc: aiSrc || undefined
+            caption: cap || "Partage positif sur Opositif ✨", capVoice: capV, likes: [], reposts: [], comments: [], gallery: gal.length ? gal : undefined, ai: aiV || undefined, aiSrc: aiSrc || undefined
           });
         }
         if (dest !== "eclair" && studio.tags && studio.tags.length) setTags(state.posts[0].id, studio.tags);
@@ -7795,13 +7838,38 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var cutoff = Date.now() - 86400000, q;
     if (qtype === "profile") q = state.stories.filter(function (s) { return s.uid === viewedProfileId && (s.saved || s.createdAt > cutoff); }).map(function (s) { return s.id; });
     else if (qtype === "user") q = state.stories.filter(function (s) { return s.uid === viewedProfileId && s.createdAt > cutoff; }).sort(function (a, b) { return a.createdAt - b.createdAt; }).map(function (s) { return s.id; });
-    else q = eclairOrder.slice();
+    else q = storyAdsQueue(eclairOrder.slice());
     if (!q.length || q.indexOf(id) < 0) q = [id];
     storyQueue = q; storyIdx = q.indexOf(id);
     $("story-player-modal").classList.add("open");
     showStory(0);
   }
+  /* pubs dans les Times (cachées tant que les pubs ne sont pas lancées) : une pub plein écran toutes les 4 personnes */
+  function storyAdsQueue(q) {
+    if (!ADS_ON || plusTier() >= 2) return q;
+    var out = [], last = null, users = 0, k = 0;
+    q.forEach(function (sid) {
+      var st = state.stories.filter(function (x) { return x.id === sid; })[0], u = st ? st.uid : "";
+      if (u !== last) { if (last !== null && users > 0 && users % 4 === 0) out.push("ad:" + (k++)); users++; last = u; }
+      out.push(sid);
+    });
+    return out;
+  }
+  function showStoryAd(qid, dir) {
+    activeStoryObj = null; clearInterval(storyTimer); stopMusicPreview();
+    var ad = pickAd(parseInt(qid.slice(3), 10) || 0), m = $("story-player-media");
+    m.classList.remove("sblur");
+    ["story-save-btn", "story-del-btn", "story-keep-btn", "story-pin-btn", "story-views-btn", "story-report-btn", "story-like-btn", "story-ref-btn"].forEach(function (k) { var e = $(k); if (e) e.style.display = "none"; });
+    $("story-reply-row").style.display = "none"; $("story-repost").classList.remove("on"); $("story-player-audio").style.display = "none";
+    $("story-player-author").innerHTML = '<span class="ad-tag" style="margin:0">Sponsorisé</span>';
+    $("story-player-caption").textContent = "";
+    $("story-progress-track").innerHTML = '<div class="sp-seg"><i id="story-progress-bar" style="width:0%"></i></div>';
+    var cls = dir > 0 ? "st-in-next" : dir < 0 ? "st-in-prev" : "";
+    m.innerHTML = '<div class="' + cls + '" style="position:absolute;inset:0;background:linear-gradient(160deg,' + ad.c[0] + "," + ad.c[1] + ');display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:12px;color:#fff"><div style="font-size:64px">' + ad.e + '</div><b style="font-size:22px">' + esc(ad.brand) + '</b><p style="font-size:15px;opacity:.95">' + esc(ad.text) + '</p><button type="button" class="btn-dark" style="background:#fff;color:#000" data-action="ad-click" data-ad="' + ad.id + '">En savoir plus</button></div>';
+    storyRun(null);
+  }
   function showStory(dir) {
+    if (String(storyQueue[storyIdx] || "").indexOf("ad:") === 0) { showStoryAd(storyQueue[storyIdx], dir); return; }
     var found = state.stories.filter(function (s) { return s.id === storyQueue[storyIdx]; })[0];
     if (!found) { closeStoryPlayer(); return; }
     activeStoryObj = found; clearInterval(storyTimer); stopMusicPreview();
@@ -8530,7 +8598,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (act === "verify-accept") { if (canVerify()) { setVerified(tr.dataset.uid, true); setTimeout(function () { if (activeScreen === "admin") renderVerifyAdmin(); }, 900); } return; }
       if (act === "verify-refuse") { if (!canVerify()) return; var vru = tr.dataset.uid, vrw = tr.dataset.why || ""; verifyHooks.refuse(tr.dataset.rid, vrw, vru).then(function () { if (vru === ME_ID) vrDecided("refused", vrw); persistState(); renderVerifyAdmin(); showBanner("Demande refusée · photos supprimées"); }).catch(function (e) { showBanner("Impossible : " + ((e && e.message) || "erreur")); }); return; }
       if (act === "edit-profile-open") {
-        $("edit-profile-name").value = state.users[ME_ID].name; $("edit-profile-handle").value = String(state.users[ME_ID].handle || "").replace(/^@/, ""); $("edit-profile-bio").value = state.users[ME_ID].bio || ""; openModal("modal-edit-profile-backdrop"); return;
+        $("edit-profile-name").value = state.users[ME_ID].name; $("edit-profile-handle").value = String(state.users[ME_ID].handle || "").replace(/^@/, ""); $("edit-profile-bio").value = state.users[ME_ID].bio || ""; syncBioVoiceEdit(); openModal("modal-edit-profile-backdrop"); return;
       }
       if (act === "save-profile") {
         var nn = $("edit-profile-name").value.trim(), nb = $("edit-profile-bio").value.trim();
@@ -8631,6 +8699,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       }
       if (act === "open-people") { openPeople(tr.dataset.kind, tr.dataset.uid); return; }
       if (act === "vc-start") { vcStart(tr.dataset.pid); return; }
+      if (act === "cap-voice-del") { studio.capVoice = null; capVoiceChip(); return; }
+      if (act === "bio-voice-del") { var mbv = state.users[ME_ID]; if (mbv) { mbv.bioVoice = null; mbv._bvDirty = 1; persistState(); syncBioVoiceEdit(); if (activeScreen === "profile") renderProfileScreen(); } return; }
       if (act === "vc-stop") { vcStop(true); return; }
       if (act === "vc-send") { vcSend(); return; }
       if (act === "vc-listen") { vcListen(); return; }
@@ -9393,6 +9463,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var add = function (u) { if (typeof u === "string" && u.indexOf(pre) === 0) { var pth = decodeURIComponent(u.slice(pre.length).split("?")[0]); if (pth.indexOf(SBU + "/") === 0) out[pth] = 1; } };
     add(o.media); add(o.media_url); add(o.thumb); add(o.musicSrc);
     (o.clips || []).forEach(function (c) { add(c && c.url); });
+    if (o.capVoice) add(o.capVoice.src);
     (o.gallery || []).forEach(function (g) { add(g && g.media); add(g && g.thumb); ((g && g.clips) || []).forEach(function (c) { add(c && c.url); }); });
     return Object.keys(out);
   }
@@ -9444,7 +9515,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 
   /* ---------- Instantané : ce qui est déjà identique sur le serveur ---------- */
   function sbSig(p) { return String(p.caption || "") + "|" + (p.sensitive ? 1 : 0); }
-  function sbProfileSig() { var me = state.users[ME_ID] || {}; return [me.name, me.handle, me.bio, me.avatar, state.isPrivate ? 1 : 0].join("|"); }
+  function sbProfileSig() { var me = state.users[ME_ID] || {}; return [me.name, me.handle, me.bio, me.avatar, state.isPrivate ? 1 : 0, me.bioVoice ? me.bioVoice.src : ""].join("|"); }
   function sbPersonal() { var d = {}; SB_PERSONAL.forEach(function (k) { if (state[k] !== undefined) d[k] = state[k]; }); return d; }
   function sbTakeSnap() {
     var s = { posts: {}, likes: {}, comments: {}, following: {}, blocked: {}, stories: {}, profile: sbProfileSig(), personal: JSON.stringify(sbPersonal()) };
@@ -9809,6 +9880,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var srcs = {}; if (p.media) srcs[p.media] = 1; (p.clips || []).forEach(function (c) { if (c.url) srcs[c.url] = 1; });
         var kind = p.mediaType === "video" ? "video" : "image", map = {}, kinds = {};
         (p.gallery || []).forEach(function (g) { if (g.media && !srcs[g.media]) { srcs[g.media] = 1; kinds[g.media] = g.mediaType === "video" ? "video" : "image"; } (g.clips || []).forEach(function (c) { if (c.url && !srcs[c.url]) { srcs[c.url] = 1; kinds[c.url] = "video"; } }); });
+        if (p.capVoice && p.capVoice.src && !srcs[p.capVoice.src]) { srcs[p.capVoice.src] = 1; kinds[p.capVoice.src] = "audio"; }
         jobs.push(Promise.all(Object.keys(srcs).map(function (s) { return sbUpload(s, kinds[s] || kind).then(function (u) { map[s] = u; }); })).then(function () {
           return sbSoundSrc(p);
         }).then(function (snd) {
@@ -9816,6 +9888,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           if (data.clips) data.clips = data.clips.map(function (c) { return Object.assign({}, c, { url: map[c.url] || c.url }); });
           if (data.gallery) data.gallery = data.gallery.map(function (g) { var o2 = Object.assign({}, g, { media: map[g.media] || g.media }); if (g.clips) o2.clips = g.clips.map(function (c) { return Object.assign({}, c, { url: map[c.url] || c.url }); }); return o2; });
           if (snd) data.musicSrc = snd;
+          if (data.capVoice && data.capVoice.src) data.capVoice = Object.assign({}, data.capVoice, { src: map[data.capVoice.src] || data.capVoice.src });
           return sbTry("post:" + p.id, SB.from("posts").insert({ id: p.id, cat: p.cat, caption: p.caption || "", media_url: map[p.media] || p.media || null, media_type: p.media ? (p.mediaType || null) : null, sensitive: !!p.sensitive, data: data }));
         }).then(function (ok) {
           p._sending = false;
@@ -9952,7 +10025,15 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       jobs.push(sbUpload(me.avatar, "image").then(function (av) {
         var row = { name: String(me.name || "Membre").slice(0, 50), bio: String(me.bio || "").slice(0, 300), avatar_url: av || null, is_private: !!state.isPrivate };
         var h = String(me.handle || "").replace(/^@/, "").toLowerCase(); if (/^[a-z0-9._]{3,20}$/.test(h)) row.handle = h;
-        return sbTry("profile", SB.from("profiles").update(row).eq("id", SBU)).then(function (ok) { if (ok === true && av) me.avatar = av; });
+        return sbTry("profile", SB.from("profiles").update(row).eq("id", SBU)).then(function (ok) {
+          if (ok === true && av) me.avatar = av;
+          /* bio vocale (O++) : colonne à part (supabase/v22.sql), sans bloquer le reste du profil si elle manque */
+          var bv = me.bioVoice;
+          return (bv && bv.src ? sbUpload(bv.src, "audio") : Promise.resolve("")).then(function (u) {
+            if (bv && u) bv.src = u;
+            return SB.from("profiles").update({ bio_voice: bv && u ? { src: u, dur: bv.dur || 0, text: String(bv.text || "").slice(0, 300) } : null }).eq("id", SBU).then(function (r) { if (r && r.error) mlog("Bio vocale : " + (r.error.message || "") + " (installe supabase/v22.sql)"); });
+          }).catch(function () {});
+        });
       }).catch(function () {}));
     }
     /* dons de positrons (table gifts, supabase/v10.sql) */
