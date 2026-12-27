@@ -1917,7 +1917,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     /\bnot (good|nice|great|happy|cool|fun|fine|ok|okay|working|interested)\b/,
     /\b(no me|nunca me) (gusta|gustan)\b/,
     /\bno (es|esta|son|estan) (bueno|buena|buenos|buenas|bien)\b/,
-    /\b(t es|tes|tu es|t etais|t etai|tu etais|vous etes|vs etes|il est|elle est|ils sont|elles sont|espece d|espece de|pauvre|gros|grosse|sale|sales|quel|quelle|t|un|une|vieux|vieille) (con|cons|conne|connes|bete|betes|clown|clowns|porc|gros|grosse|gras|grasse|naze|relou|chiant|chiante|lourd|lourde|vache|thon|boudin|baleine|cochon|chien|chienne|rat|singe|guenon|monstre|plouc|bouseux|cassos|boloss|nulle?s?)\b/,
+    /\b(t es|tes|tu es|t etais|t etai|tu etais|vous etes|vs etes|il est|elle est|ils sont|elles sont|espece d|espece de|pauvre|gros|grosse|sale|sales|quel|quelle|t|un|une|vieux|vieille) (con|cons|conne|connes|bete|betes|clown|clowns|porc|gros(?= *$)|grosse(?= *$)|gras|grasse|naze|relou|chiant|chiante|lourd|lourde|vache|thon|boudin|baleine|cochon|chien|chienne|rat|singe|guenon|monstre|plouc|bouseux|cassos|boloss|nulle?s?)\b/,
     /\bsales? (chien|chienne|porc|race|type|gosse|gamin|gamine|bete|monstre|rat|noir|noire|arabe|juif|juive|blanc|blanche|chinois|con|conne|pd|pute|merde|batard|gueule|tete|face|meuf|mec|vieux|vieille|immigre|etranger|gauchiste|facho|keuf|flic|prof|voisin|voisine)\b/,
     /(^| )ta (mere|race|reum|daronne|soeur|gueule)( la| en| ta| de| va|$)/,
     /\bta race\b/, /\bvos races\b/, /\bsa race\b/,
@@ -1981,7 +1981,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (run) toks.push(run);
     return { toks: toks, spaced: toks.join(" ") };
   }
-  var MOD_SAFE = {}; "hate hater retard retarde retarder retards retardee desole desolee desoles desolees situe situee situer situes situees tenue tenues canal canaux canard canards jazz karma escorte escortes lame lames douche douches chaine chaines chaise chaises nourriture reception discuter defile defiler defiles violette curieuse curieuses exotique exotiques adresser adresse detecter abouti aboutie blague blagues blaguer connaisse connaisses masse masses classe classes passe passes tasse tasses males male canalisation assez assis assise basse bassin chasse chasser jasmin cassis analyse analyser analyste ananas banal banale canapé canape tenu tete tetes situation sangle sanglier mortel mortelle immortel sucre sucette sucrer cocotte rateau gratin pistache cornichon andouille boudin thon victoire vicomte ironie ironique sarcasme vanne vannes nouille nouilles fouille fouilles douille douilles grouille brouille rouille rouille coquille coquilles handicap handicaps handicape handicapee handicapes handicapees trouble troubles jouir lourd lourde lourds lourdes baiser baisers quille culture culturel cultiver cultivee culminer culinaire basculer calculer calcul ridicule particule vehicule spectacule".split(" ").forEach(function (w) { MOD_SAFE[w] = 1; });
+  var MOD_SAFE = {}; "gros grosse grosses grossesse grossesses grossir grossit hate hater retard retarde retarder retards retardee desole desolee desoles desolees situe situee situer situes situees tenue tenues canal canaux canard canards jazz karma escorte escortes lame lames douche douches chaine chaines chaise chaises nourriture reception discuter defile defiler defiles violette curieuse curieuses exotique exotiques adresser adresse detecter abouti aboutie blague blagues blaguer connaisse connaisses masse masses classe classes passe passes tasse tasses males male canalisation assez assis assise basse bassin chasse chasser jasmin cassis analyse analyser analyste ananas banal banale canapé canape tenu tete tetes situation sangle sanglier mortel mortelle immortel sucre sucette sucrer cocotte rateau gratin pistache cornichon andouille boudin thon victoire vicomte ironie ironique sarcasme vanne vannes nouille nouilles fouille fouilles douille douilles grouille brouille rouille rouille coquille coquilles handicap handicaps handicape handicapee handicapes handicapees trouble troubles jouir lourd lourde lourds lourdes baiser baisers quille culture culturel cultiver cultivee culminer culinaire basculer calculer calcul ridicule particule vehicule spectacule".split(" ").forEach(function (w) { MOD_SAFE[w] = 1; });
   var MOD_STRONG3 = { nul: 1, nuls: 1, nulle: 1, con: 1, conne: 1, pue: 1, pues: 1, moche: 1, laid: 1, laide: 1, naze: 1, bete: 1, pute: 1, merde: 1, debile: 1, idiot: 1, relou: 1, chiant: 1, chiante: 1, pd: 1, fdp: 1, ntm: 1, porc: 1, gros: 1, grosse: 1, salope: 1, connard: 1 };
   function modExact(t) {
     if (MOD_SAFE[t]) return false;
@@ -4222,7 +4222,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     }, function () { thumbBusy = false; setTimeout(fillThumbs, 30); });
   }
   /* ---------- Vidéos : compression en MP4 lisible partout, envoi en ligne d’abord ---------- */
-  var mediaLog = [];
+  var mediaLog = []; try { if (/^localhost(:|$)/.test(location.host)) window.__mlog = mediaLog; } catch (e) {}
   /* rapport automatique de lecture vidéo, rangé dans les données de l’utilisateur (aperçu Claude uniquement) */
   var vdiagLog = [], vdiagDirty = false;
   function vdiag(msg) {
@@ -4293,7 +4293,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       setTimeout(function () { if (!v.videoWidth) fail(new Error("vidéo illisible par ce téléphone")); }, 15000);
       v.onerror = function () { fail(new Error("format vidéo non lu par ce navigateur")); };
       v.onloadedmetadata = function () {
-        var dur = isFinite(v.duration) ? v.duration : 60, long = 1280, sc = Math.min(1, long / Math.max(v.videoWidth, v.videoHeight));
+        var dur = isFinite(v.duration) ? v.duration : 60, long = opts.long || (opts.hq ? 1920 : 1280), sc = Math.min(1, long / Math.max(v.videoWidth, v.videoHeight));
         canv.width = Math.round(v.videoWidth * sc / 2) * 2; canv.height = Math.round(v.videoHeight * sc / 2) * 2;
         var cx = canv.getContext("2d"), stream = canv.captureStream(30), actx = null;
         try {
@@ -4301,8 +4301,9 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           var srcN = actx.createMediaElementSource(v), dest = actx.createMediaStreamDestination(); srcN.connect(dest);
           dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
         } catch (e) { v.muted = true; }
-        var vbps = Math.max(400000, Math.min(window.OPLUS_NATIVE ? 1800000 : 2500000, Math.floor(17 * 8 * 1048576 / Math.max(1, dur)) - 128000));
-        var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: 96000 }), chunks = [];
+        /* hq : qualité haute définition (1080p, jusqu’à 8 Mb/s) tout en restant sous la limite de 50 Mo du serveur */
+        var vbps = opts.vbps ? opts.vbps : opts.hq ? Math.max(1200000, Math.min(8000000, Math.floor(42 * 8 * 1048576 / Math.max(1, dur)) - 160000)) : Math.max(400000, Math.min(window.OPLUS_NATIVE ? 1800000 : 2500000, Math.floor(17 * 8 * 1048576 / Math.max(1, dur)) - 128000));
+        var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: opts.hq ? 160000 : 96000 }), chunks = [];
         rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = function () {
           if (done) return; done = true;
@@ -4431,7 +4432,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       // publication immédiate avec l’original du téléphone ; la version allégée se prépare en arrière-plan et c’est elle qui part au serveur
       var orig = blob;
       return storeMediaCore(orig, kind).then(function (src) {
-        mediaPending[src] = compressVideo(orig).then(function (small) { return checkedOr(orig, small); }).then(function (small) {
+        mediaPending[src] = compressVideo(orig, { hq: true }).then(function (small) { return checkedOr(orig, small); }).then(function (small) {
           if (small === orig) return src;
           mlog("Vidéo prête : " + Math.round(small.size / 1024) + " Ko (" + small.type + ")");
           return storeMediaCore(small, kind);
@@ -10166,8 +10167,27 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function sbUpload(src, kind) {
     if (!src || sbIsHosted(src) || /^https?:/.test(src)) return Promise.resolve(src);
     // vidéo en cours d’allègement : on l’attend 12 s au plus, sinon on envoie l’original (la compression peut se bloquer sur iPhone)
-    if (mediaPending[src]) { var pend = mediaPending[src]; delete mediaPending[src]; return Promise.race([pend.catch(function () { return src; }), new Promise(function (ok) { setTimeout(function () { ok(src); }, 12000); })]).then(function (s2) { return sbUpload(s2 || src, kind); }); }
+    if (mediaPending[src]) { var pend = mediaPending[src]; delete mediaPending[src]; return Promise.race([pend.catch(function () { return src; }), new Promise(function (ok) { setTimeout(function () { ok(src); }, 120000); })]).then(function (s2) { return sbUpload(s2 || src, kind); }); }
     return srcToBlob(aiDeref(src)).then(function (blob) {
+      /* vidéo trop lourde pour le serveur (vidéo iPhone en haute qualité) : on l’allège d’abord, une seule fois */
+      if (kind === "video" && blob.size > 45 * 1048576) {
+        /* 1080p d’abord ; si le téléphone n’a pas assez réduit, on redescend (720p, puis 540p) jusqu’à passer sous la limite */
+        var LV = [{ hq: true }, { long: 1280, vbps: 2500000 }, { long: 960, vbps: 1000000 }];
+        var tryLv = function (k) {
+          return compressVideo(blob, LV[k]).then(function (sm) {
+            mlog("Vidéo allégée : " + Math.round(blob.size / 1048576) + " Mo → " + Math.round(sm.size / 1048576) + " Mo");
+            return sm.size > 45 * 1048576 && k + 1 < LV.length ? tryLv(k + 1) : sm;
+          });
+        };
+        if (!sbSmall[src]) sbSmall[src] = tryLv(0).then(function (sm) { return sm; }, function (e) { delete sbSmall[src]; throw new Error("Vidéo trop lourde et impossible à alléger (" + (e && e.message) + ")"); });
+        return sbSmall[src].then(function (sm) { return sbPutBlob(sm, kind); });
+      }
+      return sbPutBlob(blob, kind);
+    });
+  }
+  var sbSmall = {};
+  function sbPutBlob(blob, kind) {
+    return Promise.resolve(blob).then(function (blob) {
       var type = (blob.type || "").split(";")[0] || (kind === "video" ? "video/mp4" : kind === "audio" ? "audio/mp4" : "image/jpeg");
       if (kind === "audio" && type.indexOf("video/") === 0) type = type.replace("video/", "audio/");
       if (blob.size > 50 * 1048576) throw new Error("Fichier trop lourd (50 Mo max)");
@@ -10655,7 +10675,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           p._sending = false;
           if (ok === true) { p._r = 1; if (map[p.media]) p.media = map[p.media]; changed = true; }
           else if (ok === "neg") { state.posts = state.posts.filter(function (x) { return x !== p; }); changed = true; }
-        }, function (e) { p._sending = false; mlog("Publication non envoyée : " + sbErrMsg(e)); }));
+        }, function (e) {
+          p._sending = false; var em = sbErrMsg(e); mlog("Publication non envoyée : " + em);
+          if (/lourd/i.test(em) && !p._warned) { p._warned = 1; showBanner("⚠️ Vidéo trop lourde pour être envoyée : raccourcis-la ou choisis-en une plus courte. Les autres ne la voient pas encore."); }
+        }));
       } else if (p._r && snap.posts[p.id] !== undefined && snap.posts[p.id] !== sbSig(p)) {
         jobs.push(sbTry("edit:" + p.id, SB.from("posts").update({ caption: p.caption || "", sensitive: !!p.sensitive }).eq("id", p.id)));
       }
@@ -11277,7 +11300,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       sbPushRegister.ready = true;
       PN.addListener("registration", function (t) {
         sbPushTok = t.value;
-        SB.from("push_tokens").upsert({ token: t.value, platform: plat, user_id: SBU, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) mlog("Push : " + sbErrMsg(r.error)); });
+        /* claim_push_token (supabase/v25.sql) : reprend le téléphone même s’il était lié à un autre compte */
+        SB.rpc("claim_push_token", { p_token: t.value, p_platform: plat }).then(function (r0) {
+          if (!r0.error) return;
+          return SB.from("push_tokens").upsert({ token: t.value, platform: plat, user_id: SBU, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) mlog("Push : " + sbErrMsg(r.error)); });
+        });
       });
       PN.addListener("registrationError", function (e) { mlog("Push indisponible : " + sbErrMsg(e && e.error || e)); });
       PN.addListener("pushNotificationReceived", function () { sbPull(true); });
