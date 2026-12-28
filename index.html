@@ -10,8 +10,8 @@
 <script src="guard.js" defer></script>
 <script>/* langue de l’appli : celle du téléphone (ou celle choisie dans Réglages) ; français = rien à charger */
 (function () { try {
-  var AV = "ar de en es it nl pl pt ru tr".split(" "), pick = localStorage.getItem("oplus_ui_lang") || "auto";
-  var L = (pick !== "auto" ? pick : (navigator.languages && navigator.languages[0]) || navigator.language || "fr").toLowerCase(), c = L.slice(0, 2);
+  var AV = "ar de en es hi id it ja ko nl pl pt ru tr zh".split(" "), pick = localStorage.getItem("oplus_ui_lang") || "auto";
+  var L = (pick !== "auto" ? pick : (navigator.languages && navigator.languages[0]) || navigator.language || "fr").toLowerCase(), c = L.slice(0, 2); if (c === "in") c = "id";
   window.OPLUS_UI_LANGS = AV; if (c === "fr" || location.protocol === "file:" || /claude|anthropic/.test(location.hostname)) return;
   if (AV.indexOf(c) < 0) c = "en";
   window.OPLUS_LANG = c; if (c === "ar") document.documentElement.classList.add("lang-ar");
