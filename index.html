@@ -2952,7 +2952,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!file) return;
     videoSrc(file).then(function (src) {
       probeDuration(src, function (dur) {
-        ed.clips.push({ id: newCid(), sid: newCid(), blob: file, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" });
+        ed.clips.push({ id: newCid(), sid: newCid(), blob: file, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" }); preSmall(file);
         ed.sel = ed.clips.length - 1; renderEditor(); edPlay(true);
       });
     }).catch(function () { showBanner("Ce clip ne peut pas être lu ici (format ou taille)."); });
@@ -4314,7 +4314,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
         } catch (e) { v.muted = true; }
         /* hq : qualité haute définition (1080p, jusqu’à 8 Mb/s) tout en restant sous la limite de 50 Mo du serveur */
-        var vbps = opts.vbps ? opts.vbps : opts.hq ? Math.max(1200000, Math.min(8000000, Math.floor(42 * 8 * 1048576 / Math.max(1, dur)) - 160000)) : Math.max(400000, Math.min(window.OPLUS_NATIVE ? 1800000 : 2500000, Math.floor(17 * 8 * 1048576 / Math.max(1, dur)) - 128000));
+        var vbps = opts.vbps ? opts.vbps : opts.hq ? Math.max(1000000, Math.min(3500000, Math.floor(19 * 8 * 1048576 / Math.max(1, dur)) - 160000)) : Math.max(400000, Math.min(window.OPLUS_NATIVE ? 1800000 : 2500000, Math.floor(17 * 8 * 1048576 / Math.max(1, dur)) - 128000));
         var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: opts.hq ? 160000 : 96000 }), chunks = [];
         rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = function () {
@@ -4326,15 +4326,29 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var draw = function () {
           if (done) return;
           try { cx.drawImage(v, 0, 0, canv.width, canv.height); if (opts.mark) drawWatermark(cx, canv.width, canv.height, opts.mark, opts.handle); } catch (e) {}
-          if (dur) showBanner("🎬 Préparation de la vidéo… " + Math.min(99, Math.round(v.currentTime / dur * 100)) + " %");
+          if (dur && !opts.quiet) showBanner("🎬 Préparation de la vidéo… " + Math.min(99, Math.round(v.currentTime / dur * 100)) + " %");
           if (!v.ended && rec.state === "recording") (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw));
         };
         v.onended = function () { setTimeout(function () { if (rec.state === "recording") rec.stop(); }, 150); };
         rec.start(1000);
-        var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play().then(draw).catch(fail); });
+        var pr = v.play(); if (pr && pr.catch) pr.catch(function () { if (opts.keepSound) { fail(new Error("son bloqué")); return; } v.muted = true; v.play().then(draw).catch(fail); });
         draw();
       };
     });
+  }
+  /* vidéo lourde choisie dans l’atelier : on prépare tout de suite une version légère (comme Instagram), pendant qu’on écrit le texte.
+     C’est elle qui part sur le serveur : quelques secondes d’envoi au lieu de plusieurs minutes. */
+  function preSmall(blob) {
+    if (!SB_ON || !blob || !blob.size || blob.size <= 12 * 1048576 || !recMime()) return null;
+    if (!blob._smallP) {
+      var t0 = Date.now();
+      blob._smallP = compressVideo(blob, { hq: true, quiet: true, keepSound: true }).then(function (sm) { return checkedOr(blob, sm); }).then(function (sm) {
+        if (sm === blob || sm.size > blob.size * 0.85) return blob;
+        mlog("Vidéo préparée : " + Math.round(blob.size / 1048576) + " Mo → " + Math.round(sm.size / 1048576) + " Mo en " + Math.round((Date.now() - t0) / 1000) + " s");
+        return sm;
+      }, function (e) { mlog("Préparation de la vidéo impossible (" + ((e && e.message) || e) + ")"); return blob; });
+    }
+    return blob._smallP;
   }
   /* --- Fusion : montage (clips, vitesse, filtres) + son d’origine + son choisi → une seule vidéo --- */
   function soundSrcFor(id) {
@@ -4401,7 +4415,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             var stream = canv.captureStream(60);
             dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
             // débit élevé : la vidéo fusionnée garde la qualité de l’originale (10 s ≈ 10 Mo)
-            var px = canv.width * canv.height, vb = px >= 1920 * 1080 * 0.9 ? 8000000 : px >= 1280 * 720 * 0.9 ? 6000000 : 4000000;
+            var px = canv.width * canv.height, vb = px >= 1920 * 1080 * 0.9 ? 4500000 : px >= 1280 * 720 * 0.9 ? 3500000 : 2500000;
             vb = Math.max(1500000, Math.min(vb, Math.floor(17 * 8 * 1048576 / Math.max(1, total)) - 200000)); // reste sous 20 Mo pour l’envoi en ligne
             rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vb, audioBitsPerSecond: 160000 });
             rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -7330,7 +7344,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       probeDuration(src, function (dur, vw, vh) {
         if (studio.url !== src) return;
         studio.dim = { w: vw || 9, h: vh || 16 }; layoutFrame();
-        ed.clips = [{ id: newCid(), sid: newCid(), blob: blob, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" }];
+        ed.clips = [{ id: newCid(), sid: newCid(), blob: blob, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" }]; preSmall(blob);
         ed.sel = 0;
         var mxv = maxVideoSec(); if (dur > mxv && !studio._restore) { ed.clips[0].end = mxv; showBanner("Vidéo coupée à " + mxv + " s (maximum ici). Ajuste dans le montage ."); }
         slotRestore();
@@ -8243,6 +8257,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       var id = "m_" + newCid();
       registerMedia(id, src);
       saveMediaLocal(id, blob, kind).then(function (ok) { if (!ok) showBanner("Stockage de l’appareil indisponible : ce média disparaîtra à la fermeture."); });
+      var sp = kind === "video" ? preSmall(blob) : null;
+      if (sp) mediaPending[src] = sp.then(function (sm) { return sm === blob ? src : storeMedia(sm, "video"); }, function () { return src; });
       return src;
     });
   }
@@ -10219,7 +10235,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function sbUpload0(src, kind) {
     // vidéo en cours d’allègement : on l’attend 12 s au plus, sinon on envoie l’original (la compression peut se bloquer sur iPhone)
-    if (mediaPending[src]) { var pend = mediaPending[src]; delete mediaPending[src]; return Promise.race([pend.catch(function () { return src; }), new Promise(function (ok) { setTimeout(function () { ok(src); }, 120000); })]).then(function (s2) { return sbUpload(s2 || src, kind); }); }
+    if (mediaPending[src]) { var pend = mediaPending[src]; return Promise.race([pend.catch(function () { return src; }), new Promise(function (ok) { setTimeout(function () { ok(src); }, 120000); })]).then(function (s2) { if (!s2 || s2 === src) { delete mediaPending[src]; return sbUpload(src, kind); } return sbUpload(s2, kind); }); }
     var fromIdb = function (e) {
       var id = srcToId[src] || (String(src).indexOf("m:") === 0 ? String(src).slice(2) : "");
       if (!id) throw e;
@@ -10229,13 +10245,13 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return getBlob.catch(function (e) { throw new Error("lecture du fichier : " + ((e && e.message) || e)); }).then(function (blob) {
       mlog("Envoi : fichier lu (" + Math.round(blob.size / 1024) + " Ko)");
       /* vidéo trop lourde pour le serveur (vidéo iPhone en haute qualité) : on l’allège d’abord, une seule fois */
-      if (kind === "video" && blob.size > 45 * 1048576) {
+      if (kind === "video" && blob.size > 20 * 1048576) {
         /* 1080p d’abord ; si le téléphone n’a pas assez réduit, on redescend (720p, puis 540p) jusqu’à passer sous la limite */
         var LV = [{ hq: true }, { long: 1280, vbps: 2500000 }, { long: 960, vbps: 1000000 }];
         var tryLv = function (k) {
           return compressVideo(blob, LV[k]).then(function (sm) {
             mlog("Vidéo allégée : " + Math.round(blob.size / 1048576) + " Mo → " + Math.round(sm.size / 1048576) + " Mo");
-            return sm.size > 45 * 1048576 && k + 1 < LV.length ? tryLv(k + 1) : sm;
+            return sm.size > 20 * 1048576 && k + 1 < LV.length ? tryLv(k + 1) : sm;
           });
         };
         if (!sbSmall[src]) sbSmall[src] = tryLv(0).then(function (sm) { return sm; }, function (e) { delete sbSmall[src]; throw new Error("Vidéo trop lourde et impossible à alléger (" + (e && e.message) + ")"); });
@@ -10270,6 +10286,10 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       try { x.open(method, url, true); } catch (e) { ko(e); return; }
       Object.keys(headers || {}).forEach(function (k) { try { x.setRequestHeader(k, headers[k]); } catch (e) {} });
       x.timeout = ms || 120000;
+      /* garde-fou : sur iPhone, une requête peut rester bloquée sans jamais finir ; on l’arrête nous-mêmes et on réessaie */
+      var dog = setTimeout(function () { try { x.abort(); } catch (e) {} ko(new Error("bloqué, nouvel essai (" + method + ")")); }, (ms || 120000) + 5000);
+      var ok0 = ok, ko0 = ko; ok = function (r) { clearTimeout(dog); ok0(r); }; ko = function (e) { clearTimeout(dog); ko0(e); };
+      if (x.upload && body && body.size > 1048576) x.upload.onprogress = function (ev) { if (ev.lengthComputable && sbXhr.onprog) sbXhr.onprog(ev.loaded); };
       x.onload = function () { ok({ status: x.status, text: x.responseText, get: function (h) { try { return x.getResponseHeader(h); } catch (e) { return null; } } }); };
       x.onerror = function () { ko(new Error("réseau coupé (" + method + ")")); };
       x.ontimeout = function () { ko(new Error("délai dépassé (" + method + ")")); };
@@ -10284,9 +10304,17 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return sbToken().then(function (tk) {
       var H = { authorization: "Bearer " + tk, apikey: SB_KEY, "tus-resumable": "1.0.0" };
       mlog("Envoi : début (" + Math.round(blob.size / 1048576) + " Mo, par morceaux)");
-      return sbXhr("POST", ep, Object.assign({}, H, { "upload-length": String(blob.size), "x-upsert": "false",
-        "upload-metadata": "bucketName " + b64("media") + ",objectName " + b64(path) + ",contentType " + b64(type) + ",cacheControl " + b64("31536000") }), null, 30000).then(function (res) {
+      var create = function (n) {
+        return sbXhr("POST", ep, Object.assign({}, H, { "upload-length": String(blob.size), "x-upsert": "false",
+          "upload-metadata": "bucketName " + b64("media") + ",objectName " + b64(path) + ",contentType " + b64(type) + ",cacheControl " + b64("31536000") }), null, 20000).catch(function (e) {
+          mlog("Envoi : ouverture ratée (" + ((e && e.message) || e) + ")" + (n < 3 ? ", nouvel essai" : ""));
+          if (n >= 3) throw e;
+          return new Promise(function (ok) { setTimeout(ok, 2000 * (n + 1)); }).then(function () { return create(n + 1); });
+        });
+      };
+      return create(0).then(function (res) {
         if (res.status < 200 || res.status >= 300) throw new Error("envoi refusé (" + res.status + ") " + String(res.text || "").slice(0, 120));
+        mlog("Envoi : adresse reçue, envoi des morceaux");
         var loc = res.get("location"); if (!loc) throw new Error("adresse d’envoi manquante");
         if (loc.indexOf("http") !== 0) loc = SB_URL + (loc.charAt(0) === "/" ? "" : "/") + loc;
         var off = 0, fails = 0;
@@ -10294,6 +10322,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           if (off >= blob.size) return true;
           var end = Math.min(blob.size, off + CH);
           showBanner("📤 Envoi de la vidéo… " + Math.round(off / blob.size * 100) + " %");
+          var off0 = off; sbXhr.onprog = function (n) { showBanner("📤 Envoi de la vidéo… " + Math.min(99, Math.round((off0 + n) / blob.size * 100)) + " %"); };
+          if (off) mlog("Envoi : " + Math.round(off / 1048576) + " Mo sur " + Math.round(blob.size / 1048576) + " Mo");
           return sbXhr("PATCH", loc, Object.assign({}, H, { "upload-offset": String(off), "content-type": "application/offset+octet-stream" }), blob.slice(off, end), 180000).then(function (res) {
             if (res.status < 200 || res.status >= 300) throw new Error("morceau refusé (" + res.status + ") " + String(res.text || "").slice(0, 80));
             var no = parseInt(res.get("upload-offset"), 10); off = isFinite(no) ? no : end; fails = 0;
@@ -10306,7 +10336,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
             }).then(step);
           });
         };
-        return step().then(function () { showBanner("✅ Vidéo envoyée"); return true; });
+        return step().then(function () { sbXhr.onprog = null; showBanner("✅ Vidéo envoyée"); return true; }, function (e) { sbXhr.onprog = null; throw e; });
       });
     }).catch(function (e) { throw new Error("envoi par morceaux : " + ((e && e.message) || e)); });
   }
@@ -11212,7 +11242,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (s) sbStart(s, false);
       else { state.session = null; sbSave(); showAuth(); }
     }).catch(function () { /* hors ligne : on garde la dernière version enregistrée */ });
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && SBU) sbPull(true); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && SBU) { sbPull(true); if (sbMyPending().length) sbSchedulePush(); } });
   }
   /* ---------- Serveur v2 : IA de modération, modérateurs, mot de passe oublié, push, temps réel ---------- */
   var sbAdmin = false, sbRT = null, sbRtT = null, sbPushTok = "", sbAiReason = "", sbSettingsWrapped = false;
