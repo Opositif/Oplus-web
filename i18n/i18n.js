@@ -5,6 +5,9 @@
   var D = window.OPLUS_I18N; if (!D) return;
   var LANG = window.OPLUS_LANG || "en";
   document.documentElement.lang = LANG;
+  if (LANG === "ar") { var st = document.createElement("style");
+    st.textContent = "html.lang-ar body *{unicode-bidi:plaintext}html.lang-ar input,html.lang-ar textarea{direction:rtl}";
+    (document.head || document.documentElement).appendChild(st); }
   var keys = Object.keys(D), TPL = {}, FRAG = [];
   keys.forEach(function (k) { if (k.indexOf("{n}") > -1) TPL[k] = D[k]; else if (k.length >= 12 && /\s/.test(k)) FRAG.push(k); });
   FRAG.sort(function (a, b) { return b.length - a.length; });
