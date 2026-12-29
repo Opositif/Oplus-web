@@ -7019,19 +7019,22 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     var post = state.posts.filter(function (p) { return p.id === pid; })[0];
     if (el && post) el.querySelector(".fl-actions").innerHTML = flashActionsHtml(post);
   }
-  var flashTouchAt = 0, flashRenderT = null;
+  var flashTouchAt = 0, flashRenderT = null, flashFocusPid = null;
   function renderFlashScreen() {
     var feed = $("flash-feed"), idx = 0;
     if (feed.clientHeight && feed.querySelector(".fl-item")) idx = Math.round(feed.scrollTop / feed.clientHeight);
     var items = rankFeed("flash", state.posts.filter(function (p) { return p.cat === "flash" && !p.repostedBy && !isBlocked(p.uid); }));
+    var focus = flashFocusPid && items.filter(function (p) { return p.id === flashFocusPid; })[0];
+    if (focus) { items = [focus].concat(items.filter(function (p) { return p !== focus; })); }
     var sig = items.map(function (p) { return p.id + ":" + (p.mediaUrl || p.url || ""); }).join("|"), live = activeScreen === "flash" && feed.querySelector(".fl-item");
     if (live && feed._sig === sig) { items.forEach(function (p) { try { refreshFlashActions(p.id); } catch (e) {} }); return; }
     // on est en train de regarder ou de glisser : on attend que le doigt soit levé et le fil arrêté
-    if (live && Date.now() - flashTouchAt < 1500) { clearTimeout(flashRenderT); flashRenderT = setTimeout(renderFlashScreen, 1600); return; }
+    if (live && !focus && Date.now() - flashTouchAt < 1500) { clearTimeout(flashRenderT); flashRenderT = setTimeout(renderFlashScreen, 1600); return; }
     var curEl = live ? flashCurrentEl() : null, curPid = curEl && curEl.dataset.pid;
     feed._sig = sig;
     feed.innerHTML = items.length ? withAdsFlash(items) : '<div class="fl-empty">Aucun Flash pour le moment.<br>Appuie sur ＋ Créer pour publier le premier.</div>';
     if (curPid) { var ci = Array.prototype.findIndex.call(feed.children, function (c) { return c.dataset && c.dataset.pid === curPid; }); if (ci >= 0) idx = ci; }
+    if (focus) { idx = 0; feed.scrollTop = 0; if (activeScreen === "flash" && feed.clientHeight) flashFocusPid = null; }
     if (idx > 0 && feed.clientHeight) feed.scrollTop = idx * feed.clientHeight;
     if (!feed._tw) { feed._tw = 1; ["touchstart", "touchmove", "touchend", "scroll", "wheel"].forEach(function (t) { feed.addEventListener(t, function () { flashTouchAt = Date.now(); }, { passive: true }); }); }
     $("flash-sound-btn").innerHTML = sndIcon(flashSound);
@@ -8513,6 +8516,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         var made = dest === "eclair" ? state.stories[0] : state.posts[0];
         /* vérification pas finie : visible tout de suite chez moi, envoyée aux autres seulement une fois vérifiée (40 s au plus) */
         if (mm.pending && made) { made._hold = Date.now() + 40000; setTimeout(function () { try { sbSchedulePush(); } catch (e) {} }, 40500); }
+        if (dest === "flash" && made) flashFocusPid = made.id; /* juste publié : on arrive sur MON Flash en premier */
         pubHide(true); closeStudioSheet(); goToScreen(dest); grantPositrons(15, "Publication créée");
         if (auto) showBanner(" Média flouté automatiquement (contenu susceptible d’être choquant)");
         afterPublish(made, res, { kind: kind, dest: dest, pendingMod: mm.pending ? modP : null, bake: willBake ? { mus: mus, mv: mv, mute: mute, actx: bakeCtx, ms: mtm ? mtm.ms : 0, at: mtm ? mtm.at : 0, len: mtm ? mtm.len : null } : null });
