@@ -3316,7 +3316,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     layoutFrame();
   }
   function applyCatRules() {
-    $("file-gallery").accept = studio.cat === "flash" ? "video/*" : "image/*,video/*";
+    $("file-gallery").accept = "image/*,video/*";
   }
   function frameRatioOf(a) {
     if (a === "orig") { var d = studio.dim || { w: 4, h: 5 }; return Math.max(0.5, Math.min(2, d.w / d.h)); }
@@ -4480,36 +4480,49 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   var galBusy = false;
   function galPicker() { var P = window.Capacitor && window.Capacitor.Plugins; return window.OPLUS_NATIVE && P && P.FilePicker && P.FilePicker.pickMedia ? P.FilePicker : null; }
   function isGalInput(el) { return !!el && el.tagName === "INPUT" && el.type === "file" && !el.hasAttribute("capture") && /image|video/.test(el.accept || "") && !/audio/.test(el.accept || ""); }
+  /* lecture du fichier choisi (copie temporaire faite par l’iPhone) : deux façons, l’une après l’autre */
+  function galRead(pth) {
+    var u = window.Capacitor && window.Capacitor.convertFileSrc ? window.Capacitor.convertFileSrc(pth) : pth;
+    var viaXhr = function () { return new Promise(function (ok, ko) { var x = new XMLHttpRequest(); x.open("GET", u, true); x.responseType = "blob"; x.onload = function () { if (x.response && x.response.size) ok(x.response); else ko(new Error("vide (" + x.status + ")")); }; x.onerror = function () { ko(new Error("lecture impossible")); }; x.send(); }); };
+    return fetch(u).then(function (res) { if (!res.ok) throw new Error("lecture " + res.status); return res.blob(); }).then(function (b) { if (!b || !b.size) throw new Error("vide"); return b; }).catch(function (e) { mlog("Galerie : lecture directe ratée (" + ((e && e.message) || e) + "), autre essai"); return viaXhr(); });
+  }
+  /* le fichier est remis à l’appli comme si on l’avait choisi avec le bouton habituel */
+  function galDeliver(inp, list) {
+    var arr = list.slice(); arr.item = function (i) { return arr[i] || null; };
+    try { Object.defineProperty(inp, "files", { configurable: true, get: function () { return arr; } }); } catch (e) {}
+    try { inp.dispatchEvent(new Event("change", { bubbles: true })); }
+    finally { setTimeout(function () { try { delete inp.files; } catch (e) {} }, 0); }
+  }
   function openGallery(inp) {
     var fp = galPicker(); if (!fp || galBusy) return;
     var acc = inp.accept || "", img = /image/.test(acc), vid = /video/.test(acc);
     var fn = img && vid ? "pickMedia" : vid ? "pickVideos" : "pickImages";
-    galBusy = true;
+    galBusy = true; var stage = "ouverture";
     fp[fn]({ limit: inp.multiple ? 0 : 1, readData: false, skipTranscoding: true }).then(function (r) {
       var files = ((r && r.files) || []).filter(function (f) { return f && f.path; });
       if (!files.length) return;
+      stage = "lecture";
       if (files.some(function (f) { return f.size > 8 * 1048576; })) showBanner("⏳ Chargement…");
       return Promise.all(files.map(function (f) {
         var isHeic = /hei[cf]/i.test((f.mimeType || "") + " " + (f.name || ""));
         var pathP = isHeic && fp.convertHeicToJpeg ? fp.convertHeicToJpeg({ path: f.path }).then(function (x) { return (x && x.path) || f.path; }, function () { return f.path; }) : Promise.resolve(f.path);
         return pathP.then(function (pth) {
           var jpg = pth !== f.path;
-          return fetch(window.Capacitor.convertFileSrc(pth)).then(function (res) { if (!res.ok) throw new Error("lecture " + res.status); return res.blob(); }).then(function (b) {
-            var name = jpg ? String(f.name || "photo").replace(/\.\w+$/, "") + ".jpg" : (f.name || (vid ? "video.mp4" : "photo.jpg"));
-            var type = jpg ? "image/jpeg" : (f.mimeType || b.type || "");
-            mlog("Galerie : " + name + ", " + Math.round(b.size / 1024) + " Ko, " + (type || "type inconnu"));
-            return new File([b], name, { type: type, lastModified: f.modifiedAt || Date.now() });
+          return galRead(pth).then(function (b) {
+            var isV = /^video\//.test(f.mimeType || "") || /\.(mov|mp4|m4v|hevc)$/i.test(f.name || "");
+            var name = jpg ? String(f.name || "photo").replace(/\.\w+$/, "") + ".jpg" : (f.name || (isV ? "video.mp4" : "photo.jpg"));
+            var type = jpg ? "image/jpeg" : (f.mimeType || b.type || (isV ? "video/mp4" : "image/jpeg"));
+            mlog("Galerie : " + name + ", " + Math.round(b.size / 1024) + " Ko, " + type);
+            var out; try { out = new File([b], name, { type: type, lastModified: f.modifiedAt || Date.now() }); } catch (e) { out = new Blob([b], { type: type }); out.name = name; }
+            return out;
           });
         });
-      })).then(function (list) {
-        var dt = new DataTransfer(); list.forEach(function (x) { dt.items.add(x); });
-        try { inp.files = dt.files; } catch (e) {}
-        if (!inp.files || inp.files.length !== list.length) { try { Object.defineProperty(inp, "files", { configurable: true, get: function () { return dt.files; } }); } catch (e) {} }
-        inp.dispatchEvent(new Event("change", { bubbles: true }));
-      });
+      })).then(function (list) { stage = "ouverture dans l’atelier"; galDeliver(inp, list); });
     }).catch(function (e) {
       var m = (e && e.message) || String(e || "");
-      if (!/cancel/i.test(m)) { mlog("Galerie impossible : " + m); showBanner("⚠️ La galerie ne s’ouvre pas : réessaie."); }
+      if (/cancel/i.test(m)) return;
+      mlog("Galerie impossible (" + stage + ") : " + m);
+      showBanner("⚠️ Galerie (" + stage + ") : " + m.slice(0, 90));
     }).then(function () { galBusy = false; }, function () { galBusy = false; });
   }
   (function () {
@@ -7281,7 +7294,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     s.classList.toggle("is-flash", studio.cat === "flash");
     s.classList.toggle("is-prisme", studio.cat === "prisme");
     studioAccent();
-    var fg = $("file-gallery"); if (fg) fg.multiple = studio.cat === "prisme";
+    var fg = $("file-gallery"); if (fg) fg.multiple = studio.cat === "prisme" || studio.cat === "flash";
     renderExtras();
     var lim = $("studio-limit"); if (lim) lim.textContent = studio.cat === "flash" ? "vidéo uniquement · " + (plusTier() >= 2 ? "1 min" : "30 s") + " maximum" : studio.cat === "eclair" ? "photo ou vidéo · vidéo 10 s maximum" : studio.cat === "verbe" ? "photo ou petite vidéo · 30 s maximum" : "photo ou vidéo · vidéo " + (plusTier() >= 2 ? "10 min" : "1 min") + " maximum";
     $("studio-cam-msg").innerHTML = window.OPLUS_WEB ? " Opositif n’a pas accès à l’appareil photo.<br>👉 Quand Safari le demande, appuie sur <b>Autoriser</b>. Sinon : <b>Réglages</b> du téléphone → <b>Safari</b> → <b>Appareil photo</b> et <b>Micro</b> → <b>Autoriser</b>, puis reviens ici.<br>Ou importe depuis ta galerie avec 🖼️." : window.OPLUS_NATIVE ? " Opositif n’a pas accès à la caméra.<br>👉 Ouvre <b>Réglages</b> du téléphone → <b>Opositif</b> → active <b>Appareil photo</b> et <b>Micro</b>, puis reviens ici.<br>Ou importe une photo/vidéo avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") : " La caméra intégrée est bloquée par l’app dans laquelle Opositif est ouvert.<br>👉 <a href='https://claude.ai/artifact/BwjDWjV4Cpb5NzWzJiESRU' target='_blank' rel='noopener' style='color:#93c5fd;font-weight:800'>Ouvre Opositif dans Safari / Chrome</a> pour filmer en direct.<br>Ou filme avec l’app Appareil photo du téléphone, puis importe avec 🖼️." + (camErr ? "<br><small>(" + esc(camErr) + ")</small>" : "") + "<br><button type='button' data-action='cam-diag' class='st-pill' style='margin-top:8px'> Diagnostic caméra</button><pre style='text-align:left;font-size:11px;white-space:pre-wrap;margin-top:6px;color:#e2e8f0'>" + esc(camDiagText) + "</pre>";
@@ -8119,14 +8132,14 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   /* ---------- Montage auto : des photos + une musique, les photos changent sur le rythme ---------- */
   var AM_STYLES = [["dyn", "Dynamique", "change à chaque temps, flash"], ["doux", "Doux", "fondus et zoom lent"], ["zoom", "Zoom", "entrées en zoom percutantes"], ["cine", "Ciné", "bandes noires, tons chauds"]];
   var am = { photos: [], key: "", style: "dyn", dur: 15, cat: "Joyeux", run: 0 };
-  function amOpen() {
-    try { amOpen2(); } catch (e) { showBanner("Montage auto : " + (e && e.message || "erreur")); }
+  function amOpen(noPick) {
+    try { amOpen2(noPick); } catch (e) { showBanner("Montage auto : " + (e && e.message || "erreur")); }
   }
-  function amOpen2() {
+  function amOpen2(noPick) {
     if (!window.MediaRecorder || !document.createElement("canvas").captureStream) { showBanner("Le montage auto n’est pas disponible sur ce téléphone (mets à jour l’iPhone)."); return; }
     if (!am.key || !MUSIC_CATALOG[am.key]) am.key = (TRACKS.filter(function (t) { return t[2] === "Joyeux"; })[0] || TRACKS[0])[0];
     $("am-sheet").classList.remove("running"); $("am-sheet").classList.add("open"); amRender();
-    if (!am.photos.length) $("am-file").click();
+    if (!am.photos.length && !noPick) $("am-file").click();
   }
   function amClose() { am.run++; stopMusicPreview(); $("am-sheet").classList.remove("open", "running"); }
   function amRender() {
@@ -8569,9 +8582,11 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     $("file-gallery").addEventListener("change", function (e) {
       var fs = Array.prototype.slice.call(e.target.files || []), f = fs[0]; e.target.value = "";
       if (!f) return;
+      /* Flash : des photos choisies → montage photos en musique (comme le bouton « Montage auto ») */
+      if (studio.cat === "flash" && !fs.some(isVideoFile)) { amOpen(true); amAddFiles(fs); return; }
       if (isVideoFile(f)) ownOrWarn(f, function (b) { setMedia(b, "video"); }); /* copie immédiate : iOS efface vite le fichier temporaire */
       else setMedia(f, "image");
-      if (fs.length > 1) { if (studio.cat === "prisme") addExtras(fs.slice(1)); else showBanner("Plusieurs photos dans un même post : seulement dans Prisme 🖼️"); }
+      if (fs.length > 1) { if (studio.cat === "prisme") addExtras(fs.slice(1)); else if (studio.cat === "flash") showBanner("Flash : une vidéo à la fois (ajoute les autres avec « ＋ Ajouter » dans le montage)"); else showBanner("Plusieurs photos dans un même post : seulement dans Prisme 🖼️"); }
     });
     // iPhone : on ouvre aussi au relâchement du doigt (si le « clic » est mangé par la caméra)
     document.querySelectorAll('[data-action="am-open"]').forEach(function (b) { b.addEventListener("pointerup", function (e) { if (Date.now() - (am.t || 0) < 800) return; am.t = Date.now(); e.preventDefault(); amOpen(); }); });
