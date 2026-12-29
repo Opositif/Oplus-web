@@ -4475,6 +4475,54 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   /* fichier qu’on n’a pas pu copier : on prévient tout de suite au lieu de laisser une publication qui ne partira jamais */
   function ownOrWarn(b, then) { return ownBlob(b).then(function (c) { if (c && c._unreadable) { showBanner("⚠️ Ce fichier ne peut pas être lu par l’appli. Enregistre-le d’abord dans Photos (Partager → Enregistrer la vidéo), puis choisis-le depuis Photos."); return; } then(c); }); }
+  /* Appli iPhone/Android : « Photo / Vidéo » ouvre directement la galerie (Photos), sans « Choisir un fichier ».
+     Le fichier choisi est donné à l’appli comme avant (même chemin : aperçu, atelier, envoi). Caméra et sons : inchangés. */
+  var galBusy = false;
+  function galPicker() { var P = window.Capacitor && window.Capacitor.Plugins; return window.OPLUS_NATIVE && P && P.FilePicker && P.FilePicker.pickMedia ? P.FilePicker : null; }
+  function isGalInput(el) { return !!el && el.tagName === "INPUT" && el.type === "file" && !el.hasAttribute("capture") && /image|video/.test(el.accept || "") && !/audio/.test(el.accept || ""); }
+  function openGallery(inp) {
+    var fp = galPicker(); if (!fp || galBusy) return;
+    var acc = inp.accept || "", img = /image/.test(acc), vid = /video/.test(acc);
+    var fn = img && vid ? "pickMedia" : vid ? "pickVideos" : "pickImages";
+    galBusy = true;
+    fp[fn]({ limit: inp.multiple ? 0 : 1, readData: false, skipTranscoding: true }).then(function (r) {
+      var files = ((r && r.files) || []).filter(function (f) { return f && f.path; });
+      if (!files.length) return;
+      if (files.some(function (f) { return f.size > 8 * 1048576; })) showBanner("⏳ Chargement…");
+      return Promise.all(files.map(function (f) {
+        var isHeic = /hei[cf]/i.test((f.mimeType || "") + " " + (f.name || ""));
+        var pathP = isHeic && fp.convertHeicToJpeg ? fp.convertHeicToJpeg({ path: f.path }).then(function (x) { return (x && x.path) || f.path; }, function () { return f.path; }) : Promise.resolve(f.path);
+        return pathP.then(function (pth) {
+          var jpg = pth !== f.path;
+          return fetch(window.Capacitor.convertFileSrc(pth)).then(function (res) { if (!res.ok) throw new Error("lecture " + res.status); return res.blob(); }).then(function (b) {
+            var name = jpg ? String(f.name || "photo").replace(/\.\w+$/, "") + ".jpg" : (f.name || (vid ? "video.mp4" : "photo.jpg"));
+            var type = jpg ? "image/jpeg" : (f.mimeType || b.type || "");
+            mlog("Galerie : " + name + ", " + Math.round(b.size / 1024) + " Ko, " + (type || "type inconnu"));
+            return new File([b], name, { type: type, lastModified: f.modifiedAt || Date.now() });
+          });
+        });
+      })).then(function (list) {
+        var dt = new DataTransfer(); list.forEach(function (x) { dt.items.add(x); });
+        try { inp.files = dt.files; } catch (e) {}
+        if (!inp.files || inp.files.length !== list.length) { try { Object.defineProperty(inp, "files", { configurable: true, get: function () { return dt.files; } }); } catch (e) {} }
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }).catch(function (e) {
+      var m = (e && e.message) || String(e || "");
+      if (!/cancel/i.test(m)) { mlog("Galerie impossible : " + m); showBanner("⚠️ La galerie ne s’ouvre pas : réessaie."); }
+    }).then(function () { galBusy = false; }, function () { galBusy = false; });
+  }
+  (function () {
+    var oc = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function () { if (galPicker() && isGalInput(this)) { openGallery(this); return; } return oc.apply(this, arguments); };
+    document.addEventListener("click", function (e) {
+      if (!galPicker() || !e.target || !e.target.closest) return;
+      var lab = e.target.closest("label"), inp = null;
+      if (lab) inp = lab.htmlFor ? document.getElementById(lab.htmlFor) : lab.querySelector("input[type=file]");
+      else if (e.target.tagName === "INPUT") inp = e.target;
+      if (isGalInput(inp)) { e.preventDefault(); openGallery(inp); }
+    }, true);
+  })();
   function storeMedia_N(blob, kind) {
     if (blob && blob.slice && !blob._own && !blob._unreadable) return ownBlob(blob).then(function (b2) { return storeMedia_N(b2, kind); });
     if (blob && blob._unreadable) return Promise.reject(new Error("Ce fichier ne peut pas être lu par l’appli : enregistre-le d’abord dans Photos."));
