@@ -2952,7 +2952,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (!file) return;
     videoSrc(file).then(function (src) {
       probeDuration(src, function (dur) {
-        ed.clips.push({ id: newCid(), sid: newCid(), blob: file, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" }); preSmall(file);
+        ed.clips.push({ id: newCid(), sid: newCid(), blob: file, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" });
         ed.sel = ed.clips.length - 1; renderEditor(); edPlay(true);
       });
     }).catch(function () { showBanner("Ce clip ne peut pas être lu ici (format ou taille)."); });
@@ -7344,7 +7344,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       probeDuration(src, function (dur, vw, vh) {
         if (studio.url !== src) return;
         studio.dim = { w: vw || 9, h: vh || 16 }; layoutFrame();
-        ed.clips = [{ id: newCid(), sid: newCid(), blob: blob, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" }]; preSmall(blob);
+        ed.clips = [{ id: newCid(), sid: newCid(), blob: blob, url: src, dur: dur, start: 0, end: dur, speed: 1, filter: "none" }];
         ed.sel = 0;
         var mxv = maxVideoSec(); if (dur > mxv && !studio._restore) { ed.clips[0].end = mxv; showBanner("Vidéo coupée à " + mxv + " s (maximum ici). Ajuste dans le montage ."); }
         slotRestore();
@@ -10235,7 +10235,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function sbUpload0(src, kind) {
     // vidéo en cours d’allègement : on l’attend 12 s au plus, sinon on envoie l’original (la compression peut se bloquer sur iPhone)
-    if (mediaPending[src]) { var pend = mediaPending[src]; return Promise.race([pend.catch(function () { return src; }), new Promise(function (ok) { setTimeout(function () { ok(src); }, 120000); })]).then(function (s2) { if (!s2 || s2 === src) { delete mediaPending[src]; return sbUpload(src, kind); } return sbUpload(s2, kind); }); }
+    if (mediaPending[src]) { var pend = mediaPending[src]; return Promise.race([pend.catch(function () { return src; }), new Promise(function (ok) { setTimeout(function () { ok(src); }, 300000); })]).then(function (s2) { if (!s2 || s2 === src) { delete mediaPending[src]; return sbUpload(src, kind); } return sbUpload(s2, kind); }); }
     var fromIdb = function (e) {
       var id = srcToId[src] || (String(src).indexOf("m:") === 0 ? String(src).slice(2) : "");
       if (!id) throw e;
@@ -10268,12 +10268,25 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       if (blob.size > 50 * 1048576) throw new Error("Fichier trop lourd (50 Mo max)");
       var path = SBU + "/" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8) + "." + sbExt(type);
       var pub = function () { mlog("Envoi : fichier arrivé sur le serveur "); return SB.storage.from("media").getPublicUrl(path).data.publicUrl; };
-      if (blob.size > 6 * 1048576) return sbTusUpload(path, blob, type).then(pub);
-      return sbToken().then(function (tk) {
-        return sbXhr("POST", SB_URL + "/storage/v1/object/media/" + path.split("/").map(encodeURIComponent).join("/"), { authorization: "Bearer " + tk, apikey: SB_KEY, "content-type": type, "x-upsert": "false", "cache-control": "max-age=31536000" }, blob, 120000);
-      }).then(function (r) {
-        if (r.status < 200 || r.status >= 300) throw new Error("serveur " + r.status + " " + String(r.text || "").slice(0, 120));
-        return pub();
+      /* envoi en une fois jusqu’à 25 Mo (le plus simple et le plus sûr sur iPhone) ; au-delà, ou si ça rate, envoi par morceaux */
+      var one = function () {
+        var ms = Math.max(60000, Math.round(blob.size / 40)); /* délai selon la taille : réseau lent ≈ 40 Ko/s */
+        if (blob.size > 1048576) mlog("Envoi : début (" + Math.round(blob.size / 1048576) + " Mo, en une fois)");
+        sbXhr.onprog = blob.size > 1048576 ? function (n) { showBanner("📤 Envoi… " + Math.min(99, Math.round(n / blob.size * 100)) + " %"); } : null;
+        return sbToken().then(function (tk) {
+          return sbXhr("POST", SB_URL + "/storage/v1/object/media/" + path.split("/").map(encodeURIComponent).join("/"), { authorization: "Bearer " + tk, apikey: SB_KEY, "content-type": type, "x-upsert": "false", "cache-control": "max-age=31536000" }, blob, ms);
+        }).then(function (r) {
+          sbXhr.onprog = null;
+          if (r.status < 200 || r.status >= 300) throw new Error("serveur " + r.status + " " + String(r.text || "").slice(0, 120));
+          if (blob.size > 1048576) showBanner("✅ Envoyé");
+          return pub();
+        }, function (e) { sbXhr.onprog = null; throw e; });
+      };
+      if (blob.size > 25 * 1048576) return sbTusUpload(path, blob, type).then(pub);
+      return one().catch(function (e) {
+        mlog("Envoi en une fois raté (" + ((e && e.message) || e) + ")" + (blob.size > 6 * 1048576 ? " → par morceaux" : ""));
+        if (blob.size > 6 * 1048576) return sbTusUpload(path, blob, type).then(pub);
+        throw e;
       }).catch(function (e) { throw new Error("envoi au serveur : " + ((e && e.message) || e)); });
     });
   }
