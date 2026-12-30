@@ -1691,7 +1691,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
 <div id="auth-screen"><div class="au-logo"><span class="oplus-full au-full" role="img" aria-label="O POSITIF"></span></div><div class="au-sub">Le réseau social positif</div>
 <div class="au-tabs"><button type="button" id="au-tab-up" class="on" data-action="auth-tab" data-t="up">Inscription</button><button type="button" id="au-tab-in" data-action="auth-tab" data-t="in">Connexion</button></div>
 <div class="au-err" id="au-err"></div>
-<div id="au-up"><input class="au" id="au-name" placeholder="Nom affiché (ex. Léa Martin)" maxlength="30" autocomplete="name"><input class="au" id="au-user" placeholder="Nom d’utilisateur unique (ex. lea.martin)" maxlength="20" autocapitalize="none" autocomplete="username"><input class="au" id="au-mail" type="email" placeholder="Adresse e-mail" autocomplete="email"><input class="au" id="au-pass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password"><input class="au" id="au-pass2" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password"><label for="au-birth" class="au-lbl">Date de naissance</label><input class="au" id="au-birth" type="date" min="1900-01-01" autocomplete="bday"><div id="au-parent" style="display:none"><small class="au-lbl">Tu as moins de 15 ans : l’accord d’un parent ou tuteur est obligatoire.</small><input class="au" id="au-pmail" type="email" placeholder="E-mail d’un parent ou tuteur" autocomplete="off"><label class="chk au-chk"><input type="checkbox" id="au-pok"><span>Mon parent ou tuteur a lu les règles d’Opositif et m’autorise à m’inscrire.</span></label></div><button type="button" class="au-go" data-action="auth-signup">Créer mon compte</button></div>
+<div id="au-up"><input class="au" id="au-name" placeholder="Nom affiché (ex. Léa Martin)" maxlength="30" autocomplete="name"><input class="au" id="au-user" placeholder="Nom d’utilisateur unique (ex. lea.martin)" maxlength="20" autocapitalize="none" autocomplete="username"><small id="au-uhint" class="au-lbl" style="display:none;color:#e11d48"></small><input class="au" id="au-mail" type="email" placeholder="Adresse e-mail" autocomplete="email"><input class="au" id="au-pass" type="password" placeholder="Mot de passe (8 caractères min.)" autocomplete="new-password"><input class="au" id="au-pass2" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password"><label for="au-birth" class="au-lbl">Date de naissance</label><input class="au" id="au-birth" type="date" min="1900-01-01" autocomplete="bday"><div id="au-parent" style="display:none"><small class="au-lbl">Tu as moins de 15 ans : l’accord d’un parent ou tuteur est obligatoire.</small><input class="au" id="au-pmail" type="email" placeholder="E-mail d’un parent ou tuteur" autocomplete="off"><label class="chk au-chk"><input type="checkbox" id="au-pok"><span>Mon parent ou tuteur a lu les règles d’Opositif et m’autorise à m’inscrire.</span></label></div><button type="button" class="au-go" data-action="auth-signup">Créer mon compte</button></div>
 <div id="au-in" style="display:none"><input class="au" id="au-lid" placeholder="Nom d’utilisateur ou e-mail" autocapitalize="none" autocomplete="username"><input class="au" id="au-lpw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button type="button" class="au-go" data-action="auth-login">Se connecter</button><button type="button" class="au-link sb-only" data-action="sb-forgot">Mot de passe oublié ?</button></div><div id="au-reset" style="display:none"></div>
 <div class="au-soc-t" style="text-align:center;margin:16px 0 4px;font-size:12px;opacity:.7">ou continuer avec</div>
 <div class="au-soc"><button type="button" data-action="auth-social">Apple</button><button type="button" data-action="auth-social">Google</button><button type="button" data-action="auth-social">Instagram</button></div>
@@ -5542,11 +5542,31 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     if (info.minor) { state.isPrivate = true; state.adsOn = false; }
     persistState();
   }
+  /* message clair sur le nom d'utilisateur (espaces, majuscules, accents...) */
+  function handleRuleMsg(raw) {
+    var u = String(raw || "").trim().replace(/^@/, "");
+    if (!u) return "Choisis un nom d’utilisateur.";
+    if (/\s/.test(u)) return "Pas d’espace dans le nom d’utilisateur : mets un point ou un tiret bas (ex. lea.martin).";
+    if (/[A-Z]/.test(u)) return "Pas de majuscule : écris tout en minuscules (ex. lea.martin).";
+    if (/[À-ÿ]/i.test(u)) return "Pas d’accent (é, è, à, ç…) dans le nom d’utilisateur.";
+    if (/[^a-z0-9._]/.test(u)) return "Seulement des lettres, des chiffres, le point (.) et le tiret bas (_).";
+    if (u.length < 3) return "Nom d’utilisateur trop court : 3 caractères minimum.";
+    if (u.length > 20) return "Nom d’utilisateur trop long : 20 caractères maximum.";
+    if (/^[._]|[._]$/.test(u)) return "Le nom d’utilisateur ne peut pas commencer ou finir par un point ou un tiret bas.";
+    if (/\.\./.test(u)) return "Pas deux points de suite dans le nom d’utilisateur.";
+    return "";
+  }
+  document.addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "au-user") return;
+    var h = $("au-uhint"); if (!h) return;
+    var m = e.target.value ? handleRuleMsg(e.target.value) : "";
+    h.textContent = m; h.style.display = m ? "block" : "none";
+  });
   function doSignup() {
     var name = $("au-name").value.trim(), user = $("au-user").value.trim().toLowerCase().replace(/^@/, ""), mail = $("au-mail").value.trim().toLowerCase(), pw = $("au-pass").value, pw2 = $("au-pass2").value;
     if (name.length < 2) return authErr("Entre ton nom affiché.");
-    if (!/^[a-z0-9._]{3,20}$/.test(user)) return authErr("Nom d’utilisateur : 3 à 20 caractères (lettres, chiffres, point, tiret bas).");
-    if (/^[._]|[._]$|\.\./.test(user)) return authErr("Le nom d’utilisateur ne peut pas commencer ou finir par . ou _.");
+    var hm = handleRuleMsg($("au-user").value); if (hm) return authErr(hm);
+    /* règles vérifiées par handleRuleMsg */
     if (handleTaken(user)) return authErr("Ce nom d’utilisateur est déjà pris. Essaie-en un autre.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) return authErr("Adresse e-mail invalide.");
     var accs = getAccounts(); for (var k in accs) if (accs[k].email === mail) return authErr("Cette adresse e-mail a déjà un compte.");
@@ -11198,6 +11218,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       Object.keys(state.dms || {}).forEach(function (k) { if (sbIsUid(k)) delete state.dms[k]; });
       state.following = (state.following || []).filter(function (u) { return !sbIsUid(u); });
       state.reports = []; state.sbLastPull = 0; state.sbUid = SBU;
+      /* compte différent : on ne garde pas les positrons, badges, abonnement… de l'ancien (ceux du serveur sont rechargés juste après) */
+      state.positrons = 60; state.badges = null; state.rewarded = {}; state.streaks = {}; state.isPlus = false; state.plusTier = null; state.plusSince = null; state.savedPosts = []; state.login = null; state.lastBonusDate = ""; state.gifted = null; state.giftsIn = null; state.giftBonus = null;
       var back = (state.pendingByAcct || {})[SBU];
       if (back) { state.posts = (back.posts || []).concat(state.posts); state.stories = (back.stories || []).concat(state.stories || []); delete state.pendingByAcct[SBU]; }
     }
@@ -11226,8 +11248,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   function sbSignup() {
     var name = $("au-name").value.trim(), user = $("au-user").value.trim().toLowerCase().replace(/^@/, ""), mail = $("au-mail").value.trim().toLowerCase(), pw = $("au-pass").value, pw2 = $("au-pass2").value;
     if (name.length < 2) return authErr("Entre ton nom affiché.");
-    if (!/^[a-z0-9._]{3,20}$/.test(user)) return authErr("Nom d’utilisateur : 3 à 20 caractères (lettres, chiffres, point, tiret bas).");
-    if (/^[._]|[._]$|\.\./.test(user)) return authErr("Le nom d’utilisateur ne peut pas commencer ou finir par . ou _.");
+    var hm = handleRuleMsg($("au-user").value); if (hm) return authErr(hm);
+    /* règles vérifiées par handleRuleMsg */
     if (RESERVED.indexOf(user) > -1) return authErr("Ce nom d’utilisateur est réservé. Essaie-en un autre.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) return authErr("Adresse e-mail invalide.");
     if (pw.length < 8) return authErr("Mot de passe trop court (8 caractères minimum).");
@@ -11251,6 +11273,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
   }
   function sbLogin() {
     var id = $("au-lid").value.trim().toLowerCase(), pw = $("au-lpw").value;
+    if (/\s/.test(id)) return authErr("Pas d’espace dans le nom d’utilisateur ou l’e-mail : vérifie ce que tu as écrit.");
     if (!id || !pw) return authErr("Écris ton nom d’utilisateur (ou ton e-mail) et ton mot de passe.");
     authErr("Connexion…");
     var byHandle = id.indexOf("@") < 1;
