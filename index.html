@@ -4285,7 +4285,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       v.src = url;
     });
   }
-  function needsTranscode(blob) { return blob.size > (window.OPLUS_NATIVE ? 8 : 60) * 1048576 || /quicktime|hevc|x-m4v|3gpp/i.test(blob.type || ""); }
+  function needsTranscode(blob) { if (window.OPLUS_NATIVE) return blob.size > 48 * 1048576; /* iPhone : l’allègement dans l’appli se bloque, on envoie tel quel jusqu’à 48 Mo */ return blob.size > 60 * 1048576 || /quicktime|hevc|x-m4v|3gpp/i.test(blob.type || ""); }
   // une vidéo recompressée n’est gardée que si son image est correcte ; sinon on garde l’originale
   function checkedOr(original, made) {
     return videoHasPicture(made).then(function (ok) {
@@ -4305,7 +4305,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
       setTimeout(function () { if (!v.videoWidth) fail(new Error("vidéo illisible par ce téléphone")); }, 15000);
       v.onerror = function () { fail(new Error("format vidéo non lu par ce navigateur")); };
       v.onloadedmetadata = function () {
-        var dur = isFinite(v.duration) ? v.duration : 60, long = opts.long || (opts.hq ? 1920 : 1280), sc = Math.min(1, long / Math.max(v.videoWidth, v.videoHeight));
+        var dur0 = isFinite(v.duration) ? v.duration : 60; setTimeout(function () { fail(new Error("allègement trop long")); try { rec && rec.state === "recording" && rec.stop(); } catch (x) {} }, Math.round(dur0 * 2500 + 30000));
+        var dur = dur0, long = opts.long || (opts.hq ? 1920 : 1280), sc = Math.min(1, long / Math.max(v.videoWidth, v.videoHeight));
         canv.width = Math.round(v.videoWidth * sc / 2) * 2; canv.height = Math.round(v.videoHeight * sc / 2) * 2;
         var cx = canv.getContext("2d"), stream = canv.captureStream(30), actx = null;
         try {
@@ -4340,6 +4341,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
      C’est elle qui part sur le serveur : quelques secondes d’envoi au lieu de plusieurs minutes. */
   function preSmall(blob) {
     if (!SB_ON || !blob || !blob.size || blob.size <= 12 * 1048576 || !recMime()) return null;
+    /* iPhone : l’allègement dans l’appli se bloque ; jusqu’à 48 Mo on envoie la vidéo telle quelle */
+    if (window.OPLUS_NATIVE && blob.size <= 48 * 1048576) return null;
     if (!blob._smallP) {
       var t0 = Date.now();
       blob._smallP = compressVideo(blob, { hq: true, quiet: true, keepSound: true }).then(function (sm) { return checkedOr(blob, sm); }).then(function (sm) {
@@ -4620,8 +4623,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
         return src;
       });
     }
-    if (kind === "video" && blob.size > 20 * 1048576) mlog("Vidéo trop lourde pour le stockage en ligne (" + Math.round(blob.size / 1048576) + " Mo > 20 Mo) : gardée sur ce téléphone seulement");
-    if (!cloud.assets) mlog("Stockage en ligne indisponible ici : média gardé sur ce téléphone seulement");
+    if (!SB_ON && kind === "video" && blob.size > 20 * 1048576) mlog("Vidéo trop lourde pour le stockage en ligne (" + Math.round(blob.size / 1048576) + " Mo > 20 Mo) : gardée sur ce téléphone seulement");
+    if (!SB_ON && !cloud.assets) mlog("Stockage en ligne indisponible ici : média gardé sur ce téléphone seulement");
     var srcP = kind === "video" ? videoSrc(blob) : blobToDataUrl(blob);
     return srcP.then(function (src) {
       var id = "m_" + newCid();
@@ -10332,7 +10335,8 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
     return getBlob.catch(function (e) { throw new Error("lecture du fichier : " + ((e && e.message) || e)); }).then(function (blob) {
       mlog("Envoi : fichier lu (" + Math.round(blob.size / 1024) + " Ko)");
       /* vidéo trop lourde pour le serveur (vidéo iPhone en haute qualité) : on l’allège d’abord, une seule fois */
-      if (kind === "video" && blob.size > 20 * 1048576) {
+      if (kind === "video" && blob.size > (window.OPLUS_NATIVE ? 48 : 20) * 1048576) {
+        mlog("Envoi : vidéo de " + Math.round(blob.size / 1048576) + " Mo, allègement avant envoi");
         /* 1080p d’abord ; si le téléphone n’a pas assez réduit, on redescend (720p, puis 540p) jusqu’à passer sous la limite */
         var LV = [{ hq: true }, { long: 1280, vbps: 2500000 }, { long: 960, vbps: 1000000 }];
         var tryLv = function (k) {
@@ -10369,7 +10373,7 @@ body.flash-full #screen-flash{position:fixed;inset:0;z-index:150;max-width:520px
           return pub();
         }, function (e) { sbXhr.onprog = null; throw e; });
       };
-      if (blob.size > 25 * 1048576) return sbTusUpload(path, blob, type).then(pub);
+      if (blob.size > (window.OPLUS_NATIVE ? 48 : 25) * 1048576) return sbTusUpload(path, blob, type).then(pub);
       return one().catch(function (e) {
         mlog("Envoi en une fois raté (" + ((e && e.message) || e) + ")" + (blob.size > 6 * 1048576 ? " → par morceaux" : ""));
         if (blob.size > 6 * 1048576) return sbTusUpload(path, blob, type).then(pub);
